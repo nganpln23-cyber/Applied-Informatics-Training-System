@@ -1,6 +1,6 @@
-# AILearningPlatform
+# AI-Powered-Online-Learning-Platform
 
-An AI-powered online learning platform built with **ASP.NET Core 10 MVC**. It covers courses and lessons, enrollment and progress tracking, quizzes with automatic grading, and AI features (chat tutor, content generation, analytics) backed by multiple interchangeable AI providers.
+**AILearningPlatform**: an AI-powered online learning platform built with **ASP.NET Core 10 MVC**. It covers courses and lessons, enrollment and progress tracking, quizzes with automatic grading, and AI features (chat tutor, content generation, analytics) backed by multiple interchangeable AI providers.
 
 > Course project: *Application Development of Advanced Web* (Group 1, 5 members).
 
