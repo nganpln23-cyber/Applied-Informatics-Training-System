@@ -486,7 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# ===== AILearningPlatform: secrets & local config =====
+# ===== AppliedInformaticsTraining: secrets & local config =====
 .env
 .env.*
 !.env.example
@@ -517,3 +517,7 @@ secrets.json
 Thumbs.db
 .DS_Store
 TestResults/
+
+# ===== AppliedInformaticsTraining: user uploads (keep folder only) =====
+AppliedInformaticsTraining.Web/wwwroot/uploads/*
+!AppliedInformaticsTraining.Web/wwwroot/uploads/.gitkeep

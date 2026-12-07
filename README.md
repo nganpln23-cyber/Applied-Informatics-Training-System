@@ -1,6 +1,6 @@
-# AI-Powered-Online-Learning-Platform
+# Applied Informatics Practical Skills Training System with Quizzes
 
-**AILearningPlatform**: an AI-powered online learning platform built with **ASP.NET Core 10 MVC**. It covers courses and lessons, enrollment and progress tracking, quizzes with automatic grading, and AI features (chat tutor, content generation, analytics) backed by multiple interchangeable AI providers.
+**AppliedInformaticsTraining** is a web platform where learners practise IT knowledge, take timed mock examinations, complete practical Office tasks (Word, Excel, PowerPoint), submit files, receive feedback and track mastery by topic. It is built with **ASP.NET Core 10 MVC**.
 
 > Course project: *Application Development of Advanced Web* (Group 1, 5 members).
 
@@ -10,13 +10,14 @@
 
 | Layer | Technology |
 |---|---|
-| Framework | ASP.NET Core 10 MVC (`net10.0`) |
-| ORM | Entity Framework Core 10 |
+| Framework | ASP.NET Core 10 MVC (`net10.0`), Razor Views, Areas |
+| ORM | Entity Framework Core 10 (Code-First migrations, LINQ) |
 | Database | SQL Server / SQL Server LocalDB |
-| Authentication | ASP.NET Core Identity (cookie auth, roles) |
-| UI | Razor Views, Bootstrap 5, jQuery |
-| AI | Multi-provider abstraction (OpenAI, Gemini, Claude, DeepSeek, Grok, Mistral, OpenRouter, Ollama) |
-| Source control | Git + GitHub (Git Flow–style branching) |
+| Authentication | ASP.NET Core Identity (cookie auth, roles: Admin, Instructor, Learner) |
+| UI | Razor, HTML5, CSS3, Bootstrap 5, JavaScript |
+| Testing | xUnit (`AppliedInformaticsTraining.Tests`) |
+| Optional | Open XML SDK (Office-file checking), AI API, PDF/Excel export library |
+| Source control | Git + GitHub |
 
 ## 2. System Requirements
 
@@ -25,55 +26,79 @@
 - Visual Studio 2022/2026 (workload *ASP.NET and web development*) **or** VS Code + C# Dev Kit
 - Git 2.40+
 - EF Core CLI tools: `dotnet tool install --global dotnet-ef`
-- (Optional) [Ollama](https://ollama.com) for running local AI models
 
 ## 3. Installation
 
 ```bash
 git clone https://github.com/nganpln23-cyber/AI-Powered-Online-Learning-Platform.git
 cd AI-Powered-Online-Learning-Platform
-dotnet restore
-dotnet build
+dotnet restore AppliedInformaticsTraining.sln
+dotnet build AppliedInformaticsTraining.sln
+dotnet run --project AppliedInformaticsTraining.Web
 ```
 
-Run the app:
+In Visual Studio, open **`AppliedInformaticsTraining.sln`** and set **AppliedInformaticsTraining.Web** as the startup project.
 
-```bash
-dotnet run --project AILearningPlatform
-```
-
-Then open the URL shown in the console (see `AILearningPlatform/Properties/launchSettings.json`).
-
-## 4. Project Structure
+## 4. Solution Structure
 
 ```
-AILearningPlatform.slnx
-AILearningPlatform/
-├── Areas/Identity/        # ASP.NET Core Identity UI
-├── Controllers/
-├── Data/                  # ApplicationDbContext + EF Core migrations
-├── Models/
-├── Views/
-├── wwwroot/               # static files (css, js, lib)
-├── appsettings.json       # non-secret defaults only
-└── Program.cs
+AppliedInformaticsTraining.sln
+│
+├── AppliedInformaticsTraining.Web
+│   ├── Areas
+│   │   ├── Admin
+│   │   │   ├── Controllers
+│   │   │   └── Views/Shared/_AdminLayout.cshtml
+│   │   ├── Instructor
+│   │   │   ├── Controllers
+│   │   │   └── Views/Shared/_InstructorLayout.cshtml
+│   │   └── Identity              # ASP.NET Core Identity UI (uses _AuthLayout)
+│   ├── Controllers               # Home, Account, Learner, Practice, Examination, PracticalTask, Progress
+│   ├── Data
+│   │   ├── ApplicationDbContext.cs
+│   │   └── Configurations        # IEntityTypeConfiguration<T> classes
+│   ├── Models                    # Entities (one shared DbContext, no duplicates)
+│   ├── ViewModels
+│   ├── Services
+│   │   ├── Interfaces
+│   │   └── Implementations
+│   ├── Helpers
+│   ├── Middleware
+│   ├── Migrations                # EF Core migrations
+│   ├── Views
+│   │   ├── Shared                # _PublicLayout, _LearnerLayout, _AuthLayout
+│   │   ├── Home, Account, Learner, Practice, Examination, PracticalTask, Progress
+│   ├── wwwroot                   # css, js, images, uploads, lib
+│   ├── Program.cs
+│   └── appsettings.json          # non-secret defaults only
+│
+├── AppliedInformaticsTraining.Tests
+│   ├── Unit
+│   └── Integration
+│
+├── .gitignore
+└── README.md
 ```
+
+### Layouts
+
+| Layout | Path | Used by |
+|---|---|---|
+| `_AdminLayout` | `Areas/Admin/Views/Shared/` | Admin Area (set in `Areas/Admin/Views/_ViewStart.cshtml`) |
+| `_InstructorLayout` | `Areas/Instructor/Views/Shared/` | Instructor Area |
+| `_LearnerLayout` | `Views/Shared/` | `Views/Learner`, `Practice`, `Examination`, `PracticalTask`, `Progress` (each has its own `_ViewStart`) |
+| `_AuthLayout` | `Views/Shared/` | `Views/Account` and Identity pages |
+| `_PublicLayout` | `Views/Shared/` | Home and other public pages (default `_ViewStart`) |
+
+Layouts only control presentation. Every controller/action must still be protected with `[Authorize(Roles = "...")]` or policies. Area routes are registered **before** the default route in `Program.cs`.
 
 ## 5. Database Configuration
 
-The default connection string in `appsettings.json` uses **LocalDB with Windows authentication**, so it contains no password:
-
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=aspnet-AILearningPlatform-...;Trusted_Connection=True;MultipleActiveResultSets=true"
-}
-```
-
-If you use a full SQL Server with a username and password, **do not edit `appsettings.json`**. Override the value with **User Secrets** instead:
+The default connection string in `appsettings.json` uses **LocalDB with Windows authentication**, so it contains no password. If you use a full SQL Server with a username and password, **do not edit `appsettings.json`**. Use **User Secrets** instead:
 
 ```bash
-cd AILearningPlatform
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=AILearningPlatform;User Id=sa;Password=<your-password>;TrustServerCertificate=True"
+cd AppliedInformaticsTraining.Web
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=AppliedInformaticsTraining;User Id=sa;Password=<your-password>;TrustServerCertificate=True"
 ```
 
 ## 6. EF Core Migrations
@@ -82,58 +107,71 @@ All commands run from the repository root:
 
 ```bash
 # Apply migrations / create the database
-dotnet ef database update --project AILearningPlatform
+dotnet ef database update --project AppliedInformaticsTraining.Web
 
 # Add a new migration after changing entities
-dotnet ef migrations add <MigrationName> --project AILearningPlatform --output-dir Data/Migrations
+dotnet ef migrations add <MigrationName> --project AppliedInformaticsTraining.Web --output-dir Migrations
 
 # Remove the last (unapplied) migration
-dotnet ef migrations remove --project AILearningPlatform
-
-# Generate an idempotent SQL script
-dotnet ef migrations script --idempotent --project AILearningPlatform -o migrate.sql
+dotnet ef migrations remove --project AppliedInformaticsTraining.Web
 ```
 
 **Migration rules for the team**
-- Name migrations descriptively, e.g. `AddCourseAndLesson`, `AddQuizAttempt`.
+- One SQL Server database and one `ApplicationDbContext` for everyone. Do not create a separate database or duplicate an entity in another module.
+- Name migrations descriptively, e.g. `AddModuleAndTopic`, `AddQuestionBank`, `AddExamAttempt`.
 - Pull the latest `develop` and run `dotnet ef database update` **before** creating a migration.
-- If two branches add migrations at the same time, the second one to merge must rebase onto `develop`, remove its migration, and re-create it. Never hand-edit `ApplicationDbContextModelSnapshot.cs` to resolve conflicts.
+- Do not let several members edit the same migration at once. If two branches add migrations at the same time, the second to merge re-creates its migration on top of `develop`. Never hand-edit `ApplicationDbContextModelSnapshot.cs` to resolve conflicts.
 
 ## 7. Git Branching Strategy
 
 ```
-main ──────────────●───────────────────●──────  (stable releases only)
-                    \                 /
-develop ─────────────●───●───●───●───●────────  (integration branch)
-                      \   \   \   \   \
-feature/auth-user      ●   \   \   \   \
-feature/course-lesson       ●   \   \   \
-feature/enrollment-progress      ●   \   \
-feature/quiz-assessment               ●   \
-feature/ai-analytics                       ●
+main
+└── develop
+    ├── feature/identity-admin          (Member 1)
+    ├── feature/question-bank           (Member 2)
+    ├── feature/practice-exam           (Member 3)
+    ├── feature/practical-submission    (Member 4)
+    └── feature/progress-ai-analytics   (Member 5)
 ```
 
 | Branch | Purpose |
 |---|---|
-| `main` | Production-ready code. Changes arrive **only** through a reviewed PR from `develop`. |
+| `main` | Stable code. Changes arrive **only** through a reviewed PR from `develop` after integration testing. |
 | `develop` | Integration branch. Feature branches are merged here via Pull Request. |
-| `feature/*` | One branch per module/member. Branch from `develop`, merge back into `develop`. |
+| `feature/*` | One branch per member/module. Branch from `develop`, merge back into `develop`. |
 
 **Rules**
 - Never push directly to `main`. Never use `git push --force` on shared branches.
-- Every merge into `develop` or `main` goes through a Pull Request with at least **1 approval**.
-- Keep feature branches up to date: `git pull origin develop` (or rebase) regularly.
+- Every merge into `develop` or `main` goes through a Pull Request with at least **1 approval** and a successful build.
+- Keep feature branches up to date: `git pull origin develop` regularly.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
 
-## 8. Team Responsibilities
+## 8. Team Responsibilities (branch owner notes)
 
-| Member | Branch | Scope |
+| Member | Branch | Module / Scope |
 |---|---|---|
-| Member 1 | `feature/auth-user` | Authentication, Authorization, Identity, Profile, Admin User Management |
-| Member 2 | `feature/course-lesson` | Category, Course, Lesson Management |
-| Member 3 | `feature/enrollment-progress` | Enrollment, Learning Progress, Certificate, Gamification, Course Recommendation |
-| Member 4 | `feature/quiz-assessment` | Quiz, Question, Answer, Quiz Attempt, Automatic Grading |
-| Member 5 | `feature/ai-analytics` | Multi-provider AI Integration, AI Chat, AI Content Generation, Analytics Dashboard, Shared UI Design |
+| **Member 1** | `feature/identity-admin` | Project foundation, Identity, Register/Login/Profile, roles and authorization, Admin user management, Module and Topic management |
+| **Member 2** | `feature/question-bank` | Question and AnswerOption entities, question CRUD (single and multiple answer), search/filter/pagination, question images, `IQuestionSelectionService` |
+| **Member 3** | `feature/practice-exam` | Practice mode, exam configuration (topic/difficulty matrix), exam generation and shuffling, timed exam with server-side expiry, automatic grading, attempt history |
+| **Member 4** | `feature/practical-submission` | Practical exercises, grading checklist, starter-file download, learner file upload (DOCX/XLSX/PPTX), instructor grading and feedback, optional Office-file checking |
+| **Member 5** | `feature/progress-ai-analytics` | Learner dashboard and topic progress, instructor/class analytics, adaptive practice, AI assistant and AI question drafts, gamification/exports, system integration |
+
+Branch renames from the previous project:
+
+| Old branch | New branch | Owner |
+|---|---|---|
+| `feature/auth-user` | `feature/identity-admin` | Member 1 |
+| `feature/course-lesson` | `feature/question-bank` | Member 2 |
+| `feature/quiz-assessment` | `feature/practice-exam` | Member 3 |
+| `feature/enrollment-progress` | `feature/practical-submission` | Member 4 |
+| `feature/ai-analytics` | `feature/progress-ai-analytics` | Member 5 |
+
+If you cloned before the rename, update your local copy:
+
+```bash
+git fetch origin --prune
+git checkout -b feature/<your-new-branch> origin/feature/<your-new-branch>
+```
 
 ## 9. Development Workflow
 
@@ -145,79 +183,27 @@ git checkout feature/<your-branch>
 
 # 2. Daily: sync with develop before working
 git fetch origin
-git merge origin/develop          # resolve conflicts locally if any
+git merge origin/develop
 
 # 3. Work and commit in small steps
 git add .
-git commit -m "feat(course): add course CRUD"
+git commit -m "feat(question-bank): add question CRUD"
 
-# 4. Push your branch
+# 4. Push your branch, then open a Pull Request: feature/<your-branch> -> develop
 git push
-
-# 5. When a feature is done, open a Pull Request: feature/<your-branch> -> develop
 ```
 
 Before opening a PR, make sure that:
-- `dotnet build` succeeds with no new warnings.
+- `dotnet build AppliedInformaticsTraining.sln` succeeds and `dotnet test` passes.
 - Migrations apply cleanly on a fresh database.
-- No secrets, `bin/`, `obj/` or `.vs/` files are included (`git status` / `git diff --staged`).
+- No secrets, `bin/`, `obj/`, `.vs/` or uploaded files are included (`git status` / `git diff --staged`).
 
-## 10. Multi-provider AI Architecture
+## 10. Security Guidelines
 
-AI features depend on one abstraction, so the provider can be switched through configuration without code changes.
-
-```
-Controllers / Services (AI Chat, Content Generation, Analytics)
-                     │
-                     ▼
-              IAiChatService  ◄── IAiProviderFactory (selects by config / per request)
-                     │
-   ┌──────┬──────┬───┴────┬─────────┬──────┬─────────┬────────────┬────────┐
- OpenAI Gemini  Claude  DeepSeek    Grok  Mistral  OpenRouter   Ollama
-```
-
-**Planned design**
-- `IAiProvider`: `Task<AiResponse> CompleteAsync(AiRequest request, CancellationToken ct)` (plus streaming).
-- One implementation per provider, each using a typed `HttpClient` registered via `AddHttpClient<T>()`.
-- `AiProviderFactory` resolves the provider by name from `AiSettings:DefaultProvider`, with optional fallback order.
-- OpenAI-compatible providers (DeepSeek, Grok, Mistral, OpenRouter, Ollama) can share one base client with a different `BaseUrl`.
-
-**Configuration** (`appsettings.json` holds non-secret values only):
-
-```json
-"AiSettings": {
-  "DefaultProvider": "OpenAI",
-  "FallbackProviders": [ "Gemini", "Ollama" ],
-  "Providers": {
-    "OpenAI":     { "BaseUrl": "https://api.openai.com/v1",            "Model": "<model>" },
-    "Gemini":     { "BaseUrl": "https://generativelanguage.googleapis.com", "Model": "<model>" },
-    "Claude":     { "BaseUrl": "https://api.anthropic.com",            "Model": "<model>" },
-    "DeepSeek":   { "BaseUrl": "https://api.deepseek.com",             "Model": "<model>" },
-    "Grok":       { "BaseUrl": "https://api.x.ai/v1",                  "Model": "<model>" },
-    "Mistral":    { "BaseUrl": "https://api.mistral.ai/v1",            "Model": "<model>" },
-    "OpenRouter": { "BaseUrl": "https://openrouter.ai/api/v1",         "Model": "<model>" },
-    "Ollama":     { "BaseUrl": "http://localhost:11434",               "Model": "<model>" }
-  }
-}
-```
-
-API keys are **never** placed in this file. Set them with User Secrets:
-
-```bash
-cd AILearningPlatform
-dotnet user-secrets set "AiSettings:Providers:OpenAI:ApiKey" "<key>"
-dotnet user-secrets set "AiSettings:Providers:Claude:ApiKey" "<key>"
-```
-
-In production, use environment variables (`AiSettings__Providers__OpenAI__ApiKey`) or a secret store such as Azure Key Vault.
-
-## 11. Security Guidelines
-
-- **Never commit secrets**: API keys, passwords, connection strings with credentials, certificates (`.pfx`, `.pem`, `.key`), or `.env` files. `.gitignore` blocks the common ones, but always review `git diff --staged` before committing.
-- Use **User Secrets** in development and **environment variables / Key Vault** in production.
+- **Never commit secrets**: API keys, passwords, connection strings with credentials, certificates or `.env` files. Use **User Secrets** locally and environment variables in deployment.
 - If a secret is committed by mistake, **revoke and rotate it immediately**. Deleting it in a later commit does not remove it from history.
-- Protect `main` and `develop` on GitHub: require Pull Requests and block force pushes.
-- Use `[Authorize]` / role policies on controllers. Validate all input with model validation and keep anti-forgery tokens on forms.
-- Never expose provider API keys to the browser. All AI calls go through the server.
-- Sanitize and size-limit user prompts sent to AI providers, and do not send personal data unless necessary.
-- Keep NuGet packages updated (`dotnet list package --vulnerable`).
+- Public registration must never allow choosing the Admin role. Seed the first Admin through development configuration.
+- Protect each controller/action by role and verify resource ownership (e.g. an instructor grades only their classes).
+- Exam timing is calculated on the server; only one active attempt per learner/exam; correct answers are never sent to the browser before submission.
+- File uploads: allowlist extensions, limit size (e.g. 20 MB), check file signatures, generate server-side filenames and prevent path traversal.
+- AI calls go through the server only, with rate limits and usage logs. Never expose API keys to the browser.
