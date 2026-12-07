@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Learner · Applied Informatics Training</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="dashboard">
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
+    <aside class="sidebar">
+        <a class="sidebar-brand" href="/">
+            <span class="brand-mark">AI</span>
+            <span>Applied Informatics<small>Learner</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            <a href="/Learner">Dashboard</a>
+            <a href="/Learner/Modules">Modules</a>
+            <a href="/Practice">Practice</a>
+            <a href="/Examination">Examinations</a>
+            <a href="/PracticalTask">Practical Tasks</a>
+            <a href="/Examination/History">My Attempts</a>
+            <a href="/Progress">My Progress</a>
+            <a href="/Progress/Achievements">Achievements</a>
+            <a href="/Identity/Account/Manage">Profile</a>
+        </nav>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <label for="sidebar-toggle" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Toggle menu">☰</label>
+            <h1 class="topbar-title">@ViewData["Title"]</h1>
+            <partial name="_LoginPartial" />
+        </header>
+        <main role="main" class="content">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
