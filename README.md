@@ -30,8 +30,8 @@
 ## 3. Installation
 
 ```bash
-git clone https://github.com/nganpln23-cyber/AI-Powered-Online-Learning-Platform.git
-cd AI-Powered-Online-Learning-Platform
+git clone https://github.com/nganpln23-cyber/Applied-Informatics-Training-System.git
+cd Applied-Informatics-Training-System
 dotnet restore AppliedInformaticsTraining.sln
 dotnet build AppliedInformaticsTraining.sln
 dotnet run --project AppliedInformaticsTraining.Web
@@ -177,8 +177,8 @@ git checkout -b feature/<your-new-branch> origin/feature/<your-new-branch>
 
 ```bash
 # 1. First time: clone and switch to your branch
-git clone https://github.com/nganpln23-cyber/AI-Powered-Online-Learning-Platform.git
-cd AI-Powered-Online-Learning-Platform
+git clone https://github.com/nganpln23-cyber/Applied-Informatics-Training-System.git
+cd Applied-Informatics-Training-System
 git checkout feature/<your-branch>
 
 # 2. Daily: sync with develop before working
