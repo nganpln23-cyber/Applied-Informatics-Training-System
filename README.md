@@ -15,7 +15,6 @@
 | Database | SQL Server / SQL Server LocalDB |
 | Authentication | ASP.NET Core Identity (cookie auth, roles: Admin, Instructor, Learner) |
 | UI | Razor, HTML5, CSS3, Bootstrap 5, JavaScript |
-| Testing | xUnit (`AppliedInformaticsTraining.Tests`) |
 | Optional | Open XML SDK (Office-file checking), AI API, PDF/Excel export library |
 | Source control | Git + GitHub |
 
@@ -71,10 +70,6 @@ AppliedInformaticsTraining.sln
 │   ├── wwwroot                   # css, js, images, uploads, lib
 │   ├── Program.cs
 │   └── appsettings.json          # non-secret defaults only
-│
-├── AppliedInformaticsTraining.Tests
-│   ├── Unit
-│   └── Integration
 │
 ├── .gitignore
 └── README.md
@@ -194,7 +189,7 @@ git push
 ```
 
 Before opening a PR, make sure that:
-- `dotnet build AppliedInformaticsTraining.sln` succeeds and `dotnet test` passes.
+- `dotnet build AppliedInformaticsTraining.sln` succeeds.
 - Migrations apply cleanly on a fresh database.
 - No secrets, `bin/`, `obj/`, `.vs/` or uploaded files are included (`git status` / `git diff --staged`).
 
