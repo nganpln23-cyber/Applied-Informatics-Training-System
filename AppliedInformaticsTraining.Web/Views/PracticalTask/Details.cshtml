@@ -1,0 +1,143 @@
+﻿@using AppliedInformaticsTraining.Web.Models
+@model PracticalExercise
+@{
+    ViewData["Title"] = Model.Title;
+    var submission = ViewBag.Submission as PracticalSubmission;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none">← Back to exercises</a>
+    <h2 class="mt-2">@Model.Title</h2>
+    <span class="badge bg-secondary">Topic #@Model.TopicId</span>
+    <span class="badge bg-primary">Max Score: @Model.MaxScore</span>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Instructions & Requirements</div>
+            <div class="card-body">
+                <div style="white-space: pre-line;">@Model.Description</div>
+
+                @if (!string.IsNullOrEmpty(Model.StarterFilePath))
+                {
+                    <hr />
+                    <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded">
+                        <div>
+                            <div class="fw-semibold">Starter Template</div>
+                            <small class="text-muted">@Model.StarterFileName</small>
+                        </div>
+                        <a href="@Model.StarterFilePath" download="@Model.StarterFileName" class="btn btn-outline-primary btn-sm">
+                            Download Template
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Evaluation Criteria (@Model.Checklists.Count items)</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var item in Model.Checklists)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@item.Criterion</span>
+                        <span class="badge bg-light text-dark border">@item.Points pts</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Submit Your Work</div>
+            <div class="card-body">
+                @if (submission != null)
+                {
+                    <div class="alert @(submission.Status == SubmissionStatus.Graded ? "alert-success" : "alert-info")">
+                        <div class="fw-bold mb-1">
+                            Status: @(submission.Status == SubmissionStatus.Graded ? "Graded" : "Submitted (Pending Review)")
+                        </div>
+                        <div class="small">Submitted at: @submission.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                        <div class="small mt-1">
+                            Submitted file: <a href="@submission.FilePath" download="@submission.OriginalFileName">@submission.OriginalFileName</a>
+                        </div>
+                    </div>
+                }
+
+                @if (submission == null || submission.Status != SubmissionStatus.Graded)
+                {
+                    <form asp-action="Submit" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="practicalExerciseId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Select Submission File</label>
+                            <input type="file" name="submissionFile" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" required />
+                            <div class="form-text">Accepted formats: .docx, .xlsx, .pptx, .pdf, .zip (max 20MB).</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            @(submission == null ? "Submit Practical Work" : "Resubmit Work")
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (submission != null && submission.Status == SubmissionStatus.Graded)
+        {
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white fw-bold">
+                    Grading Result: @submission.TotalScore / @Model.MaxScore
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(submission.InstructorFeedback))
+                    {
+                        <div class="mb-3">
+                            <div class="fw-semibold small text-muted">Instructor Feedback:</div>
+                            <div class="p-2 bg-light rounded border">@submission.InstructorFeedback</div>
+                        </div>
+                    }
+
+                    <div class="fw-semibold small text-muted mb-2">Detailed Breakdown:</div>
+                    @foreach (var score in submission.ChecklistScores)
+                    {
+                        <div class="border-bottom py-2 small">
+                            <div class="d-flex justify-content-between fw-semibold">
+                                <span>@score.GradingChecklist?.Criterion</span>
+                                <span class="text-success">@score.EarnedPoints / @score.GradingChecklist?.Points</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(score.Note))
+                            {
+                                <div class="text-muted fst-italic">Note: @score.Note</div>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.SampleResultFilePath))
+                    {
+                        <div class="mt-3 pt-2 border-top">
+                            <a href="@Model.SampleResultFilePath" download="@Model.SampleResultFileName" class="btn btn-outline-success btn-sm w-100">
+                                Download Sample Solution (@Model.SampleResultFileName)
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

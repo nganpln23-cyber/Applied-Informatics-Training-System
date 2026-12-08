@@ -1,0 +1,74 @@
+﻿@model AppliedInformaticsTraining.Web.ViewModels.GradeSubmissionViewModel
+@{
+    ViewData["Title"] = "Grade Submission";
+}
+
+<div class="mb-3">
+    <a asp-action="Submissions" asp-route-id="@Model.PracticalExerciseId" class="text-decoration-none">← Back to submissions</a>
+    <h2 class="mt-2">Grade Submission: @Model.ExerciseTitle</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Submission Info</div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Learner:</strong> @Model.LearnerName</p>
+                <p class="mb-2"><strong>Submitted At:</strong> @Model.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-3"><strong>Max Score:</strong> @Model.MaxScore</p>
+                <a href="@Model.SubmittedFilePath" download="@Model.SubmittedFileName" class="btn btn-outline-primary w-100">
+                    Download Submission (@Model.SubmittedFileName)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <form asp-action="Grade" method="post" class="card shadow-sm">
+            <input type="hidden" asp-for="SubmissionId" />
+            <input type="hidden" asp-for="PracticalExerciseId" />
+            <input type="hidden" asp-for="ExerciseTitle" />
+            <input type="hidden" asp-for="LearnerName" />
+            <input type="hidden" asp-for="SubmittedFileName" />
+            <input type="hidden" asp-for="SubmittedFilePath" />
+            <input type="hidden" asp-for="MaxScore" />
+
+            <div class="card-header bg-white fw-bold">Checklist Evaluation</div>
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                @for (int i = 0; i < Model.ChecklistScores.Count; i++)
+                {
+                    <div class="border rounded p-3 mb-3 bg-light">
+                        <input type="hidden" asp-for="ChecklistScores[i].ChecklistId" />
+                        <input type="hidden" asp-for="ChecklistScores[i].Criterion" />
+                        <input type="hidden" asp-for="ChecklistScores[i].MaxPoints" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">@(i + 1). @Model.ChecklistScores[i].Criterion</span>
+                            <span class="badge bg-secondary">Max: @Model.ChecklistScores[i].MaxPoints pts</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small mb-1">Awarded Score</label>
+                                <input asp-for="ChecklistScores[i].AwardedPoints" type="number" step="0.25" min="0" max="@Model.ChecklistScores[i].MaxPoints" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small mb-1">Criterion Note</label>
+                                <input asp-for="ChecklistScores[i].Note" class="form-control form-control-sm" placeholder="Optional note..." />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-0">
+                    <label asp-for="InstructorFeedback" class="form-label fw-semibold"></label>
+                    <textarea asp-for="InstructorFeedback" rows="4" class="form-control" placeholder="Enter overall feedback for the learner..."></textarea>
+                </div>
+            </div>
+            <div class="card-footer bg-white text-end">
+                <button type="submit" class="btn btn-success px-4">Save Grade</button>
+            </div>
+        </form>
+    </div>
+</div>
