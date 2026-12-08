@@ -1,0 +1,77 @@
+﻿@using AppliedInformaticsTraining.Web.Models
+@model PracticalExercise
+@{
+    ViewData["Title"] = "Learner Submissions";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none">← Back to exercises</a>
+    <h2 class="mt-2">Submissions: @Model.Title</h2>
+    <p class="text-muted">Max Score: <strong>@Model.MaxScore</strong> | Total Submissions: <strong>@Model.Submissions.Count</strong></p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Learner</th>
+                    <th>Submitted At</th>
+                    <th>Submitted File</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Submissions.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No learners have submitted this exercise yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var sub in Model.Submissions.OrderByDescending(s => s.SubmittedAt))
+                    {
+                        <tr>
+                            <td>@sub.LearnerId</td>
+                            <td>@sub.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <a href="@sub.FilePath" download="@sub.OriginalFileName" class="text-decoration-none">
+                                    @sub.OriginalFileName
+                                </a>
+                            </td>
+                            <td>
+                                @if (sub.Status == SubmissionStatus.Graded)
+                                {
+                                    <span class="badge bg-success">Graded</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pending Review</span>
+                                }
+                            </td>
+                            <td class="fw-bold">
+                                @(sub.TotalScore.HasValue ? $"{sub.TotalScore} / {Model.MaxScore}" : "-")
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Grade" asp-route-id="@sub.Id" class="btn btn-sm btn-primary">
+                                    @(sub.Status == SubmissionStatus.Graded ? "Re-grade" : "Grade")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+﻿@using AppliedInformaticsTraining.Web.Models
+@model IEnumerable<PracticalExercise>
+@{
+    ViewData["Title"] = "Practical Exercises Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Practical Exercises</h2>
+        <p class="text-muted mb-0">Create Office practical tasks, configure grading checklists, and grade learner submissions.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        + New Exercise
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form method="get" class="card card-body mb-4 shadow-sm">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by exercise title..." />
+        </div>
+        <div class="col-md-4">
+            <input type="number" name="topicId" value="@ViewBag.TopicId" class="form-control" placeholder="Filter by Topic ID..." />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Exercise Title</th>
+                    <th>Topic ID</th>
+                    <th>Max Score</th>
+                    <th>Criteria</th>
+                    <th>Submissions</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No practical exercises found. Click "+ New Exercise" to create one.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        var pendingCount = item.Submissions.Count(s => s.Status == SubmissionStatus.Submitted);
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.Title</div>
+                                <small class="text-muted">Created: @item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                            </td>
+                            <td><span class="badge bg-secondary">#@item.TopicId</span></td>
+                            <td>@item.MaxScore</td>
+                            <td>@item.Checklists.Count items</td>
+                            <td>
+                                <a asp-action="Submissions" asp-route-id="@item.Id" class="text-decoration-none">
+                                    View (@item.Submissions.Count)
+                                    @if (pendingCount > 0)
+                                    {
+                                        <span class="badge bg-danger ms-1">@pendingCount pending</span>
+                                    }
+                                </a>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this exercise?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
