@@ -1,0 +1,151 @@
+﻿@model AppliedInformaticsTraining.Web.ViewModels.PracticalExerciseFormViewModel
+@{
+    ViewData["Title"] = "Edit Practical Exercise";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none">← Back to list</a>
+    <h2 class="mt-2">Edit Practical Exercise</h2>
+</div>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-bold">1. Exercise Details & Attachments</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="TopicId" class="form-label fw-semibold"></label>
+                            <input asp-for="TopicId" type="number" class="form-control" />
+                            <span asp-validation-for="TopicId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="MaxScore" class="form-label fw-semibold"></label>
+                            <input asp-for="MaxScore" type="number" step="0.5" class="form-control" />
+                            <span asp-validation-for="MaxScore" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" rows="6" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StarterFile" class="form-label fw-semibold"></label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingStarterFilePath))
+                        {
+                            <div class="mb-1 small">
+                                Current file: <a href="@Model.ExistingStarterFilePath" download="@Model.ExistingStarterFileName">@Model.ExistingStarterFileName</a>
+                            </div>
+                        }
+                        <input asp-for="StarterFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
+                        <span asp-validation-for="StarterFile" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="SampleResultFile" class="form-label fw-semibold"></label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingSampleResultFilePath))
+                        {
+                            <div class="mb-1 small">
+                                Current file: <a href="@Model.ExistingSampleResultFilePath" download="@Model.ExistingSampleResultFileName">@Model.ExistingSampleResultFileName</a>
+                            </div>
+                        }
+                        <input asp-for="SampleResultFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
+                        <span asp-validation-for="SampleResultFile" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">2. Grading Checklist</span>
+                    <button type="button" id="add-checklist-btn" class="btn btn-sm btn-outline-primary">+ Add Criterion</button>
+                </div>
+                <div class="card-body">
+                    <div id="checklist-container">
+                        @for (int i = 0; i < Model.Checklists.Count; i++)
+                        {
+                            <div class="checklist-row border rounded p-2 mb-2 bg-light">
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">Criterion Description</label>
+                                    <input name="Checklists[@i].Criterion" value="@Model.Checklists[i].Criterion" class="form-control form-control-sm" required />
+                                </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <div class="flex-grow-1">
+                                        <input name="Checklists[@i].Points" value="@Model.Checklists[i].Points" type="number" step="any" min="0" class="form-control form-control-sm" required />
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Remove</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-white text-end">
+                    <button type="submit" class="btn btn-primary px-4">Update Exercise</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    (function () {
+        const container = document.getElementById('checklist-container');
+        const addBtn = document.getElementById('add-checklist-btn');
+
+        function updateChecklistIndices() {
+            if (!container) return;
+            container.querySelectorAll('.checklist-row').forEach((row, idx) => {
+                const criterionInput = row.querySelector('input[name*=".Criterion"]');
+                const pointsInput = row.querySelector('input[name*=".Points"]');
+                if (criterionInput) criterionInput.setAttribute('name', `Checklists[${idx}].Criterion`);
+                if (pointsInput) pointsInput.setAttribute('name', `Checklists[${idx}].Points`);
+            });
+        }
+
+        if (addBtn && container) {
+            addBtn.addEventListener('click', function () {
+                const idx = container.querySelectorAll('.checklist-row').length;
+                const html = `
+                        <div class="checklist-row border rounded p-2 mb-2 bg-light">
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Criterion Description</label>
+                                <input name="Checklists[${idx}].Criterion" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="d-flex gap-2 align-items-center">
+                                <div class="flex-grow-1">
+                                    <input name="Checklists[${idx}].Points" value="1" type="number" step="0.25" min="0.1" class="form-control form-control-sm" required />
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Remove</button>
+                            </div>
+                        </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+
+            container.addEventListener('click', function (e) {
+                const target = e.target;
+                if (target instanceof HTMLElement && target.classList.contains('remove-checklist-btn')) {
+                    const row = target.closest('.checklist-row');
+                    if (row) {
+                        row.remove();
+                        updateChecklistIndices();
+                    }
+                }
+            });
+        }
+    })();
+</script>
