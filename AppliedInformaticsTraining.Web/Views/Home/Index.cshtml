@@ -1,8 +1,40 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="landing-hero">
+    <h1>Practise IT skills, take mock exams and master Office tasks.</h1>
+    <p>Applied Informatics Practical Skills Training System: quizzes by topic, timed examinations, practical Word / Excel / PowerPoint tasks with instructor feedback, and progress tracking.</p>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Dashboard">Go to my dashboard</a>
+        }
+        else
+        {
+            <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Login">Sign in</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Create a learner account</a>
+        }
+    </div>
+</section>
+
+<div class="row g-3 mt-2 mb-4">
+    <div class="col-md-4">
+        <div class="landing-feature">
+            <h3>Learners</h3>
+            <p class="mb-0 text-muted">Practise by module and topic, take timed exams, submit practical work and review your progress.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="landing-feature">
+            <h3>Instructors</h3>
+            <p class="mb-0 text-muted">Maintain the question bank, create practical exercises and grade submissions with checklists.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="landing-feature">
+            <h3>Administrators</h3>
+            <p class="mb-0 text-muted">Manage accounts, roles, modules and topics, and review the audit trail.</p>
+        </div>
+    </div>
 </div>
