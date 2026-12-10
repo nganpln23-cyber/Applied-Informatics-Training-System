@@ -88,6 +88,11 @@ builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddSingleton<IAppEmailSender, LoggingEmailSender>();
 
+// ---------- Question Bank ----------
+builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();
+builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
+builder.Services.AddScoped<IQuestionImageService, QuestionImageService>();
+
 var app = builder.Build();
 
 // ---------- HTTP pipeline ----------

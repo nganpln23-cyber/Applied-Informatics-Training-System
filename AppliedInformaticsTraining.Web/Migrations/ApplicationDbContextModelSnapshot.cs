@@ -17,10 +17,39 @@ namespace AppliedInformaticsTraining.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AnswerOption", b =>
+                {
+                    b.Property<int>("OptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OptionId"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("OptionId");
+
+                    b.HasIndex("QuestionId", "DisplayOrder");
+
+                    b.ToTable("AnswerOptions", (string)null);
+                });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ApplicationUser", b =>
                 {
@@ -175,6 +204,59 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("Modules");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>
+                {
+                    b.Property<int>("QuestionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuestionId"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuestionType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("QuestionId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("TopicId", "Difficulty", "IsPublished");
+
+                    b.ToTable("Questions", (string)null);
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Topic", b =>
@@ -344,6 +426,36 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AnswerOption", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Question", "Question")
+                        .WithMany("AnswerOptions")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Topic");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Topic", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.Module", "Module")
@@ -409,6 +521,11 @@ namespace AppliedInformaticsTraining.Web.Migrations
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Module", b =>
                 {
                     b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>
+                {
+                    b.Navigation("AnswerOptions");
                 });
 #pragma warning restore 612, 618
         }

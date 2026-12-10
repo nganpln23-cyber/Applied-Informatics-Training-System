@@ -1,0 +1,23 @@
+﻿@using AppliedInformaticsTraining.Web.ViewModels.Questions
+@model QuestionFormVm
+@{
+    ViewData["Title"] = "Edit Question";
+}
+
+<h2>Edit Question</h2>
+<hr />
+
+<form asp-action="Edit" asp-route-id="@Model.QuestionId" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="QuestionId" />
+    <partial name="_QuestionForm" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Update Question</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

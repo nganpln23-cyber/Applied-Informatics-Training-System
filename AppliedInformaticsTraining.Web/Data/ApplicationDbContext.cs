@@ -11,6 +11,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Module> Modules => Set<Module>();
     public DbSet<Topic> Topics => Set<Topic>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Question> Questions => Set<Question>();
+    public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
