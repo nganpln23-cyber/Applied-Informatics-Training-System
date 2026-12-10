@@ -22,7 +22,6 @@ Solution: `AppliedInformaticsTraining.sln`, single web project `AppliedInformati
 1. `git fetch --all --prune`
 2. `git checkout integration/all-members` && `git pull`
 3. Merge any new work from teammates: `git merge origin/feature/identity-admin origin/feature/question-bank origin/feature/practice-exam origin/feature/practical-submission origin/feature/progress-ai-analytics` (resolve conflicts, keep the shared DbContext, regenerate migrations if needed)
-   (M4's branch is based on old `main` and conflicts in migrations - integrate it on `develop`, see Member 5 doc).
 4. `dotnet build`, then continue from "Status / next steps" below and update that section when done.
 
 ## Git rules (mandatory)
