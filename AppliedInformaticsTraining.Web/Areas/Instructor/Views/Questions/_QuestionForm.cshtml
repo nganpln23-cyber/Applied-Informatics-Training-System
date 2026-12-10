@@ -1,0 +1,203 @@
+﻿@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.ViewModels.Questions
+@model QuestionFormVm
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label asp-for="TopicId" class="form-label"></label>
+        <select asp-for="TopicId" asp-items="@(ViewBag.Topics as SelectList)" class="form-select">
+            <option value="">-- Select Topic --</option>
+        </select>
+        <span asp-validation-for="TopicId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Difficulty" class="form-label"></label>
+        <select asp-for="Difficulty" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()" class="form-select"></select>
+        <span asp-validation-for="Difficulty" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="QuestionType" class="form-label"></label>
+        <select asp-for="QuestionType" asp-items="Html.GetEnumSelectList<QuestionType>()" class="form-select"></select>
+        <span asp-validation-for="QuestionType" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Content" class="form-label"></label>
+    <textarea asp-for="Content" rows="3" class="form-control"></textarea>
+    <span asp-validation-for="Content" class="text-danger"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="ImageFile" class="form-label"></label>
+        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control" />
+        <small class="text-muted">Max 2 MB. Allowed: .jpg, .jpeg, .png, .webp</small>
+        <span asp-validation-for="ImageFile" class="text-danger d-block"></span>
+        <input asp-for="RemoveImage" type="hidden" id="remove-image-input" />
+        @if (!string.IsNullOrWhiteSpace(Model.ExistingImagePath))   
+        {
+            <div class="mt-2" id="existing-image-box">
+                <img src="@Model.ExistingImagePath" alt="Question image" class="img-thumbnail d-block mb-2" style="max-height: 140px;" />
+                <button type="button" class="btn btn-sm btn-outline-danger" id="remove-image-btn">
+                    Remove Image
+                </button>
+                <div class="text-danger small mt-1 d-none" id="remove-image-notice">
+                    Image will be removed when you click Update Question.
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Explanation" class="form-label"></label>
+        <textarea asp-for="Explanation" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Explanation" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Answer Options</span>
+        <button type="button" id="add-option-btn" class="btn btn-sm btn-outline-primary">+ Add Option</button>
+    </div>
+    <div class="card-body" id="options-container">
+        <div class="alert alert-light border py-2 mb-3 small">
+            Single Choice: exactly <strong>1</strong> correct option. Multiple Choice: at least <strong>2</strong> correct options.
+        </div>
+
+        @for (var i = 0; i < Model.Options.Count; i++)
+        {
+            <div class="row g-2 align-items-center mb-2 option-row">
+                <input type="hidden" name="Options[@i].OptionId" value="@Model.Options[i].OptionId" />
+                <input type="hidden" name="Options[@i].DisplayOrder" value="@(i + 1)" />
+                <div class="col-md-8">
+                    <input type="text" name="Options[@i].Content" value="@Model.Options[i].Content"
+                           class="form-control" placeholder="Option @(i + 1) text..." />
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check">
+                        <input type="checkbox" name="Options[@i].IsCorrect" value="true"
+                               class="form-check-input" @(Model.Options[i].IsCorrect ? "checked" : null) />
+                        <label class="form-check-label">Correct</label>
+                    </div>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-option-btn">Remove</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsPublished" class="form-check-input" />
+    <label asp-for="IsPublished" class="form-check-label"></label>
+</div>
+
+<script>
+    (() => {
+        const container = document.getElementById("options-container");
+        const addBtn = document.getElementById("add-option-btn");
+
+        function reindexRows() {
+            const rows = container.querySelectorAll(".option-row");
+            rows.forEach((row, idx) => {
+                const orderInput = row.querySelector('input[name$=".DisplayOrder"]');
+                const contentInput = row.querySelector('input[name$=".Content"]');
+                const correctInput = row.querySelector('input[type="checkbox"][name$=".IsCorrect"]');
+                const idInput = row.querySelector('input[name$=".OptionId"]');
+
+                if (idInput) idInput.name = `Options[${idx}].OptionId`;
+                if (orderInput) {
+                    orderInput.name = `Options[${idx}].DisplayOrder`;
+                    orderInput.value = idx + 1;
+                }
+                if (contentInput) {
+                    contentInput.name = `Options[${idx}].Content`;
+                    contentInput.placeholder = `Option ${idx + 1} text...`;
+                }
+                if (correctInput) correctInput.name = `Options[${idx}].IsCorrect`;
+            });
+        }
+
+        addBtn?.addEventListener("click", () => {
+            const idx = container.querySelectorAll(".option-row").length;
+            const div = document.createElement("div");
+            div.className = "row g-2 align-items-center mb-2 option-row";
+            div.innerHTML = `
+                    <input type="hidden" name="Options[${idx}].OptionId" value="" />
+                    <input type="hidden" name="Options[${idx}].DisplayOrder" value="${idx + 1}" />
+                    <div class="col-md-8">
+                        <input type="text" name="Options[${idx}].Content" class="form-control" placeholder="Option ${idx + 1} text..." />
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            <input type="checkbox" name="Options[${idx}].IsCorrect" value="true" class="form-check-input" />
+                            <label class="form-check-label">Correct</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-option-btn">Remove</button>
+                    </div>`;
+            container.appendChild(div);
+        });
+
+        container?.addEventListener("click", (e) => {
+            const btn = e.target.closest(".remove-option-btn");
+            if (!btn) return;
+            const rows = container.querySelectorAll(".option-row");
+            if (rows.length <= 2) {
+                alert("At least 2 option rows are required.");
+                return;
+            }
+            btn.closest(".option-row")?.remove();
+            reindexRows();
+        });
+        const removeImageBtn = document.getElementById("remove-image-btn");
+        const removeImageInput = document.getElementById("remove-image-input");
+        const removeImageNotice = document.getElementById("remove-image-notice");
+        const imageFileInput = document.getElementById("ImageFile");
+
+        removeImageBtn?.addEventListener("click", () => {
+            if (!removeImageInput) return;
+            const willRemove = removeImageInput.value !== "true";
+            removeImageInput.value = willRemove ? "true" : "false";
+
+            if (willRemove) {
+                if (imageFileInput) {
+                    imageFileInput.value = "";
+                    imageFileInput.disabled = true;
+                }
+                removeImageBtn.textContent = "Undo Remove";
+                removeImageBtn.classList.remove("btn-outline-danger");
+                removeImageBtn.classList.add("btn-outline-secondary");
+                removeImageNotice?.classList.remove("d-none");
+            } else {
+                if (imageFileInput) {
+                    imageFileInput.disabled = false;
+                }
+                removeImageBtn.textContent = "Remove Image";
+                removeImageBtn.classList.remove("btn-outline-secondary");
+                removeImageBtn.classList.add("btn-outline-danger");
+                removeImageNotice?.classList.add("d-none");
+            }
+        });
+
+        imageFileInput?.addEventListener("change", () => {
+            if (imageFileInput.files && imageFileInput.files.length > 0 && removeImageInput) {
+                removeImageInput.value = "false";
+                if (removeImageBtn) {
+                    removeImageBtn.textContent = "Remove Image";
+                    removeImageBtn.classList.remove("btn-outline-secondary");
+                    removeImageBtn.classList.add("btn-outline-danger");
+                }
+                removeImageNotice?.classList.add("d-none");
+            }
+        });
+    })();
+</script>
