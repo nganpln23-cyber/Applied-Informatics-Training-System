@@ -8,19 +8,19 @@
     <span>
         @if (Model.TotalCount == 0)
         {
-            <text>No results</text>
+            <text>Không có kết quả</text>
         }
         else
         {
-            <text>Showing @Model.FirstItem–@Model.LastItem of @Model.TotalCount</text>
+            <text>Hiển thị @Model.FirstItem–@Model.LastItem trên @Model.TotalCount</text>
         }
     </span>
     @if (Model.TotalPages > 1)
     {
-        <nav aria-label="Pagination">
+        <nav aria-label="Phân trang">
             <ul class="pagination pagination-sm">
                 <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
-                    <a class="page-link" asp-all-route-data="@Model.ForPage(Model.PageIndex - 1)">Previous</a>
+                    <a class="page-link" asp-all-route-data="@Model.ForPage(Model.PageIndex - 1)">Trang trước</a>
                 </li>
                 @for (var p = first; p <= last; p++)
                 {
@@ -29,7 +29,7 @@
                     </li>
                 }
                 <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-all-route-data="@Model.ForPage(Model.PageIndex + 1)">Next</a>
+                    <a class="page-link" asp-all-route-data="@Model.ForPage(Model.PageIndex + 1)">Trang sau</a>
                 </li>
             </ul>
         </nav>

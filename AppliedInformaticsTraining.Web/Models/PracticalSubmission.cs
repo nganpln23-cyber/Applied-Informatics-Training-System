@@ -5,8 +5,8 @@ namespace AppliedInformaticsTraining.Web.Models;
 
 public enum SubmissionStatus
 {
-    Submitted = 0,
-    Graded = 1
+    [Display(Name = "Đã nộp")] Submitted = 0,
+    [Display(Name = "Đã chấm")] Graded = 1
 }
 
 public class PracticalSubmission

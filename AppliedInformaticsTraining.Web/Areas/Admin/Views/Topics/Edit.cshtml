@@ -1,16 +1,16 @@
 ﻿@model TopicFormViewModel
 @{
-    ViewData["Title"] = "Edit topic";
+    ViewData["Title"] = "Sửa chủ đề";
 }
 
-<div class="page-header"><div><h2>Edit topic</h2></div></div>
+<div class="page-header"><div><h2>Sửa chủ đề</h2></div></div>
 
 <div class="panel form-card">
     <form asp-action="Edit" method="post">
         <partial name="_Form" model="Model" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save changes</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>
 </div>

@@ -6,7 +6,7 @@ public class Question
 {
     public int QuestionId { get; set; }
 
-    [Display(Name = "Topic")]
+    [Display(Name = "Chủ đề")]
     public int TopicId { get; set; }
 
     public Topic? Topic { get; set; }

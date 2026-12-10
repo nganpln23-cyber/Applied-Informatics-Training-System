@@ -4,11 +4,11 @@
     var transparent = ViewData["TransparentHeader"] as bool? == true;
 }
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Applied Informatics Training</title>
+    <title>@ViewData["Title"] - Tin học ứng dụng</title>
     <partial name="_ThemeHead" />
     <link rel="stylesheet" href="~/AppliedInformaticsTraining.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
@@ -19,13 +19,12 @@
         <div class="container">
             <a class="sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                 <span class="brand-mark">AI</span>
-                <span class="brand-text">Applied Informatics<small>Training System</small></span>
+                <span class="brand-text">Tin học ứng dụng<small>Hệ thống luyện tập</small></span>
             </a>
-            <nav class="site-links" aria-label="Site">
-                <a asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                <a href="/#features">Features</a>
-                <a href="/#roles">For you</a>
-                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <nav class="site-links" aria-label="Trang">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a href="/#features">Tính năng</a>
+                <a href="/#roles">Dành cho bạn</a>
             </nav>
             <partial name="_LoginPartial" />
         </div>
@@ -44,8 +43,7 @@
 
     <footer class="site-footer">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span>&copy; 2026 Applied Informatics Training</span>
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <span>&copy; 2026 Hệ thống luyện tập Tin học ứng dụng</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

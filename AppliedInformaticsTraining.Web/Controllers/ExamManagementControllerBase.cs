@@ -41,7 +41,7 @@ public abstract class ExamManagementControllerBase(IExamManagementService servic
             var (result, examId) = await service.CreateAsync(form, UserId, ct);
             if (result.Succeeded)
             {
-                TempData["Success"] = form.IsPublished ? "Exam created and published." : "Exam saved as a draft.";
+                TempData["Success"] = form.IsPublished ? "Đã tạo và xuất bản đề thi." : "Đã lưu đề thi dạng bản nháp.";
                 return RedirectToAction(nameof(Index));
             }
             result.AddTo(ModelState, FormFields);
@@ -66,7 +66,7 @@ public abstract class ExamManagementControllerBase(IExamManagementService servic
             var result = await service.UpdateAsync(id, form, UserId, IsAdmin, ct);
             if (result.Succeeded)
             {
-                TempData["Success"] = "Exam updated. Attempts that already started keep their original questions.";
+                TempData["Success"] = "Đã cập nhật đề thi. Các lượt làm bài đã bắt đầu vẫn giữ bộ câu hỏi cũ.";
                 return RedirectToAction(nameof(Index));
             }
             result.AddTo(ModelState, FormFields);
@@ -79,7 +79,7 @@ public abstract class ExamManagementControllerBase(IExamManagementService servic
     public async Task<IActionResult> TogglePublish(int id, CancellationToken ct)
     {
         var result = await service.TogglePublishAsync(id, UserId, IsAdmin, ct);
-        if (result.Succeeded) TempData["Success"] = "Publication status changed.";
+        if (result.Succeeded) TempData["Success"] = "Đã đổi trạng thái xuất bản.";
         else TempData["Error"] = result.Errors[0].Message;
         return RedirectToAction(nameof(Index));
     }
@@ -88,7 +88,7 @@ public abstract class ExamManagementControllerBase(IExamManagementService servic
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var result = await service.DeleteAsync(id, UserId, IsAdmin, ct);
-        if (result.Succeeded) TempData["Success"] = "Exam deleted.";
+        if (result.Succeeded) TempData["Success"] = "Đã xoá đề thi.";
         else TempData["Error"] = result.Errors[0].Message;
         return RedirectToAction(nameof(Index));
     }

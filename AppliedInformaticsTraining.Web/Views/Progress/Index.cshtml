@@ -2,47 +2,47 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Progress
 @model TopicMasteryViewModel
 @{
-    ViewData["Title"] = "My Progress";
+    ViewData["Title"] = "Tiến độ của tôi";
     string W(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 }
 @section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
 
 <div class="page-header">
     <div>
-        <h2>Topic mastery</h2>
+        <h2>Mức độ thành thạo</h2>
         <p>
-            A topic is completed when you reach <strong>@W(Model.CompletionAccuracy)%</strong> accuracy over at least
-            <strong>@Model.MinAnswersForCompletion</strong> answers. A topic needs review when your recent accuracy drops below
+            Một chủ đề được xem là hoàn thành khi bạn đạt <strong>@W(Model.CompletionAccuracy)%</strong> độ chính xác trên ít nhất
+            <strong>@Model.MinAnswersForCompletion</strong> câu trả lời. Chủ đề cần ôn lại khi độ chính xác gần đây xuống dưới
             <strong>@W(Model.WeakAccuracy)%</strong>.
         </p>
     </div>
     <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-action="Activity">Activity history</a>
-        <a class="btn btn-primary" asp-action="Recommended">Recommended practice</a>
+        <a class="btn btn-outline-primary" asp-action="Activity">Lịch sử hoạt động</a>
+        <a class="btn btn-primary" asp-action="Recommended">Luyện tập được gợi ý</a>
     </div>
 </div>
 
 @if (Model.Modules.Count == 0)
 {
-    <div class="panel"><div class="empty-state">No modules are available yet.</div></div>
+    <div class="panel"><div class="empty-state">Chưa có học phần nào.</div></div>
 }
 @foreach (var m in Model.Modules)
 {
     <div class="panel">
-        <h3 class="panel-title">@m.ModuleName <span class="small fw-normal text-muted">@m.CompletedTopics of @m.Topics.Count topics completed</span></h3>
+        <h3 class="panel-title">@m.ModuleName <span class="small fw-normal text-muted">đã hoàn thành @m.CompletedTopics / @m.Topics.Count chủ đề</span></h3>
         <div class="table-responsive">
             <table class="table table-ait mb-0">
-                <thead><tr><th>Topic</th><th style="width:220px">Progress to completion</th><th>Accuracy</th><th>Recent</th><th>Answers</th><th>Practical</th><th>Status</th></tr></thead>
+                <thead><tr><th>Chủ đề</th><th style="width:220px">Tiến độ hoàn thành</th><th>Độ chính xác</th><th>Gần đây</th><th>Câu trả lời</th><th>Thực hành</th><th>Trạng thái</th></tr></thead>
                 <tbody>
                 @foreach (var t in m.Topics)
                 {
                     <tr>
                         <td class="fw-semibold">@t.TopicName
-                            @if (t.LastActivityAt is { } last) { <div class="small text-muted fw-normal">Last activity @last.ToLocalTime().ToString("dd MMM yyyy")</div> }
+                            @if (t.LastActivityAt is { } last) { <div class="small text-muted fw-normal">Hoạt động gần nhất @last.ToLocalTime().ToString("dd/MM/yyyy")</div> }
                         </td>
                         <td>
                             <div class="progress-ait @(t.Status == TopicStatus.Completed ? "is-complete" : t.Status == TopicStatus.Weak ? "is-weak" : "")"
-                                 role="progressbar" aria-valuenow="@W(t.CompletionPercent)" aria-valuemin="0" aria-valuemax="100" aria-label="Progress in @t.TopicName">
+                                 role="progressbar" aria-valuenow="@W(t.CompletionPercent)" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ của @t.TopicName">
                                 <span style="width:@W(t.CompletionPercent)%"></span>
                             </div>
                             <div class="small text-muted">@W(t.CompletionPercent)%</div>

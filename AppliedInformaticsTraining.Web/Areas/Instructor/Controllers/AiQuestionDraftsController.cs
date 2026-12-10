@@ -64,7 +64,7 @@ public class AiQuestionDraftsController(
         var selected = model.Drafts.Where(d => d.Selected).ToList();
         if (model.Request.TopicId is not { } topicId || selected.Count == 0)
         {
-            TempData["Error"] = "Select at least one draft to save.";
+            TempData["Error"] = "Hãy chọn ít nhất một câu nháp để lưu.";
             model.AiConfigured = assistant.IsConfigured;
             await LoadTopicsAsync(model.Request.TopicId, ct);
             return View("Index", model);
@@ -92,12 +92,12 @@ public class AiQuestionDraftsController(
             else errors.Add($"Draft {i}: {string.Join(" ", result.Errors.Select(e => e.Message))}");
         }
 
-        await audit.LogAsync("AI question drafts saved", $"Topic #{topicId}", $"{saved} saved as unpublished");
+        await audit.LogAsync("AI question drafts saved", $"Topic #{topicId}", $"Đã lưu {saved} câu, chưa xuất bản");
         if (errors.Count > 0)
         {
             TempData["Error"] = string.Join(" | ", errors);
         }
-        TempData["Success"] = $"{saved} draft(s) saved as unpublished questions. Review and edit them before publishing.";
+        TempData["Success"] = $"Đã lưu {saved} câu nháp thành câu hỏi chưa xuất bản. Hãy xem lại và chỉnh sửa trước khi xuất bản.";
         return Redirect($"/Instructor/Questions?TopicId={topicId}&IsPublished=false");
     }
 

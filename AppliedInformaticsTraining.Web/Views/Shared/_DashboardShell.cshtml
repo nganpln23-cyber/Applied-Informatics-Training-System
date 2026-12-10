@@ -2,27 +2,27 @@
    Usage from a role layout:  ViewData["ShellRole"] = AppRoles.X;  Layout = "~/Views/Shared/_DashboardShell.cshtml";  *@
 @{
     var role = ViewData["ShellRole"] as string ?? AppRoles.Learner;
-    var roleLabel = role == AppRoles.Admin ? "Administrator" : role;
+    var roleLabel = ViText.Role(role);
     var items = AppNavigation.For(role);
     var active = AppNavigation.Active(items, Context.Request.Path.Value);
     string? lastSection = null;
 }
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - @roleLabel · Applied Informatics Training</title>
+    <title>@ViewData["Title"] - @roleLabel · Tin học ứng dụng</title>
     <partial name="_ThemeHead" />
     @RenderSection("Styles", required: false)
 </head>
 <body class="dashboard role-@role.ToLowerInvariant()">
     <div class="page-progress" aria-hidden="true"></div>
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
-    <aside class="sidebar" aria-label="Main navigation">
+    <aside class="sidebar" aria-label="Menu chính">
         <a class="sidebar-brand" href="/">
             <span class="brand-mark">AI</span>
-            <span class="brand-text">Applied Informatics<small>@roleLabel</small></span>
+            <span class="brand-text">Tin học ứng dụng<small>@roleLabel</small></span>
         </a>
         <nav class="sidebar-nav">
             @foreach (var item in items)
@@ -40,14 +40,14 @@
             }
         </nav>
         <div class="sidebar-foot">
-            <span class="nav-label">Applied Informatics · 2026</span>
+            <span class="nav-label">Tin học ứng dụng · 2026</span>
         </div>
     </aside>
     <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
     <div class="main">
         <header class="topbar">
-            <label for="sidebar-toggle" class="icon-btn d-lg-none" aria-label="Open menu">@UiIcons.Get("menu")</label>
-            <button type="button" class="icon-btn d-none d-lg-inline-grid" data-sidebar-collapse aria-label="Collapse menu">@UiIcons.Get("collapse")</button>
+            <label for="sidebar-toggle" class="icon-btn d-lg-none" aria-label="Mở menu">@UiIcons.Get("menu")</label>
+            <button type="button" class="icon-btn d-none d-lg-inline-grid" data-sidebar-collapse aria-label="Thu gọn menu">@UiIcons.Get("collapse")</button>
             <div class="topbar-heading">
                 <div class="topbar-crumb">@roleLabel @(active is null ? "" : "· " + active.Label)</div>
                 <h1 class="topbar-title">@ViewData["Title"]</h1>

@@ -163,7 +163,7 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
             .AnyAsync(t => t.TopicId == model.TopicId, cancellationToken);
         if (!topicExists)
         {
-            return OperationResult.Fail(nameof(model.TopicId), "The selected topic does not exist.");
+            return OperationResult.Fail(nameof(model.TopicId), "Chủ đề đã chọn không tồn tại.");
         }
 
         var cleanedOptions = NormalizeOptions(model.Options);
@@ -206,7 +206,7 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
     {
         if (!model.QuestionId.HasValue)
         {
-            return OperationResult.Fail("Question ID is missing.");
+            return OperationResult.Fail("Thiếu mã câu hỏi.");
         }
 
         var question = await dbContext.Questions
@@ -215,19 +215,19 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
 
         if (question is null)
         {
-            return OperationResult.Fail("Question not found.");
+            return OperationResult.Fail("Không tìm thấy câu hỏi.");
         }
 
         if (!isAdmin && question.CreatedById != currentUserId)
         {
-            return OperationResult.Fail("You do not have permission to edit this question.");
+            return OperationResult.Fail("Bạn không có quyền sửa câu hỏi này.");
         }
 
         var topicExists = await dbContext.Topics
             .AnyAsync(t => t.TopicId == model.TopicId, cancellationToken);
         if (!topicExists)
         {
-            return OperationResult.Fail(nameof(model.TopicId), "The selected topic does not exist.");
+            return OperationResult.Fail(nameof(model.TopicId), "Chủ đề đã chọn không tồn tại.");
         }
 
         var cleanedOptions = NormalizeOptions(model.Options);
@@ -281,12 +281,12 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
 
         if (question is null)
         {
-            return OperationResult.Fail("Question not found.");
+            return OperationResult.Fail("Không tìm thấy câu hỏi.");
         }
 
         if (!isAdmin && question.CreatedById != currentUserId)
         {
-            return OperationResult.Fail("You do not have permission to change the status of this question.");
+            return OperationResult.Fail("Bạn không có quyền đổi trạng thái câu hỏi này.");
         }
 
         var targetPublished = !question.IsPublished;
@@ -320,12 +320,12 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
 
         if (question is null)
         {
-            return OperationResult.Fail("Question not found.");
+            return OperationResult.Fail("Không tìm thấy câu hỏi.");
         }
 
         if (!isAdmin && question.CreatedById != currentUserId)
         {
-            return OperationResult.Fail("You do not have permission to delete this question.");
+            return OperationResult.Fail("Bạn không có quyền xoá câu hỏi này.");
         }
 
         dbContext.Questions.Remove(question);
@@ -354,24 +354,24 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
     {
         if (validOptions.Count < 2)
         {
-            return "A question must have at least 2 valid answer options.";
+            return "Câu hỏi phải có ít nhất 2 đáp án hợp lệ.";
         }
 
         var correctCount = validOptions.Count(o => o.IsCorrect);
 
         if (questionType == QuestionType.SingleChoice && correctCount != 1)
         {
-            return "A single-choice question must have exactly 1 correct answer option.";
+            return "Câu một đáp án phải có đúng 1 đáp án đúng.";
         }
 
         if (questionType == QuestionType.MultipleChoice && correctCount < 2)
         {
-            return "A multiple-choice question must have at least 2 correct answer options.";
+            return "Câu nhiều đáp án phải có ít nhất 2 đáp án đúng.";
         }
 
         if (isPublished && correctCount == 0)
         {
-            return "Cannot publish a question without any correct answer options.";
+            return "Không thể xuất bản câu hỏi chưa có đáp án đúng.";
         }
 
         return null;

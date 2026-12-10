@@ -7,50 +7,50 @@
 }
 <div class="kpi-grid">
     <div class="kpi-card @(Model.IsPassed ? "kpi-teal" : "kpi-amber")">
-        <div class="kpi-label">Score</div>
+        <div class="kpi-label">Điểm</div>
         <div class="kpi-value">@Model.Score.ToString("0.##")%</div>
-        <div class="kpi-note">@(Model.IsPassed ? "Passed" : "Not passed") · pass mark @Model.PassScore.ToString("0.#")%</div>
+        <div class="kpi-note">@(Model.IsPassed ? "Đạt" : "Không đạt") · điểm đạt @Model.PassScore.ToString("0.#")%</div>
     </div>
     <div class="kpi-card">
-        <div class="kpi-label">Correct answers</div>
+        <div class="kpi-label">Số câu đúng</div>
         <div class="kpi-value">@Model.CorrectCount / @Model.TotalQuestions</div>
-        <div class="kpi-note">@Model.Questions.Count(q => !q.Answered) unanswered</div>
+        <div class="kpi-note">@Model.Questions.Count(q => !q.Answered) câu chưa trả lời</div>
     </div>
     <div class="kpi-card kpi-navy">
-        <div class="kpi-label">Time used</div>
+        <div class="kpi-label">Thời gian làm bài</div>
         <div class="kpi-value">@ExamDisplay.Duration(Model.DurationSeconds)</div>
         <div class="kpi-note">@ExamDisplay.StatusText(Model.Status)</div>
     </div>
     @if (Model.ForStaff)
     {
         <div class="kpi-card kpi-violet">
-            <div class="kpi-label">Tab hidden</div>
+            <div class="kpi-label">Rời tab</div>
             <div class="kpi-value">@Model.TabSwitchCount×</div>
-            <div class="kpi-note">Signal only, not proof of misconduct</div>
+            <div class="kpi-note">Chỉ là dấu hiệu, không phải bằng chứng gian lận</div>
         </div>
     }
 </div>
 
 @if (!Model.ShowAnswers)
 {
-    <div class="flash flash-info">ℹ <span>Your instructor has chosen not to show the correct answers for this exam. You can see which questions you got right.</span></div>
+    <div class="flash flash-info">ℹ <span>Giảng viên đã chọn không hiện đáp án đúng của đề này. Bạn vẫn xem được câu nào mình làm đúng.</span></div>
 }
 
 @foreach (var q in Model.Questions)
 {
     <div class="panel review-question @(q.IsCorrect ? "is-correct" : "is-wrong")">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <div class="fw-semibold">Question @q.Number</div>
+            <div class="fw-semibold">Câu @q.Number</div>
             <div class="d-flex gap-1 flex-wrap">
-                <span class="badge-soft">@q.Difficulty</span>
-                <span class="badge-soft">@(q.QuestionType == QuestionType.MultipleChoice ? "Multiple answers" : "Single answer")</span>
-                @if (q.IsCorrect) { <span class="badge-soft badge-active">Correct</span> }
-                else if (!q.Answered) { <span class="badge-soft badge-warn">Not answered</span> }
-                else { <span class="badge-soft badge-inactive">Wrong</span> }
+                <span class="badge-soft">@q.Difficulty.ToDisplay()</span>
+                <span class="badge-soft">@(q.QuestionType == QuestionType.MultipleChoice ? "Nhiều đáp án" : "Một đáp án")</span>
+                @if (q.IsCorrect) { <span class="badge-soft badge-active">Đúng</span> }
+                else if (!q.Answered) { <span class="badge-soft badge-warn">Chưa trả lời</span> }
+                else { <span class="badge-soft badge-inactive">Sai</span> }
             </div>
         </div>
         <div class="question-text">@q.Content</div>
-        @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Question image" class="question-image" /> }
+        @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Hình minh hoạ câu hỏi" class="question-image" /> }
         <ul class="review-options">
             @foreach (var o in q.Options)
             {
@@ -58,14 +58,14 @@
                 <li class="@css">
                     <span class="opt-mark">@(o.IsSelected ? "●" : "○")</span>
                     <span>@o.Content</span>
-                    @if (o.IsCorrect) { <span class="small text-success ms-auto">✔ correct answer</span> }
-                    else if (o.IsSelected) { <span class="small text-muted ms-auto">your choice</span> }
+                    @if (o.IsCorrect) { <span class="small text-success ms-auto">✔ đáp án đúng</span> }
+                    else if (o.IsSelected) { <span class="small text-muted ms-auto">bạn đã chọn</span> }
                 </li>
             }
         </ul>
         @if (!string.IsNullOrWhiteSpace(q.Explanation))
         {
-            <div class="explanation"><strong>Explanation:</strong> @q.Explanation</div>
+            <div class="explanation"><strong>Giải thích:</strong> @q.Explanation</div>
         }
         @if (!Model.ForStaff && Model.ShowAnswers && !q.IsCorrect)
         {

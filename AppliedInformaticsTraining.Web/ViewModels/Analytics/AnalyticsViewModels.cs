@@ -62,11 +62,11 @@ public class QuestionAnalyticsRow
     public double? Discrimination { get; set; }
     public double? AverageSeconds { get; set; }
 
-    public string Flag => Attempts < 5 ? "Few answers"
-        : Discrimination is < 0 ? "Review: negative discrimination"
-        : DifficultyIndex < 0.3 ? "Very hard"
-        : DifficultyIndex > 0.9 ? "Very easy"
-        : Discrimination is < 0.2 ? "Weak discrimination"
+    public string Flag => Attempts < 5 ? "Ít lượt trả lời"
+        : Discrimination is < 0 ? "Cần xem lại: phân biệt âm"
+        : DifficultyIndex < 0.3 ? "Rất khó"
+        : DifficultyIndex > 0.9 ? "Rất dễ"
+        : Discrimination is < 0.2 ? "Độ phân biệt thấp"
         : "OK";
 }
 

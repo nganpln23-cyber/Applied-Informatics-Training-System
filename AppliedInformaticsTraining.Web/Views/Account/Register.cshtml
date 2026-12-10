@@ -1,10 +1,10 @@
 ﻿@model RegisterViewModel
 @{
-    ViewData["Title"] = "Create account";
+    ViewData["Title"] = "Tạo tài khoản";
 }
 
-<h1>Create your account</h1>
-<p class="auth-sub">Register as a learner to practise, take mock exams and track your progress.</p>
+<h1>Tạo tài khoản</h1>
+<p class="auth-sub">Đăng ký tài khoản học viên để luyện tập, thi thử và theo dõi tiến độ học tập.</p>
 
 <form asp-action="Register" method="post">
     <div asp-validation-summary="ModelOnly"></div>
@@ -18,7 +18,7 @@
     <div class="mb-3">
         <label asp-for="UserName" class="form-label"></label>
         <input asp-for="UserName" class="form-control" autocomplete="username" />
-        <div class="form-hint">5–30 characters: letters, numbers, dot and underscore.</div>
+        <div class="form-hint">5–30 ký tự: chữ cái, chữ số, dấu chấm và dấu gạch dưới.</div>
         <span asp-validation-for="UserName" class="text-danger"></span>
     </div>
 
@@ -32,9 +32,9 @@
         <label asp-for="Password" class="form-label"></label>
         <div class="input-group input-group-password">
             <input asp-for="Password" class="form-control" autocomplete="new-password" />
-            <button type="button" class="btn btn-outline-secondary toggle-password" data-toggle-password="#Password">Show</button>
+            <button type="button" class="btn btn-outline-secondary toggle-password" data-toggle-password="#Password">Hiện</button>
         </div>
-        <div class="form-hint">At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol.</div>
+        <div class="form-hint">Ít nhất 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</div>
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 
@@ -44,12 +44,12 @@
         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-primary w-100">Create account</button>
+    <button type="submit" class="btn btn-primary w-100">Tạo tài khoản</button>
 </form>
 
 <div class="auth-links">
-    <span class="text-muted">Already registered?</span>
-    <a asp-action="Login">Sign in</a>
+    <span class="text-muted">Đã có tài khoản?</span>
+    <a asp-action="Login">Đăng nhập</a>
 </div>
 
 @section Scripts {

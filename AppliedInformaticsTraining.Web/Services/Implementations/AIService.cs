@@ -25,7 +25,7 @@ public class AIService : IAssistantService
     private const string TutorSystemPrompt =
         "You are a patient tutor in an applied informatics course for university students " +
         "(computer basics, Word processing, spreadsheets, presentations, internet and security). " +
-        "Answer in the same language as the question (Vietnamese or English). " +
+        "Always answer in Vietnamese. " +
         "Write plain text in at most 120 words, no headings, no markdown tables. " +
         "Base the answer only on the question and options you are given; if they look wrong or ambiguous, say so briefly.";
 
@@ -56,7 +56,7 @@ public class AIService : IAssistantService
         var question = await LoadQuestionAsync(questionId, ct);
         if (question is null)
         {
-            return AssistantReply.Error("Question not found.");
+            return AssistantReply.Error("Không tìm thấy câu hỏi.");
         }
 
         var limit = await CheckRateLimitAsync(userId, AIFeatures.Hint, questionId, question.TopicId, ct);
@@ -82,14 +82,14 @@ public class AIService : IAssistantService
         var question = await LoadQuestionAsync(questionId, ct);
         if (question is null)
         {
-            return AssistantReply.Error("Question not found.");
+            return AssistantReply.Error("Không tìm thấy câu hỏi.");
         }
 
         // Integrity rule: the correct answer is only explained after the learner has submitted an answer.
         if (!await _progress.HasAnsweredAsync(userId, questionId, ct))
         {
             await LogAsync(userId, AIFeatures.Explain, AIRequestStatus.Rejected, question, error: "Question not answered yet");
-            return AssistantReply.Error("Submit your answer first, then ask for an explanation.");
+            return AssistantReply.Error("Hãy nộp câu trả lời trước rồi mới hỏi giải thích.");
         }
 
         var limit = await CheckRateLimitAsync(userId, AIFeatures.Explain, questionId, question.TopicId, ct);
@@ -124,11 +124,11 @@ public class AIService : IAssistantService
             .FirstOrDefaultAsync(ct);
         if (topic is null)
         {
-            return new DraftResult { Message = "The selected topic does not exist." };
+            return new DraftResult { Message = "Chủ đề đã chọn không tồn tại." };
         }
         if (_client is null)
         {
-            return new DraftResult { Message = "The AI assistant is not configured (missing API key), so drafts cannot be generated." };
+            return new DraftResult { Message = "Trợ lý AI chưa được cấu hình (thiếu API key) nên không thể tạo câu nháp." };
         }
 
         var limit = await CheckRateLimitAsync(instructorId, AIFeatures.QuestionDraft, null, topic.TopicId, ct);
@@ -187,14 +187,14 @@ public class AIService : IAssistantService
             if (response.StopReason == "refusal")
             {
                 await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Error, null, topic.TopicId, input, output, sw, "Refused");
-                return new DraftResult { Message = "The AI declined this request. Try different instructions." };
+                return new DraftResult { Message = "AI đã từ chối yêu cầu này. Hãy thử hướng dẫn khác." };
             }
 
             var drafts = ParseDrafts(TextOf(response), request.QuestionType);
             await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Success, null, topic.TopicId, input, output, sw);
             await _audit.LogAsync("AI question drafts generated", $"Topic #{topic.TopicId} {topic.Name}", $"{drafts.Count} draft(s)");
             return drafts.Count == 0
-                ? new DraftResult { Message = "The AI did not return usable drafts. Please try again." }
+                ? new DraftResult { Message = "AI không trả về câu nháp dùng được. Vui lòng thử lại." }
                 : new DraftResult { Ok = true, Drafts = drafts };
         }
         catch (Exception ex) when (IsAiFailure(ex))
@@ -202,7 +202,7 @@ public class AIService : IAssistantService
             sw.Stop();
             _logger.LogWarning(ex, "AI question draft request failed");
             await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Error, null, topic.TopicId, 0, 0, sw, ex.GetType().Name);
-            return new DraftResult { Message = "The AI service is unavailable right now. Please try again later." };
+            return new DraftResult { Message = "Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau." };
         }
     }
 
@@ -286,10 +286,10 @@ public class AIService : IAssistantService
     {
         var warnings = new List<string>();
         var correct = d.Options.Count(o => o.IsCorrect);
-        if (d.Options.Count < 2) warnings.Add("Fewer than 2 options.");
-        if (type == QuestionType.SingleChoice && correct != 1) warnings.Add($"Single-answer question has {correct} correct options (needs exactly 1).");
-        if (type == QuestionType.MultipleChoice && correct < 2) warnings.Add($"Multiple-answer question has {correct} correct option(s) (needs at least 2).");
-        if (d.Options.Select(o => o.Content.Trim().ToLowerInvariant()).Distinct().Count() != d.Options.Count) warnings.Add("Duplicate options.");
+        if (d.Options.Count < 2) warnings.Add("Ít hơn 2 đáp án.");
+        if (type == QuestionType.SingleChoice && correct != 1) warnings.Add($"Câu một đáp án đang có {correct} đáp án đúng (cần đúng 1).");
+        if (type == QuestionType.MultipleChoice && correct < 2) warnings.Add($"Câu nhiều đáp án đang có {correct} đáp án đúng (cần ít nhất 2).");
+        if (d.Options.Select(o => o.Content.Trim().ToLowerInvariant()).Distinct().Count() != d.Options.Count) warnings.Add("Có đáp án trùng nhau.");
         return warnings;
     }
 
@@ -348,12 +348,12 @@ public class AIService : IAssistantService
         if (prompt.Length > _opt.MaxInputChars * 6)
         {
             await LogAsync(userId, feature, AIRequestStatus.Fallback, question, error: "Input too long");
-            return AssistantReply.Fallback(fallback, "The question is too long for the assistant; showing the built-in help instead.");
+            return AssistantReply.Fallback(fallback, "Câu hỏi quá dài cho trợ lý AI; đang hiển thị gợi ý có sẵn.");
         }
         if (_client is null)
         {
             await LogAsync(userId, feature, AIRequestStatus.Fallback, question, error: "AI not configured");
-            return AssistantReply.Fallback(fallback, "AI assistant is not configured; showing the built-in help.");
+            return AssistantReply.Fallback(fallback, "Trợ lý AI chưa được cấu hình; đang hiển thị gợi ý có sẵn.");
         }
 
         var sw = Stopwatch.StartNew();
@@ -377,7 +377,7 @@ public class AIService : IAssistantService
             {
                 await LogAsync(userId, feature, AIRequestStatus.Fallback, question, null, input, output, sw,
                     response.StopReason == "refusal" ? "Refused" : "Empty answer");
-                return AssistantReply.Fallback(fallback, "The AI could not answer this one; showing the built-in help.");
+                return AssistantReply.Fallback(fallback, "AI không trả lời được câu này; đang hiển thị gợi ý có sẵn.");
             }
 
             await LogAsync(userId, feature, AIRequestStatus.Success, question, null, input, output, sw);
@@ -388,7 +388,7 @@ public class AIService : IAssistantService
             sw.Stop();
             _logger.LogWarning(ex, "AI {Feature} request failed", feature);
             await LogAsync(userId, feature, AIRequestStatus.Fallback, question, null, 0, 0, sw, ex.GetType().Name);
-            return AssistantReply.Fallback(fallback, "The AI service is unavailable right now; showing the built-in help.");
+            return AssistantReply.Fallback(fallback, "Dịch vụ AI tạm thời không khả dụng; đang hiển thị gợi ý có sẵn.");
         }
     }
 
@@ -413,7 +413,7 @@ public class AIService : IAssistantService
             QuestionId = questionId, TopicId = topicId, ErrorMessage = $"Limit {_opt.MaxRequestsPerHour}/hour reached"
         });
         await _db.SaveChangesAsync(ct);
-        return AssistantReply.Error($"You have used the assistant {_opt.MaxRequestsPerHour} times in the last hour. Please try again later.");
+        return AssistantReply.Error($"Bạn đã dùng trợ lý {_opt.MaxRequestsPerHour} lần trong một giờ qua. Vui lòng thử lại sau.");
     }
 
     private async Task LogAsync(string userId, string feature, AIRequestStatus status, Question? question,
@@ -462,9 +462,9 @@ public class AIService : IAssistantService
     }
 
     private static string RuleBasedHint(Question q) =>
-        $"Think about what you learned in \"{q.Topic?.Name}\". Read the question again and underline the key word " +
-        "(for example the command, menu, function or term it asks about). Then check each option against that key word" +
-        (q.QuestionType == QuestionType.MultipleChoice ? " - more than one option can be correct." : ".");
+        $"Nhớ lại kiến thức trong chủ đề \"{q.Topic?.Name}\". Đọc lại câu hỏi và gạch chân từ khoá " +
+        "(ví dụ lệnh, menu, hàm hoặc thuật ngữ được hỏi). Sau đó so từng đáp án với từ khoá đó" +
+        (q.QuestionType == QuestionType.MultipleChoice ? " - có thể có nhiều hơn một đáp án đúng." : ".");
 
     private string RuleBasedExplanation(Question q, List<AnswerOption> selected)
     {
@@ -476,7 +476,7 @@ public class AIService : IAssistantService
         {
             sb.Append(" Your choice ").Append(string.Join(", ", wrong.Select(o => Letter(q, o)))).Append(" is not correct.");
         }
-        sb.Append(' ').Append(string.IsNullOrWhiteSpace(q.Explanation) ? "No explanation has been written for this question yet." : q.Explanation);
+        sb.Append(' ').Append(string.IsNullOrWhiteSpace(q.Explanation) ? "Câu hỏi này chưa có lời giải thích." : q.Explanation);
         return sb.ToString();
     }
 

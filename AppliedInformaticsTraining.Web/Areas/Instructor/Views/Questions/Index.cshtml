@@ -2,13 +2,13 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Questions
 @model PagedResultVm<QuestionListItemVm>
 @{
-    ViewData["Title"] = "My Question Bank";
+    ViewData["Title"] = "Ngân hàng câu hỏi của tôi";
     var filter = ViewData["Filter"] as QuestionFilterVm ?? new QuestionFilterVm();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">My Question Bank</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Create Question</a>
+    <h2 class="mb-0">Ngân hàng câu hỏi của tôi</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Tạo câu hỏi</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMsg)
@@ -28,33 +28,33 @@
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-3">
-        <input type="text" name="SearchText" value="@filter.SearchText" class="form-control" placeholder="Search question content..." />
+        <input type="text" name="SearchText" value="@filter.SearchText" class="form-control" placeholder="Tìm theo nội dung câu hỏi..." />
     </div>
     <div class="col-md-2">
         <select name="ModuleId" asp-items="@(ViewBag.Modules as SelectList)" class="form-select">
-            <option value="">All Modules</option>
+            <option value="">Tất cả học phần</option>
         </select>
     </div>
     <div class="col-md-2">
         <select name="TopicId" asp-items="@(ViewBag.Topics as SelectList)" class="form-select">
-            <option value="">All Topics</option>
+            <option value="">Tất cả chủ đề</option>
         </select>
     </div>
     <div class="col-md-2">
         <select name="Difficulty" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()" class="form-select">
-            <option value="">All Difficulties</option>
+            <option value="">Mọi độ khó</option>
         </select>
     </div>
     <div class="col-md-1">
         <select name="IsPublished" class="form-select">
-            <option value="">Status</option>
-            <option value="true" selected="@(filter.IsPublished == true)">Published</option>
-            <option value="false" selected="@(filter.IsPublished == false)">Draft</option>
+            <option value="">Trạng thái</option>
+            <option value="true" selected="@(filter.IsPublished == true)">Đã xuất bản</option>
+            <option value="false" selected="@(filter.IsPublished == false)">Bản nháp</option>
         </select>
     </div>
     <div class="col-md-2 d-flex gap-1">
-        <button type="submit" class="btn btn-secondary w-100">Filter</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-secondary w-100">Lọc</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
     </div>
 </form>
 
@@ -62,20 +62,20 @@
     <table class="table table-bordered table-hover align-middle">
         <thead class="table-light">
             <tr>
-                <th>Question</th>
-                <th>Module / Topic</th>
-                <th>Difficulty</th>
-                <th>Type</th>
-                <th>Options (Correct)</th>
-                <th>Status</th>
-                <th style="width: 220px;">Actions</th>
+                <th>Câu</th>
+                <th>Học phần / Chủ đề</th>
+                <th>Độ khó</th>
+                <th>Loại</th>
+                <th>Đáp án (đúng)</th>
+                <th>Trạng thái</th>
+                <th style="width: 220px;">Thao tác</th>
             </tr>
         </thead>
         <tbody>
             @if (Model.Items.Count == 0)
             {
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-4">No questions found.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Không tìm thấy câu hỏi nào.</td>
                 </tr>
             }
             else
@@ -87,41 +87,41 @@
                             <div class="fw-semibold">@item.Content</div>
                             @if (item.HasImage)
                             {
-                                <span class="badge bg-info text-dark">Has Image</span>
+                                <span class="badge bg-info text-dark">Có hình</span>
                             }
                         </td>
                         <td>
                             <div>@item.ModuleName</div>
                             <small class="text-muted">@item.TopicName</small>
                         </td>
-                        <td>@item.Difficulty</td>
-                        <td>@item.QuestionType</td>
-                        <td>@item.OptionCount (@item.CorrectOptionCount correct)</td>
+                        <td>@item.Difficulty.ToDisplay()</td>
+                        <td>@item.QuestionType.ToDisplay()</td>
+                        <td>@item.OptionCount (@item.CorrectOptionCount đúng)</td>
                         <td>
                             @if (item.IsPublished)
                             {
-                                <span class="badge bg-success">Published</span>
+                                <span class="badge bg-success">Đã xuất bản</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Draft</span>
+                                <span class="badge bg-secondary">Bản nháp</span>
                             }
                         </td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
-                                <a asp-action="Edit" asp-route-id="@item.QuestionId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Edit" asp-route-id="@item.QuestionId" class="btn btn-sm btn-outline-primary">Sửa</a>
 
                                 <form asp-action="TogglePublish" asp-route-id="@item.QuestionId" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-warning">
-                                        @(item.IsPublished ? "Unpublish" : "Publish")
+                                        @(item.IsPublished ? "Gỡ xuất bản" : "Xuất bản")
                                     </button>
                                 </form>
 
                                 <form asp-action="Delete" asp-route-id="@item.QuestionId" method="post" class="d-inline"
                                       onsubmit="return confirm('Delete this question?');">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xoá</button>
                                 </form>
                             </div>
                         </td>
@@ -134,7 +134,7 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav aria-label="Pagination">
+    <nav aria-label="Phân trang">
         <ul class="pagination">
             @for (var p = 1; p <= Model.TotalPages; p++)
             {

@@ -8,8 +8,8 @@ public class AnswerOptionInputVm
 {
     public int? OptionId { get; set; }
 
-    [Required(ErrorMessage = "Option content is required.")]
-    [StringLength(1000, ErrorMessage = "Option content must be at most 1000 characters.")]
+    [Required(ErrorMessage = "Vui lòng nhập nội dung đáp án.")]
+    [StringLength(1000, ErrorMessage = "Nội dung đáp án tối đa 1000 ký tự.")]
     public string Content { get; set; } = string.Empty;
 
     public bool IsCorrect { get; set; }
@@ -21,36 +21,36 @@ public class QuestionFormVm
 {
     public int? QuestionId { get; set; }
 
-    [Required(ErrorMessage = "Please select a topic.")]
-    [Display(Name = "Topic")]
+    [Required(ErrorMessage = "Vui lòng chọn chủ đề.")]
+    [Display(Name = "Chủ đề")]
     public int TopicId { get; set; }
 
-    [Required(ErrorMessage = "Please enter the question content.")]
-    [StringLength(2000, MinimumLength = 5, ErrorMessage = "Question content must be between 5 and 2000 characters.")]
-    [Display(Name = "Question Content")]
+    [Required(ErrorMessage = "Vui lòng nhập nội dung câu hỏi.")]
+    [StringLength(2000, MinimumLength = 5, ErrorMessage = "Nội dung câu hỏi phải từ 5 đến 2000 ký tự.")]
+    [Display(Name = "Nội dung câu hỏi")]
     public string Content { get; set; } = string.Empty;
 
     [Required]
-    [Display(Name = "Difficulty")]
+    [Display(Name = "Độ khó")]
     public QuestionDifficulty Difficulty { get; set; } = QuestionDifficulty.Easy;
 
     [Required]
-    [Display(Name = "Question Type")]
+    [Display(Name = "Loại câu hỏi")]
     public QuestionType QuestionType { get; set; } = QuestionType.SingleChoice;
 
     [StringLength(2000)]
-    [Display(Name = "Explanation")]
+    [Display(Name = "Giải thích")]
     public string? Explanation { get; set; }
 
-    [Display(Name = "Publish Question")]
+    [Display(Name = "Xuất bản câu hỏi")]
     public bool IsPublished { get; set; }
 
     /// <summary>Existing relative path under wwwroot when editing.</summary>
     public string? ExistingImagePath { get; set; }
 
-    [Display(Name = "Question Image")]
+    [Display(Name = "Hình minh hoạ")]
     public IFormFile? ImageFile { get; set; }
-    [Display(Name = "Remove current image")]
+    [Display(Name = "Xoá hình hiện tại")]
     public bool RemoveImage { get; set; }
 
     public List<AnswerOptionInputVm> Options { get; set; } =

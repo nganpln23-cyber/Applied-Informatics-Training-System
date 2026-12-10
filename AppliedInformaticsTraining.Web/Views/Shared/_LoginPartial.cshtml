@@ -5,7 +5,7 @@
         var displayName = User.FindFirst(AppUserClaimsPrincipalFactory.FullNameClaim)?.Value;
         if (string.IsNullOrWhiteSpace(displayName))
         {
-            displayName = User.Identity?.Name ?? "User";
+            displayName = User.Identity?.Name ?? "Người dùng";
         }
 
         var role = User.IsInRole(AppRoles.Admin) ? AppRoles.Admin
@@ -17,22 +17,22 @@
             <span class="user-chip">
                 <span class="avatar">@initial</span>
                 <span class="d-none d-md-inline">@displayName</span>
-                <span class="badge-soft badge-@role.ToLowerInvariant() d-none d-sm-inline">@role</span>
+                <span class="badge-soft badge-@role.ToLowerInvariant() d-none d-sm-inline">@ViText.Role(role)</span>
             </span>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Profile">Profile</a>
+            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Profile">Hồ sơ</a>
         </li>
         <li class="nav-item">
             <form class="d-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="btn btn-sm btn-outline-secondary">Logout</button>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Đăng xuất</button>
             </form>
         </li>
     }
     else
     {
 <li class="nav-item">
-            <a class="btn btn-sm btn-primary" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+            <a class="btn btn-sm btn-primary" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
         </li>
     }
 </ul>

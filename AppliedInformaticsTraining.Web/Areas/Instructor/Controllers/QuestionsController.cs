@@ -47,7 +47,7 @@ public class QuestionsController(
             var upload = await imageService.SaveQuestionImageAsync(model.ImageFile, cancellationToken);
             if (!upload.Succeeded)
             {
-                ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Invalid image.");
+                ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Ảnh không hợp lệ.");
             }
             else
             {
@@ -71,7 +71,7 @@ public class QuestionsController(
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Question created successfully.";
+        TempData["SuccessMessage"] = "Đã tạo câu hỏi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -111,7 +111,7 @@ public class QuestionsController(
             var upload = await imageService.SaveQuestionImageAsync(model.ImageFile, cancellationToken);
             if (!upload.Succeeded)
             {
-                ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Invalid image.");
+                ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Ảnh không hợp lệ.");
             }
             else
             {
@@ -154,7 +154,7 @@ public class QuestionsController(
             imageService.DeleteQuestionImage(currentVm.ExistingImagePath);
         }
 
-        TempData["SuccessMessage"] = "Question updated successfully.";
+        TempData["SuccessMessage"] = "Đã cập nhật câu hỏi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -164,10 +164,10 @@ public class QuestionsController(
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
         var result = await questionBankService.TogglePublishAsync(id, userId, isAdmin: false, cancellationToken);
-        var errorMessage = result.Errors.FirstOrDefault()?.Message ?? "Unable to update status.";
+        var errorMessage = result.Errors.FirstOrDefault()?.Message ?? "Không thể cập nhật trạng thái.";
 
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-            result.Succeeded ? "Publish status updated." : errorMessage;
+            result.Succeeded ? "Đã cập nhật trạng thái xuất bản." : errorMessage;
         return RedirectToAction(nameof(Index));
     }
 
@@ -182,11 +182,11 @@ public class QuestionsController(
         if (result.Succeeded)
         {
             imageService.DeleteQuestionImage(existing?.ExistingImagePath);
-            TempData["SuccessMessage"] = "Question deleted.";
+            TempData["SuccessMessage"] = "Đã xoá câu hỏi.";
         }
         else
         {
-            TempData["ErrorMessage"] = result.Errors.FirstOrDefault()?.Message ?? "Unable to delete question.";
+            TempData["ErrorMessage"] = result.Errors.FirstOrDefault()?.Message ?? "Không thể xoá câu hỏi.";
         }
 
         return RedirectToAction(nameof(Index));

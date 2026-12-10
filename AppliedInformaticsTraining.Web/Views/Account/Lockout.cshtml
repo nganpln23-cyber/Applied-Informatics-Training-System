@@ -1,12 +1,12 @@
 ﻿@{
-    ViewData["Title"] = "Account locked";
+    ViewData["Title"] = "Tài khoản bị khoá";
 }
 
 <div class="auth-icon">⏳</div>
-<h1 class="text-center">Account temporarily locked</h1>
-<p class="auth-sub text-center">Too many failed sign-in attempts. Please try again in 15 minutes, or reset your password.</p>
+<h1 class="text-center">Tài khoản tạm thời bị khoá</h1>
+<p class="auth-sub text-center">Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút hoặc đặt lại mật khẩu.</p>
 
 <div class="d-grid gap-2">
-    <a asp-action="ForgotPassword" class="btn btn-primary">Reset my password</a>
-    <a asp-action="Login" class="btn btn-outline-secondary">Back to sign in</a>
+    <a asp-action="ForgotPassword" class="btn btn-primary">Đặt lại mật khẩu của tôi</a>
+    <a asp-action="Login" class="btn btn-outline-secondary">Quay lại đăng nhập</a>
 </div>

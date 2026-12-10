@@ -50,35 +50,35 @@ public static class AppNavigation
     {
         AppRoles.Admin =>
         [
-            new("/Admin", "Dashboard", "dashboard", "Overview"),
-            new("/Admin/Users", "Users", "users", "Management"),
-            new("/Admin/Modules", "Modules", "layers"),
-            new("/Admin/Topics", "Topics", "tag"),
-            new("/Admin/QuestionBank", "Question Bank", "book", "Assessment"),
-            new("/Admin/Exams", "Exams", "clipboard"),
-            new("/Admin/AuditLogs", "Audit Log", "shield", "System"),
-            new("/Admin/AiUsage", "AI Usage", "cpu"),
+            new("/Admin", "Tổng quan", "dashboard", "Tổng quan"),
+            new("/Admin/Users", "Người dùng", "users", "Quản lý"),
+            new("/Admin/Modules", "Học phần", "layers"),
+            new("/Admin/Topics", "Chủ đề", "tag"),
+            new("/Admin/QuestionBank", "Ngân hàng câu hỏi", "book", "Đánh giá"),
+            new("/Admin/Exams", "Đề thi", "clipboard"),
+            new("/Admin/AuditLogs", "Nhật ký hệ thống", "shield", "Hệ thống"),
+            new("/Admin/AiUsage", "Sử dụng AI", "cpu"),
         ],
         AppRoles.Instructor =>
         [
-            new("/Instructor", "Dashboard", "dashboard", "Overview"),
-            new("/Instructor/Questions", "Question Bank", "book", "Content"),
-            new("/Instructor/AiQuestionDrafts", "AI Question Drafts", "sparkles"),
-            new("/Instructor/PracticalExercises", "Practical Exercises", "file"),
-            new("/Instructor/Exams", "Exams", "clipboard", "Assessment"),
-            new("/Instructor/Analytics", "Analytics", "chart"),
+            new("/Instructor", "Tổng quan", "dashboard", "Tổng quan"),
+            new("/Instructor/Questions", "Ngân hàng câu hỏi", "book", "Nội dung"),
+            new("/Instructor/AiQuestionDrafts", "Câu hỏi nháp bằng AI", "sparkles"),
+            new("/Instructor/PracticalExercises", "Bài thực hành", "file"),
+            new("/Instructor/Exams", "Đề thi", "clipboard", "Đánh giá"),
+            new("/Instructor/Analytics", "Thống kê", "chart"),
         ],
         _ =>
         [
-            new("/Learner", "Dashboard", "dashboard", "Overview"),
-            new("/Practice", "Practice", "target", "Learn"),
-            new("/Examination", "Examinations", "clock"),
-            new("/PracticalTask", "Practical Tasks", "file"),
-            new("/Examination/History", "My Attempts", "history", "Progress"),
-            new("/Progress", "My Progress", "trending"),
-            new("/Progress/Recommended", "Recommended", "compass"),
-            new("/Progress/Activity", "Activity History", "activity"),
-            new("/Account/Profile", "Profile", "user", "Account"),
+            new("/Learner", "Tổng quan", "dashboard", "Tổng quan"),
+            new("/Practice", "Luyện tập", "target", "Học tập"),
+            new("/Examination", "Thi thử", "clock"),
+            new("/PracticalTask", "Bài thực hành", "file"),
+            new("/Examination/History", "Bài thi của tôi", "history", "Tiến độ"),
+            new("/Progress", "Tiến độ của tôi", "trending"),
+            new("/Progress/Recommended", "Luyện tập gợi ý", "compass"),
+            new("/Progress/Activity", "Lịch sử hoạt động", "activity"),
+            new("/Account/Profile", "Hồ sơ", "user", "Tài khoản"),
         ]
     };
 

@@ -5,16 +5,16 @@ namespace AppliedInformaticsTraining.Web.ViewModels.Account;
 
 public class LoginViewModel
 {
-    [Required(ErrorMessage = "Please enter your username or email.")]
+    [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập hoặc e-mail.")]
     [StringLength(ValidationRules.EmailMax)]
-    [Display(Name = "Username or email")]
+    [Display(Name = "Tên đăng nhập hoặc e-mail")]
     public string UserNameOrEmail { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Please enter your password.")]
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 
-    [Display(Name = "Remember me")]
+    [Display(Name = "Ghi nhớ đăng nhập")]
     public bool RememberMe { get; set; }
 }
 
@@ -22,13 +22,13 @@ public class LoginViewModel
 public class RegisterViewModel
 {
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Full name")]
+    [Display(Name = "Họ tên")]
     public string FullName { get; set; } = string.Empty;
 
     [Required]
     [StringLength(ValidationRules.UserNameMax, MinimumLength = ValidationRules.UserNameMin)]
     [RegularExpression(ValidationRules.UserNamePattern, ErrorMessage = ValidationRules.UserNameMessage)]
-    [Display(Name = "Username")]
+    [Display(Name = "Tên đăng nhập")]
     public string UserName { get; set; } = string.Empty;
 
     [Required, EmailAddress, StringLength(ValidationRules.EmailMax)]
@@ -39,8 +39,8 @@ public class RegisterViewModel
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "The password and confirmation do not match.")]
-    [Display(Name = "Confirm password")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    [Display(Name = "Xác nhận mật khẩu")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
@@ -54,31 +54,31 @@ public class ProfileViewModel
     public DateTime? LastLoginAt { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Full name")]
+    [Display(Name = "Họ tên")]
     public string FullName { get; set; } = string.Empty;
 
     [Required, EmailAddress, StringLength(ValidationRules.EmailMax)]
     public string Email { get; set; } = string.Empty;
 
     [Phone, StringLength(20)]
-    [Display(Name = "Phone number")]
+    [Display(Name = "Số điện thoại")]
     public string? PhoneNumber { get; set; }
 }
 
 public class ChangePasswordViewModel
 {
     [Required, DataType(DataType.Password)]
-    [Display(Name = "Current password")]
+    [Display(Name = "Mật khẩu hiện tại")]
     public string CurrentPassword { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Password)]
     [StringLength(ValidationRules.PasswordMax, MinimumLength = ValidationRules.PasswordMin)]
-    [Display(Name = "New password")]
+    [Display(Name = "Mật khẩu mới")]
     public string NewPassword { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
-    [Compare(nameof(NewPassword), ErrorMessage = "The new password and confirmation do not match.")]
-    [Display(Name = "Confirm new password")]
+    [Compare(nameof(NewPassword), ErrorMessage = "Mật khẩu mới và mật khẩu xác nhận không khớp.")]
+    [Display(Name = "Xác nhận mật khẩu mới")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
@@ -98,11 +98,11 @@ public class ResetPasswordViewModel
 
     [Required, DataType(DataType.Password)]
     [StringLength(ValidationRules.PasswordMax, MinimumLength = ValidationRules.PasswordMin)]
-    [Display(Name = "New password")]
+    [Display(Name = "Mật khẩu mới")]
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "The password and confirmation do not match.")]
-    [Display(Name = "Confirm new password")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    [Display(Name = "Xác nhận mật khẩu mới")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }

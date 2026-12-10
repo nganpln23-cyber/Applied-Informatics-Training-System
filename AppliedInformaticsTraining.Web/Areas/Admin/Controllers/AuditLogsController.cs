@@ -18,7 +18,7 @@ public class AuditLogsController(IAuditService audit) : Controller
         {
             Filter = filter,
             Logs = await audit.SearchAsync(filter),
-            ActionOptions = actions.Select(a => new SelectListItem { Value = a, Text = a }).ToList()
+            ActionOptions = actions.Select(a => new SelectListItem { Value = a, Text = ViText.AuditAction(a) }).ToList()
         };
 
         return View(model);

@@ -1,16 +1,16 @@
 ﻿@model TopicFormViewModel
 @{
-    ViewData["Title"] = "New topic";
+    ViewData["Title"] = "Thêm chủ đề";
 }
 
-<div class="page-header"><div><h2>Create topic</h2></div></div>
+<div class="page-header"><div><h2>Tạo chủ đề</h2></div></div>
 
 <div class="panel form-card">
     <form asp-action="Create" method="post">
         <partial name="_Form" model="Model" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Create topic</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Tạo chủ đề</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>
 </div>

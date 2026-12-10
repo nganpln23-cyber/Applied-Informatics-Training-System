@@ -20,18 +20,18 @@ public class QuestionImageService(IWebHostEnvironment environment) : IQuestionIm
     {
         if (file is null || file.Length == 0)
         {
-            return new ImageUploadResult(false, ErrorMessage: "Uploaded image file is empty.");
+            return new ImageUploadResult(false, ErrorMessage: "Tệp ảnh tải lên bị rỗng.");
         }
 
         if (file.Length > MaxFileSizeBytes)
         {
-            return new ImageUploadResult(false, ErrorMessage: "Image size must not exceed 2 MB.");
+            return new ImageUploadResult(false, ErrorMessage: "Ảnh không được vượt quá 2 MB.");
         }
 
         var ext = Path.GetExtension(file.FileName);
         if (string.IsNullOrWhiteSpace(ext) || !AllowedSignatures.TryGetValue(ext, out var signatures))
         {
-            return new ImageUploadResult(false, ErrorMessage: "Only .jpg, .jpeg, .png, and .webp images are allowed.");
+            return new ImageUploadResult(false, ErrorMessage: "Chỉ chấp nhận ảnh .jpg, .jpeg, .png và .webp.");
         }
 
         byte[] header = new byte[12];
@@ -40,7 +40,7 @@ public class QuestionImageService(IWebHostEnvironment environment) : IQuestionIm
             var bytesRead = await stream.ReadAsync(header.AsMemory(0, header.Length), cancellationToken);
             if (bytesRead < 3 || !MatchesSignature(ext, header, bytesRead, signatures))
             {
-                return new ImageUploadResult(false, ErrorMessage: "Invalid or corrupted image file content.");
+                return new ImageUploadResult(false, ErrorMessage: "Nội dung tệp ảnh không hợp lệ hoặc bị hỏng.");
             }
         }
 
@@ -53,7 +53,7 @@ public class QuestionImageService(IWebHostEnvironment environment) : IQuestionIm
 
         if (!fullTargetPath.StartsWith(uploadFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         {
-            return new ImageUploadResult(false, ErrorMessage: "Invalid file path.");
+            return new ImageUploadResult(false, ErrorMessage: "Đường dẫn tệp không hợp lệ.");
         }
 
         await using var fileStream = new FileStream(fullTargetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);

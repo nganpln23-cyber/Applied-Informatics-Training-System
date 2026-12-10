@@ -19,14 +19,14 @@ public class AssistantController(IAssistantService assistant, UserManager<Applic
     [HttpPost("Hint")]
     public async Task<IActionResult> Hint([FromBody] AssistantRequest request, CancellationToken ct)
     {
-        if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Invalid request."));
+        if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Yêu cầu không hợp lệ."));
         return Json(await assistant.GetHintAsync(users.GetUserId(User)!, request.QuestionId, ct));
     }
 
     [HttpPost("Explain")]
     public async Task<IActionResult> Explain([FromBody] AssistantRequest request, CancellationToken ct)
     {
-        if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Invalid request."));
+        if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Yêu cầu không hợp lệ."));
         var selected = request.SelectedOptionIds.Distinct().Take(10).ToList();
         return Json(await assistant.ExplainAsync(users.GetUserId(User)!, request.QuestionId, selected, ct));
     }

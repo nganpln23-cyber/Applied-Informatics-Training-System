@@ -48,13 +48,13 @@ public class UserStats
 public class UserCreateViewModel
 {
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Full name")]
+    [Display(Name = "Họ tên")]
     public string FullName { get; set; } = string.Empty;
 
     [Required]
     [StringLength(ValidationRules.UserNameMax, MinimumLength = ValidationRules.UserNameMin)]
     [RegularExpression(ValidationRules.UserNamePattern, ErrorMessage = ValidationRules.UserNameMessage)]
-    [Display(Name = "Username")]
+    [Display(Name = "Tên đăng nhập")]
     public string UserName { get; set; } = string.Empty;
 
     [Required, EmailAddress, StringLength(ValidationRules.EmailMax)]
@@ -63,17 +63,17 @@ public class UserCreateViewModel
     [Required]
     public string Role { get; set; } = AppRoles.Learner;
 
-    [Display(Name = "Account is active")]
+    [Display(Name = "Tài khoản đang hoạt động")]
     public bool IsActive { get; set; } = true;
 
     [Required, DataType(DataType.Password)]
     [StringLength(ValidationRules.PasswordMax, MinimumLength = ValidationRules.PasswordMin)]
-    [Display(Name = "Temporary password")]
+    [Display(Name = "Mật khẩu tạm")]
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "The password and confirmation do not match.")]
-    [Display(Name = "Confirm password")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    [Display(Name = "Xác nhận mật khẩu")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
@@ -86,20 +86,20 @@ public class UserEditViewModel
     public string? UserName { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Full name")]
+    [Display(Name = "Họ tên")]
     public string FullName { get; set; } = string.Empty;
 
     [Required, EmailAddress, StringLength(ValidationRules.EmailMax)]
     public string Email { get; set; } = string.Empty;
 
     [Phone, StringLength(20)]
-    [Display(Name = "Phone number")]
+    [Display(Name = "Số điện thoại")]
     public string? PhoneNumber { get; set; }
 
     [Required]
     public string Role { get; set; } = AppRoles.Learner;
 
-    [Display(Name = "Account is active")]
+    [Display(Name = "Tài khoản đang hoạt động")]
     public bool IsActive { get; set; } = true;
 
     // Read-only information shown on the page.
@@ -117,11 +117,11 @@ public class AdminResetPasswordViewModel
 
     [Required, DataType(DataType.Password)]
     [StringLength(ValidationRules.PasswordMax, MinimumLength = ValidationRules.PasswordMin)]
-    [Display(Name = "New password")]
+    [Display(Name = "Mật khẩu mới")]
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "The password and confirmation do not match.")]
-    [Display(Name = "Confirm new password")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    [Display(Name = "Xác nhận mật khẩu mới")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }

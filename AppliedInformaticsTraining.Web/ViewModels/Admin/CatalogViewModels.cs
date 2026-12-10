@@ -37,13 +37,13 @@ public class ModuleFormViewModel
     public int ModuleId { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Module name")]
+    [Display(Name = "Tên học phần")]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(1000)]
     public string? Description { get; set; }
 
-    [Display(Name = "Active")]
+    [Display(Name = "Hoạt động")]
     public bool IsActive { get; set; } = true;
 }
 
@@ -89,23 +89,23 @@ public class TopicFormViewModel
 {
     public int TopicId { get; set; }
 
-    [Required(ErrorMessage = "Please choose a module.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Please choose a module.")]
-    [Display(Name = "Module")]
+    [Required(ErrorMessage = "Vui lòng chọn học phần.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn học phần.")]
+    [Display(Name = "Học phần")]
     public int ModuleId { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Topic name")]
+    [Display(Name = "Tên chủ đề")]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(1000)]
     public string? Description { get; set; }
 
     [Range(0, 10000)]
-    [Display(Name = "Display order")]
+    [Display(Name = "Thứ tự hiển thị")]
     public int DisplayOrder { get; set; }
 
-    [Display(Name = "Active")]
+    [Display(Name = "Hoạt động")]
     public bool IsActive { get; set; } = true;
 
     public List<SelectListItem> ModuleOptions { get; set; } = new();

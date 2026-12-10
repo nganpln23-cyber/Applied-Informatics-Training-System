@@ -1,10 +1,10 @@
 @* Sign-in / register / password pages: animated brand panel on the left, form card on the right. *@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Applied Informatics Training</title>
+    <title>@ViewData["Title"] - Tin học ứng dụng</title>
     <partial name="_ThemeHead" />
 </head>
 <body class="auth">
@@ -14,24 +14,24 @@
         <span class="hero-blob b2" aria-hidden="true"></span>
         <a class="sidebar-brand" href="/">
             <span class="brand-mark">AI</span>
-            <span class="brand-text">Applied Informatics<small>Training System</small></span>
+            <span class="brand-text">Tin học ứng dụng<small>Hệ thống luyện tập</small></span>
         </a>
         <div>
-            <h2>Practise smarter, <em>pass</em> with confidence.</h2>
-            <p>Topic quizzes with instant feedback, timed mock exams and real Word, Excel and PowerPoint tasks graded by your instructor.</p>
+            <h2>Luyện tập thông minh, <em>tự tin</em> vượt qua kỳ thi.</h2>
+            <p>Trắc nghiệm theo chủ đề có phản hồi ngay, thi thử có giới hạn thời gian và bài thực hành Word, Excel, PowerPoint do giảng viên chấm.</p>
             <ul class="check-list mt-4">
-                <li>@UiIcons.Get("check") Practice by module and topic</li>
-                <li>@UiIcons.Get("check") Timed exams with automatic grading</li>
-                <li>@UiIcons.Get("check") Progress tracking and recommendations</li>
+                <li>@UiIcons.Get("check") Luyện tập theo học phần và chủ đề</li>
+                <li>@UiIcons.Get("check") Thi có giới hạn thời gian, chấm tự động</li>
+                <li>@UiIcons.Get("check") Theo dõi tiến độ và gợi ý ôn tập</li>
             </ul>
         </div>
-        <small style="opacity:.6">&copy; 2026 Applied Informatics Training</small>
+        <small style="opacity:.6">&copy; 2026 Hệ thống luyện tập Tin học ứng dụng</small>
     </aside>
     <div class="auth-pane">
         <main class="auth-card">
             <a class="sidebar-brand auth-brand d-lg-none" href="/">
                 <span class="brand-mark">AI</span>
-                <span>Applied Informatics Training</span>
+                <span>Hệ thống luyện tập Tin học ứng dụng</span>
             </a>
             <partial name="_Flash" />
             @RenderBody()

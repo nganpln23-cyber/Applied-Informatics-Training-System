@@ -1,21 +1,21 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Exams
 @model IReadOnlyList<ExamCardViewModel>
 @{
-    ViewData["Title"] = "Examinations";
+    ViewData["Title"] = "Thi thử";
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 
 <div class="page-header">
     <div>
-        <h2>Mock examinations</h2>
-        <p>Timed exams with automatic grading. The timer runs on the server: when the time is up your saved answers are submitted automatically.</p>
+        <h2>Thi thử</h2>
+        <p>Bài thi có giới hạn thời gian và chấm điểm tự động. Đồng hồ chạy trên máy chủ: khi hết giờ, các câu trả lời đã lưu sẽ được nộp tự động.</p>
     </div>
-    <a class="btn btn-outline-primary" asp-action="History">My attempts</a>
+    <a class="btn btn-outline-primary" asp-action="History">Bài thi của tôi</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="panel"><div class="empty-state">No exams are available yet.</div></div>
+    <div class="panel"><div class="empty-state">Chưa có đề thi nào.</div></div>
 }
 
 <div class="exam-grid">
@@ -24,32 +24,32 @@
     <div class="panel exam-card">
         <div class="d-flex justify-content-between align-items-start gap-2">
             <h3 class="panel-title mb-1">@e.Title</h3>
-            @if (e.ActiveAttemptId is not null) { <span class="badge-soft badge-warn">In progress</span> }
-            else if (e.EverPassed) { <span class="badge-soft badge-active">Passed</span> }
+            @if (e.ActiveAttemptId is not null) { <span class="badge-soft badge-warn">Đang làm</span> }
+            else if (e.EverPassed) { <span class="badge-soft badge-active">Đạt</span> }
         </div>
         @if (!string.IsNullOrWhiteSpace(e.Description)) { <p class="small text-muted mb-2">@e.Description</p> }
         <ul class="exam-facts">
-            <li><strong>@e.QuestionCount</strong> questions</li>
-            <li><strong>@e.DurationMinutes</strong> minutes</li>
-            <li>Pass mark <strong>@e.PassScore.ToString("0.#")%</strong></li>
-            <li>Attempts <strong>@e.AttemptsUsed@(e.MaxAttempts is { } m ? " / " + m : "")</strong></li>
-            @if (e.BestScore is { } best) { <li>Best <strong>@best.ToString("0.##")%</strong></li> }
+            <li><strong>@e.QuestionCount</strong> câu hỏi</li>
+            <li><strong>@e.DurationMinutes</strong> phút</li>
+            <li>Điểm đạt <strong>@e.PassScore.ToString("0.#")%</strong></li>
+            <li>Lượt làm bài <strong>@e.AttemptsUsed@(e.MaxAttempts is { } m ? " / " + m : "")</strong></li>
+            @if (e.BestScore is { } best) { <li>Cao nhất <strong>@best.ToString("0.##")%</strong></li> }
         </ul>
-        @if (e.Topics.Count > 0) { <div class="small text-muted mb-2">Topics: @string.Join(", ", e.Topics)</div> }
+        @if (e.Topics.Count > 0) { <div class="small text-muted mb-2">Chủ đề: @string.Join(", ", e.Topics)</div> }
         <div class="mt-auto d-flex gap-2">
             @if (e.ActiveAttemptId is { } active)
             {
-                <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Resume</a>
+                <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Làm tiếp</a>
             }
             else if (e.AttemptsLeft)
             {
-                <a class="btn btn-primary" asp-action="Details" asp-route-id="@e.ExamId">Start</a>
+                <a class="btn btn-primary" asp-action="Details" asp-route-id="@e.ExamId">Bắt đầu</a>
             }
             else
             {
-                <button class="btn btn-secondary" disabled>No attempts left</button>
+                <button class="btn btn-secondary" disabled>Hết lượt làm bài</button>
             }
-            @if (e.AttemptsUsed > 0) { <a class="btn btn-outline-secondary" asp-action="History" asp-route-ExamId="@e.ExamId">Results</a> }
+            @if (e.AttemptsUsed > 0) { <a class="btn btn-outline-secondary" asp-action="History" asp-route-ExamId="@e.ExamId">Kết quả</a> }
         </div>
     </div>
 }

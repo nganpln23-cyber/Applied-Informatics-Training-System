@@ -5,7 +5,7 @@
 
 // ---- Shared helpers (Member 1) ----
 (function () {
-    // <form data-confirm="Are you sure?"> asks before submitting.
+    // <form data-confirm="Bạn có chắc không?"> asks before submitting.
     document.addEventListener('submit', function (e) {
         var message = e.target.getAttribute && e.target.getAttribute('data-confirm');
         if (message && !window.confirm(message)) {
@@ -21,6 +21,6 @@
         if (!input) { return; }
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.textContent = show ? 'Hide' : 'Show';
+        btn.textContent = show ? 'Ẩn' : 'Hiện';
     });
 })();

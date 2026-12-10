@@ -73,14 +73,14 @@
             });
             var data = await res.json();
             if (data.expired) { submitting = true; window.location.href = '/Examination/Result/' + attemptId; return; }
-            if (!data.ok) { ids.forEach(function (id) { dirty[id] = true; }); setStatus(data.message || 'Could not save.', true); }
+            if (!data.ok) { ids.forEach(function (id) { dirty[id] = true; }); setStatus(data.message || 'Không lưu được.', true); }
             else {
                 deadline = Date.now() + data.remainingSeconds * 1000; // re-sync with the server clock
-                setStatus('All answers saved ' + new Date().toLocaleTimeString());
+                setStatus('Đã lưu tất cả câu trả lời lúc ' + new Date().toLocaleTimeString());
             }
         } catch (e) {
             ids.forEach(function (id) { dirty[id] = true; });
-            setStatus('Offline - your answers will be saved when the connection returns.', true);
+            setStatus('Mất kết nối - câu trả lời sẽ được lưu khi có mạng trở lại.', true);
         } finally {
             saving = false;
         }
@@ -97,8 +97,8 @@
         var answered = refreshPalette();
         var left = sections.length - answered;
         document.getElementById('confirm-text').textContent = left > 0
-            ? 'You have ' + left + ' unanswered question(s). Unanswered questions are marked wrong. Submit anyway?'
-            : 'You have answered every question. After submitting you cannot change your answers.';
+            ? 'Bạn còn ' + left + ' câu chưa trả lời. Câu chưa trả lời sẽ bị tính sai. Vẫn nộp bài?'
+            : 'Bạn đã trả lời tất cả câu hỏi. Sau khi nộp sẽ không thể sửa câu trả lời.';
         bootstrap.Modal.getOrCreateInstance(document.getElementById('confirm-submit')).show();
     }
 
@@ -111,7 +111,7 @@
         timer.classList.toggle('warning', remaining <= 300 && remaining > 60);
         timer.classList.toggle('danger', remaining <= 60);
         if (remaining <= 0) {
-            setStatus('Time is up - submitting your answers…');
+            setStatus('Hết giờ - đang nộp bài…');
             submit();
             return;
         }
@@ -123,7 +123,7 @@
         if (!section) return;
         if (!e.target.classList.contains('flag-toggle')) {
             dirty[section.dataset.aq] = true;
-            setStatus('Unsaved changes…');
+            setStatus('Có thay đổi chưa lưu…');
         }
         refreshPalette();
     });

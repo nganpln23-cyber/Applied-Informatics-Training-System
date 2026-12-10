@@ -47,7 +47,7 @@ public class ExaminationController(
         }
         if (model.IsFinished)
         {
-            TempData["Info"] = "This attempt has already been submitted.";
+            TempData["Info"] = "Lượt làm bài này đã được nộp.";
             return RedirectToAction(nameof(Result), new { id });
         }
         return View(model);
@@ -72,7 +72,7 @@ public class ExaminationController(
             TempData["Error"] = result.Errors[0].Message;
             return RedirectToAction(nameof(Take), new { id });
         }
-        TempData["Success"] = "Your exam has been submitted and graded.";
+        TempData["Success"] = "Bài thi đã được nộp và chấm điểm.";
         return RedirectToAction(nameof(Result), new { id });
     }
 

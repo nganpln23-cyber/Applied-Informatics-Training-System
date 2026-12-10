@@ -1,18 +1,18 @@
 ﻿@model TopicFormViewModel
 @{
-    ViewData["Title"] = "Delete topic";
+    ViewData["Title"] = "Xoá chủ đề";
     var moduleName = Model.ModuleOptions.FirstOrDefault(o => o.Value == Model.ModuleId.ToString())?.Text;
 }
 
-<div class="page-header"><div><h2>Delete topic</h2></div></div>
+<div class="page-header"><div><h2>Xoá chủ đề</h2></div></div>
 
 <div class="panel form-card">
-    <div class="flash flash-error">⚠ <span>Permanently delete the topic <strong>@Model.Name</strong> (module: @moduleName)? A topic that is still used by questions or exercises cannot be deleted; deactivate it instead.</span></div>
+    <div class="flash flash-error">⚠ <span>Xoá vĩnh viễn chủ đề <strong>@Model.Name</strong> (học phần: @moduleName)? Chủ đề còn được câu hỏi hoặc bài thực hành sử dụng thì không thể xoá; hãy ngừng kích hoạt thay vì xoá.</span></div>
     <form asp-action="Delete" method="post">
         <input type="hidden" name="id" value="@Model.TopicId" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-danger">Delete topic</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Xoá chủ đề</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>
 </div>

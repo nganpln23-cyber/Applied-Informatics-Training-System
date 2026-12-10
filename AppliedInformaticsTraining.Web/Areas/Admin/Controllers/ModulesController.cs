@@ -47,7 +47,7 @@ public class ModulesController(IModuleService modules) : Controller
             return View(model);
         }
 
-        TempData["Success"] = $"Module '{model.Name}' was created.";
+        TempData["Success"] = $"Đã tạo học phần '{model.Name}'.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -73,7 +73,7 @@ public class ModulesController(IModuleService modules) : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Module was saved.";
+        TempData["Success"] = "Đã lưu học phần.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -83,7 +83,7 @@ public class ModulesController(IModuleService modules) : Controller
         var result = await modules.SetActiveAsync(id, active);
         if (result.Succeeded)
         {
-            TempData["Success"] = active ? "Module was activated." : "Module was deactivated.";
+            TempData["Success"] = active ? "Đã kích hoạt học phần." : "Đã ngừng kích hoạt học phần.";
         }
         else
         {
@@ -106,7 +106,7 @@ public class ModulesController(IModuleService modules) : Controller
         var result = await modules.DeleteAsync(id);
         if (result.Succeeded)
         {
-            TempData["Success"] = "Module was deleted.";
+            TempData["Success"] = "Đã xoá học phần.";
         }
         else
         {

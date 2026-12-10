@@ -52,7 +52,7 @@ public class UsersController(
             return View(model);
         }
 
-        TempData["Success"] = $"User '{model.UserName}' was created.";
+        TempData["Success"] = $"Đã tạo người dùng '{model.UserName}'.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -78,7 +78,7 @@ public class UsersController(
             return await ReloadEditAsync(model);
         }
 
-        TempData["Success"] = "User details were saved.";
+        TempData["Success"] = "Đã lưu thông tin người dùng.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -86,7 +86,7 @@ public class UsersController(
     public async Task<IActionResult> ToggleActive(string id, bool active, string? returnUrl = null)
     {
         var result = await users.SetActiveAsync(id, active, userManager.GetUserId(User)!);
-        SetFlash(result, active ? "User was activated." : "User was deactivated.");
+        SetFlash(result, active ? "Đã kích hoạt người dùng." : "Đã ngừng kích hoạt người dùng.");
         return RedirectBack(returnUrl);
     }
 
@@ -94,7 +94,7 @@ public class UsersController(
     public async Task<IActionResult> Unlock(string id, string? returnUrl = null)
     {
         var result = await users.UnlockAsync(id);
-        SetFlash(result, "User was unlocked.");
+        SetFlash(result, "Đã mở khoá người dùng.");
         return RedirectBack(returnUrl);
     }
 
@@ -125,7 +125,7 @@ public class UsersController(
             return View(model);
         }
 
-        TempData["Success"] = $"Password of '{model.UserName}' was reset.";
+        TempData["Success"] = $"Đã đặt lại mật khẩu của '{model.UserName}'.";
         return RedirectToAction(nameof(Index));
     }
 

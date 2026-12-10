@@ -1,47 +1,47 @@
 ﻿@model UserEditViewModel
 @{
-    ViewData["Title"] = "User details";
+    ViewData["Title"] = "Thông tin người dùng";
     var returnUrl = Url.Action("Details", new { id = Model.Id });
 }
 
 <div class="page-header">
     <div><h2>@Model.FullName</h2><p>@@@Model.UserName</p></div>
     <div class="d-flex gap-2 flex-wrap">
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Reset password</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Sửa</a>
+        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Đặt lại mật khẩu</a>
         @if (Model.IsLockedOut)
         {
             <form asp-action="Unlock" method="post">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <input type="hidden" name="returnUrl" value="@returnUrl" />
-                <button type="submit" class="btn btn-outline-danger">Unlock</button>
+                <button type="submit" class="btn btn-outline-danger">Mở khoá</button>
             </form>
         }
         <form asp-action="ToggleActive" method="post"
-              data-confirm="@(Model.IsActive ? "Deactivate this user?" : "Activate this user?")">
+              data-confirm="@(Model.IsActive ? "Ngừng kích hoạt người dùng này?" : "Kích hoạt người dùng này?")">
             <input type="hidden" name="id" value="@Model.Id" />
             <input type="hidden" name="active" value="@((!Model.IsActive).ToString().ToLowerInvariant())" />
             <input type="hidden" name="returnUrl" value="@returnUrl" />
-            <button type="submit" class="btn @(Model.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(Model.IsActive ? "Deactivate" : "Activate")</button>
+            <button type="submit" class="btn @(Model.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(Model.IsActive ? "Ngừng kích hoạt" : "Kích hoạt")</button>
         </form>
     </div>
 </div>
 
 <div class="panel form-card">
     <dl class="detail-list">
-        <dt>Full name</dt><dd>@Model.FullName</dd>
-        <dt>Username</dt><dd>@Model.UserName</dd>
+        <dt>Họ tên</dt><dd>@Model.FullName</dd>
+        <dt>Tên đăng nhập</dt><dd>@Model.UserName</dd>
         <dt>E-mail</dt><dd>@Model.Email</dd>
-        <dt>Phone</dt><dd>@(string.IsNullOrEmpty(Model.PhoneNumber) ? "—" : Model.PhoneNumber)</dd>
-        <dt>Role</dt><dd><span class="badge-soft badge-@Model.Role.ToLowerInvariant()">@Model.Role</span></dd>
-        <dt>Status</dt>
+        <dt>Điện thoại</dt><dd>@(string.IsNullOrEmpty(Model.PhoneNumber) ? "—" : Model.PhoneNumber)</dd>
+        <dt>Vai trò</dt><dd><span class="badge-soft badge-@Model.Role.ToLowerInvariant()">@ViText.Role(Model.Role)</span></dd>
+        <dt>Trạng thái</dt>
         <dd>
-            @if (Model.IsLockedOut) { <span class="badge-soft badge-locked">Locked</span> }
-            else if (Model.IsActive) { <span class="badge-soft badge-active">Active</span> }
-            else { <span class="badge-soft badge-inactive">Deactivated</span> }
+            @if (Model.IsLockedOut) { <span class="badge-soft badge-locked">Bị khoá</span> }
+            else if (Model.IsActive) { <span class="badge-soft badge-active">Hoạt động</span> }
+            else { <span class="badge-soft badge-inactive">Đã ngừng hoạt động</span> }
         </dd>
-        <dt>Created</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
-        <dt>Last sign-in</dt><dd>@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "Never")</dd>
+        <dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
+        <dt>Đăng nhập gần nhất</dt><dd>@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "Chưa bao giờ")</dd>
     </dl>
-    <div class="form-actions"><a asp-action="Index" class="btn btn-outline-secondary">Back to list</a></div>
+    <div class="form-actions"><a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a></div>
 </div>

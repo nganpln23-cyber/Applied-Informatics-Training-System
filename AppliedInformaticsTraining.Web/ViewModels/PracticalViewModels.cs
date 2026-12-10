@@ -7,27 +7,27 @@ namespace AppliedInformaticsTraining.Web.ViewModels
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Exercise title is required.")]
-        [StringLength(200, ErrorMessage = "Title cannot exceed 200 characters.")]
-        [Display(Name = "Exercise Title")]
+        [Required(ErrorMessage = "Vui lòng nhập tên bài.")]
+        [StringLength(200, ErrorMessage = "Tên bài không được quá 200 ký tự.")]
+        [Display(Name = "Tên bài")]
         public string Title { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Instructions and requirements are required.")]
-        [Display(Name = "Instructions & Requirements")]
+        [Required(ErrorMessage = "Vui lòng nhập hướng dẫn và yêu cầu.")]
+        [Display(Name = "Hướng dẫn & yêu cầu")]
         public string Description { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Topic ID is required.")]
-        [Display(Name = "Topic ID")]
+        [Required(ErrorMessage = "Vui lòng chọn chủ đề.")]
+        [Display(Name = "Chủ đề")]
         public int TopicId { get; set; }
 
-        [Range(1, 100, ErrorMessage = "Max score must be between 1 and 100.")]
-        [Display(Name = "Max Score")]
+        [Range(1, 100, ErrorMessage = "Điểm tối đa phải từ 1 đến 100.")]
+        [Display(Name = "Điểm tối đa")]
         public decimal MaxScore { get; set; } = 10m;
 
-        [Display(Name = "Starter File (.docx, .xlsx, .pptx, .pdf, .zip)")]
+        [Display(Name = "File đề bài (.docx, .xlsx, .pptx, .pdf, .zip)")]
         public IFormFile? StarterFile { get; set; }
 
-        [Display(Name = "Sample Solution File (.docx, .xlsx, .pptx, .pdf, .zip)")]
+        [Display(Name = "File bài giải mẫu (.docx, .xlsx, .pptx, .pdf, .zip)")]
         public IFormFile? SampleResultFile { get; set; }
 
         public string? ExistingStarterFileName { get; set; }
@@ -42,11 +42,11 @@ namespace AppliedInformaticsTraining.Web.ViewModels
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Criterion description is required.")]
+        [Required(ErrorMessage = "Vui lòng nhập mô tả tiêu chí.")]
         [StringLength(300)]
         public string Criterion { get; set; } = string.Empty;
 
-        [Range(0.1, 100, ErrorMessage = "Points must be greater than 0.")]
+        [Range(0.1, 100, ErrorMessage = "Điểm phải lớn hơn 0.")]
         public decimal Points { get; set; } = 1m;
     }
 
@@ -61,7 +61,7 @@ namespace AppliedInformaticsTraining.Web.ViewModels
         public string SubmittedFilePath { get; set; } = string.Empty;
         public decimal MaxScore { get; set; }
 
-        [Display(Name = "Instructor Feedback")]
+        [Display(Name = "Nhận xét của giảng viên")]
         public string? InstructorFeedback { get; set; }
 
         public List<ChecklistGradeInput> ChecklistScores { get; set; } = new();

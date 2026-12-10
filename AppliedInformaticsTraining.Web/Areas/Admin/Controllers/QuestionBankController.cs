@@ -39,10 +39,10 @@ public class QuestionBankController(
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
         var result = await questionBankService.TogglePublishAsync(id, userId, isAdmin: true, cancellationToken);
-        var errorMessage = result.Errors.FirstOrDefault()?.Message ?? "Unable to update status.";
+        var errorMessage = result.Errors.FirstOrDefault()?.Message ?? "Không thể cập nhật trạng thái.";
 
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-            result.Succeeded ? "Publish status updated." : errorMessage;
+            result.Succeeded ? "Đã cập nhật trạng thái xuất bản." : errorMessage;
         return RedirectToAction(nameof(Index));
     }
 
@@ -57,11 +57,11 @@ public class QuestionBankController(
         if (result.Succeeded)
         {
             imageService.DeleteQuestionImage(existing?.ExistingImagePath);
-            TempData["SuccessMessage"] = "Question deleted.";
+            TempData["SuccessMessage"] = "Đã xoá câu hỏi.";
         }
         else
         {
-            TempData["ErrorMessage"] = result.Errors.FirstOrDefault()?.Message ?? "Unable to delete question.";
+            TempData["ErrorMessage"] = result.Errors.FirstOrDefault()?.Message ?? "Không thể xoá câu hỏi.";
         }
 
         return RedirectToAction(nameof(Index));

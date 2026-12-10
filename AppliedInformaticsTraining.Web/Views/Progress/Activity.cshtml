@@ -1,7 +1,7 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Progress
 @model ActivityIndexViewModel
 @{
-    ViewData["Title"] = "Activity history";
+    ViewData["Title"] = "Lịch sử hoạt động";
     var f = Model.Filter;
     var pager = new PagerModel(Model.Items, new Dictionary<string, string?>
     {
@@ -15,21 +15,21 @@
 @section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
 
 <div class="page-header">
-    <div><h2>Activity history</h2><p>Every graded answer and practical result that counts towards your progress.</p></div>
-    <a class="btn btn-outline-primary" asp-action="Index">Back to progress</a>
+    <div><h2>Lịch sử hoạt động</h2><p>Mọi câu trả lời đã chấm và kết quả thực hành được tính vào tiến độ của bạn.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Index">Quay lại tiến độ</a>
 </div>
 
 <form method="get" class="panel filter-bar row g-2 align-items-end">
     <div class="col-md-2">
-        <label class="form-label small" for="Source">Type</label>
+        <label class="form-label small" for="Source">Loại</label>
         <select class="form-select" id="Source" name="Source" asp-items="Html.GetEnumSelectList<LearningActivitySource>()">
-            <option value="">All</option>
+            <option value="">Tất cả</option>
         </select>
     </div>
     <div class="col-md-3">
-        <label class="form-label small" for="TopicId">Topic</label>
+        <label class="form-label small" for="TopicId">Chủ đề</label>
         <select class="form-select" id="TopicId" name="TopicId">
-            <option value="">All topics</option>
+            <option value="">Tất cả chủ đề</option>
             @foreach (var t in Model.Topics)
             {
                 <option value="@t.TopicId" selected="@(t.TopicId == f.TopicId)">@t.Name</option>
@@ -37,16 +37,16 @@
         </select>
     </div>
     <div class="col-md-2">
-        <label class="form-label small" for="Correct">Result</label>
+        <label class="form-label small" for="Correct">Kết quả</label>
         <select class="form-select" id="Correct" name="Correct">
-            <option value="">All</option>
-            <option value="true" selected="@(f.Correct == true)">Correct</option>
-            <option value="false" selected="@(f.Correct == false)">Wrong</option>
+            <option value="">Tất cả</option>
+            <option value="true" selected="@(f.Correct == true)">Đúng</option>
+            <option value="false" selected="@(f.Correct == false)">Sai</option>
         </select>
     </div>
-    <div class="col-md-2"><label class="form-label small" for="From">From</label><input class="form-control" type="date" id="From" name="From" value="@f.From?.ToString("yyyy-MM-dd")" /></div>
-    <div class="col-md-2"><label class="form-label small" for="To">To</label><input class="form-control" type="date" id="To" name="To" value="@f.To?.ToString("yyyy-MM-dd")" /></div>
-    <div class="col-md-1 d-flex gap-1"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+    <div class="col-md-2"><label class="form-label small" for="From">Từ ngày</label><input class="form-control" type="date" id="From" name="From" value="@f.From?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-2"><label class="form-label small" for="To">Đến ngày</label><input class="form-control" type="date" id="To" name="To" value="@f.To?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-1 d-flex gap-1"><button class="btn btn-primary w-100" type="submit">Lọc</button></div>
 </form>
 
 <div class="panel flush">

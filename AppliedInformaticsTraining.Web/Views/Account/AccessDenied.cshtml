@@ -1,19 +1,19 @@
 ﻿@{
-    ViewData["Title"] = "Access denied";
+    ViewData["Title"] = "Không có quyền truy cập";
 }
 
 <div class="auth-icon">🔒</div>
-<h1 class="text-center">Access denied</h1>
-<p class="auth-sub text-center">You do not have permission to open this page.</p>
+<h1 class="text-center">Không có quyền truy cập</h1>
+<p class="auth-sub text-center">Bạn không có quyền mở trang này.</p>
 
 <div class="d-grid gap-2">
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <a asp-controller="Account" asp-action="Dashboard" class="btn btn-primary">Go to my dashboard</a>
+        <a asp-controller="Account" asp-action="Dashboard" class="btn btn-primary">Về trang tổng quan</a>
     }
     else
     {
-        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Sign in</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Đăng nhập</a>
     }
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to home</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
 </div>

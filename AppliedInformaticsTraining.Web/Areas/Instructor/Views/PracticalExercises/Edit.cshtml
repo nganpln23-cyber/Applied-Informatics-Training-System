@@ -1,11 +1,11 @@
 ﻿@model AppliedInformaticsTraining.Web.ViewModels.PracticalExerciseFormViewModel
 @{
-    ViewData["Title"] = "Edit Practical Exercise";
+    ViewData["Title"] = "Sửa bài thực hành";
 }
 
 <div class="mb-3">
-    <a asp-action="Index" class="text-decoration-none">← Back to list</a>
-    <h2 class="mt-2">Edit Practical Exercise</h2>
+    <a asp-action="Index" class="text-decoration-none">← Quay lại danh sách</a>
+    <h2 class="mt-2">Sửa bài thực hành</h2>
 </div>
 
 <form asp-action="Edit" method="post" enctype="multipart/form-data">
@@ -15,7 +15,7 @@
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="card shadow-sm">
-                <div class="card-header bg-white fw-bold">1. Exercise Details & Attachments</div>
+                <div class="card-header bg-white fw-bold">1. Thông tin bài & file đính kèm</div>
                 <div class="card-body">
                     <div class="mb-3">
                         <label asp-for="Title" class="form-label fw-semibold"></label>
@@ -26,7 +26,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label asp-for="TopicId" class="form-label fw-semibold"></label>
-                            <select asp-for="TopicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">— choose a topic —</option></select>
+                            <select asp-for="TopicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">— chọn chủ đề —</option></select>
                             <span asp-validation-for="TopicId" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
@@ -47,7 +47,7 @@
                         @if (!string.IsNullOrEmpty(Model.ExistingStarterFilePath))
                         {
                             <div class="mb-1 small">
-                                Current file: <a href="@Model.ExistingStarterFilePath" download="@Model.ExistingStarterFileName">@Model.ExistingStarterFileName</a>
+                                File hiện tại: <a href="@Model.ExistingStarterFilePath" download="@Model.ExistingStarterFileName">@Model.ExistingStarterFileName</a>
                             </div>
                         }
                         <input asp-for="StarterFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
@@ -59,7 +59,7 @@
                         @if (!string.IsNullOrEmpty(Model.ExistingSampleResultFilePath))
                         {
                             <div class="mb-1 small">
-                                Current file: <a href="@Url.Action("SampleFile", new { id = Model.Id })">@Model.ExistingSampleResultFileName</a>
+                                File hiện tại: <a href="@Url.Action("SampleFile", new { id = Model.Id })">@Model.ExistingSampleResultFileName</a>
                             </div>
                         }
                         <input asp-for="SampleResultFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
@@ -72,8 +72,8 @@
         <div class="col-lg-5">
             <div class="card shadow-sm">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">2. Grading Checklist</span>
-                    <button type="button" id="add-checklist-btn" class="btn btn-sm btn-outline-primary">+ Add Criterion</button>
+                    <span class="fw-bold">2. Tiêu chí chấm điểm</span>
+                    <button type="button" id="add-checklist-btn" class="btn btn-sm btn-outline-primary">+ Thêm tiêu chí</button>
                 </div>
                 <div class="card-body">
                     <div id="checklist-container">
@@ -81,7 +81,7 @@
                         {
                             <div class="checklist-row border rounded p-2 mb-2 bg-light">
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Criterion Description</label>
+                                    <label class="form-label small mb-1">Mô tả tiêu chí</label>
                                     <input type="hidden" name="Checklists[@i].Id" value="@Model.Checklists[i].Id" />
                                     <input name="Checklists[@i].Criterion" value="@Model.Checklists[i].Criterion" class="form-control form-control-sm" required />
                                 </div>
@@ -89,14 +89,14 @@
                                     <div class="flex-grow-1">
                                         <input name="Checklists[@i].Points" value="@Model.Checklists[i].Points" type="number" step="any" min="0" class="form-control form-control-sm" required />
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Remove</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
                                 </div>
                             </div>
                         }
                     </div>
                 </div>
                 <div class="card-footer bg-white text-end">
-                    <button type="submit" class="btn btn-primary px-4">Update Exercise</button>
+                    <button type="submit" class="btn btn-primary px-4">Cập nhật bài thực hành</button>
                 </div>
             </div>
         </div>

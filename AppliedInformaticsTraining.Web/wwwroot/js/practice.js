@@ -44,7 +44,7 @@
         if (selected.length === 0) {
             feedback.hidden = false;
             feedback.className = 'practice-feedback is-info';
-            title.textContent = 'Choose an answer first.';
+            title.textContent = 'Hãy chọn đáp án trước.';
             return;
         }
 
@@ -64,7 +64,7 @@
             feedback.hidden = false;
             if (!data.ok) {
                 feedback.className = 'practice-feedback is-info';
-                title.textContent = data.message || 'Could not check this answer.';
+                title.textContent = data.message || 'Không kiểm tra được câu trả lời này.';
                 button.disabled = false;
                 return;
             }
@@ -76,7 +76,7 @@
             feedback.className = 'practice-feedback ' + (data.isCorrect ? 'is-correct' : 'is-wrong');
             title.textContent = data.isCorrect ? '✔ Correct!' : '✘ Not quite. The correct answer is highlighted.';
             var explanation = feedback.querySelector('.explanation');
-            if (data.explanation) { explanation.hidden = false; explanation.textContent = 'Explanation: ' + data.explanation; }
+            if (data.explanation) { explanation.hidden = false; explanation.textContent = 'Giải thích: ' + data.explanation; }
 
             section.querySelectorAll('.answer-option').forEach(function (label) {
                 var id = Number(label.dataset.optionId);
@@ -99,7 +99,7 @@
         } catch (e) {
             feedback.hidden = false;
             feedback.className = 'practice-feedback is-info';
-            title.textContent = 'Network problem - please try again.';
+            title.textContent = 'Lỗi kết nối - vui lòng thử lại.';
             button.disabled = false;
         }
     }

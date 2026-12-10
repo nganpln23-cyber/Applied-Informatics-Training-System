@@ -14,16 +14,16 @@
             var multi = q.QuestionType == QuestionType.MultipleChoice;
             <section class="panel exam-question" id="q@(q.Number)" data-aq="@q.AttemptQuestionId" data-number="@q.Number" hidden="@(q.Number != 1)">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="fw-semibold">Question @q.Number of @Model.Questions.Count</div>
+                    <div class="fw-semibold">Câu @q.Number / @Model.Questions.Count</div>
                     <div class="d-flex gap-2 align-items-center">
-                        <span class="badge-soft">@(multi ? "Choose all that apply" : "Choose one")</span>
-                        <label class="small"><input type="checkbox" class="flag-toggle" /> Flag for review</label>
+                        <span class="badge-soft">@(multi ? "Chọn tất cả đáp án đúng" : "Chọn một đáp án")</span>
+                        <label class="small"><input type="checkbox" class="flag-toggle" /> Đánh dấu để xem lại</label>
                     </div>
                 </div>
                 <div class="question-text">@q.Content</div>
-                @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Question image" class="question-image" /> }
+                @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Hình minh hoạ câu hỏi" class="question-image" /> }
                 <fieldset class="answer-options">
-                    <legend class="visually-hidden">Answer options for question @q.Number</legend>
+                    <legend class="visually-hidden">Các đáp án của câu @q.Number</legend>
                     @foreach (var o in q.Options)
                     {
                         <label class="answer-option">
@@ -34,14 +34,14 @@
                     }
                 </fieldset>
                 <div class="d-flex justify-content-between mt-3">
-                    <button type="button" class="btn btn-outline-secondary" data-go="@(q.Number - 1)" disabled="@(q.Number == 1)">Previous</button>
+                    <button type="button" class="btn btn-outline-secondary" data-go="@(q.Number - 1)" disabled="@(q.Number == 1)">Câu trước</button>
                     @if (q.Number < Model.Questions.Count)
                     {
-                        <button type="button" class="btn btn-primary" data-go="@(q.Number + 1)">Next</button>
+                        <button type="button" class="btn btn-primary" data-go="@(q.Number + 1)">Câu sau</button>
                     }
                     else
                     {
-                        <button type="button" class="btn btn-primary" data-submit>Finish and submit</button>
+                        <button type="button" class="btn btn-primary" data-submit>Hoàn thành và nộp bài</button>
                     }
                 </div>
             </section>
@@ -50,19 +50,19 @@
 
     <aside class="exam-side panel">
         <div class="exam-timer" role="timer" aria-live="off">
-            <div class="small text-muted">Time remaining</div>
+            <div class="small text-muted">Thời gian còn lại</div>
             <div id="timer" class="timer-value">--:--</div>
         </div>
-        <div class="small text-muted mb-1">Answered <strong id="answered-count">0</strong> / @Model.Questions.Count</div>
-        <div id="save-status" class="small text-muted mb-2" aria-live="polite">All answers saved</div>
-        <nav class="question-palette" aria-label="Questions">
+        <div class="small text-muted mb-1">Đã trả lời <strong id="answered-count">0</strong> / @Model.Questions.Count</div>
+        <div id="save-status" class="small text-muted mb-2" aria-live="polite">Đã lưu tất cả câu trả lời</div>
+        <nav class="question-palette" aria-label="Câu hỏi">
             @foreach (var q in Model.Questions)
             {
-                <button type="button" class="palette-btn" data-go="@q.Number" aria-label="Go to question @q.Number">@q.Number</button>
+                <button type="button" class="palette-btn" data-go="@q.Number" aria-label="Đến câu @q.Number">@q.Number</button>
             }
         </nav>
-        <div class="small text-muted my-2"><span class="legend-box answered"></span> answered <span class="legend-box flagged ms-2"></span> flagged</div>
-        <button type="button" class="btn btn-primary w-100" data-submit>Submit exam</button>
+        <div class="small text-muted my-2"><span class="legend-box answered"></span> đã trả lời <span class="legend-box flagged ms-2"></span> đánh dấu</div>
+        <button type="button" class="btn btn-primary w-100" data-submit>Nộp bài</button>
 
         <form id="submit-form" asp-action="Submit" asp-route-id="@Model.AttemptId" method="post" hidden>
             <input type="hidden" name="answersJson" id="answersJson" />
@@ -73,11 +73,11 @@
 <div class="modal fade" id="confirm-submit" tabindex="-1" aria-labelledby="confirm-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title" id="confirm-title">Submit your exam?</h5></div>
+            <div class="modal-header"><h5 class="modal-title" id="confirm-title">Nộp bài thi?</h5></div>
             <div class="modal-body"><p id="confirm-text" class="mb-0"></p></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep working</button>
-                <button type="button" class="btn btn-primary" id="confirm-yes">Submit now</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Làm tiếp</button>
+                <button type="button" class="btn btn-primary" id="confirm-yes">Nộp ngay</button>
             </div>
         </div>
     </div>

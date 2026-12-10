@@ -33,15 +33,15 @@ namespace AppliedInformaticsTraining.Web.Helpers
             IReadOnlyCollection<string>? allowedExtensions = null)
         {
             if (file == null || file.Length == 0)
-                return (false, "Please select a file to upload.", string.Empty, string.Empty);
+                return (false, "Vui lòng chọn tệp để tải lên.", string.Empty, string.Empty);
 
             if (file.Length > MaxFileSize)
-                return (false, "File size exceeds the 20MB limit.", string.Empty, string.Empty);
+                return (false, "Tệp vượt quá giới hạn 20MB.", string.Empty, string.Empty);
 
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
             var allowed = allowedExtensions ?? FileSignatures.Keys;
             if (!FileSignatures.ContainsKey(ext) || !allowed.Contains(ext))
-                return (false, $"Only {string.Join(", ", allowed)} files are allowed.", string.Empty, string.Empty);
+                return (false, $"Chỉ chấp nhận tệp {string.Join(", ", allowed)}.", string.Empty, string.Empty);
 
             // Validate Magic Bytes
             using (var stream = file.OpenReadStream())
@@ -55,7 +55,7 @@ namespace AppliedInformaticsTraining.Web.Helpers
                     bytesRead >= sig.Length && headerBytes.Take(sig.Length).SequenceEqual(sig));
 
                 if (!isValidSignature)
-                    return (false, "File content does not match its declared extension.", string.Empty, string.Empty);
+                    return (false, "Nội dung tệp không khớp với phần mở rộng.", string.Empty, string.Empty);
             }
 
             var uploadDir = Path.Combine(rootPath, "uploads", subFolder);

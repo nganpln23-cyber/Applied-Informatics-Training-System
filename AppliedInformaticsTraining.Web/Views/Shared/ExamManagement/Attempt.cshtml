@@ -1,17 +1,17 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Exams
 @model AttemptReviewViewModel
 @{
-    ViewData["Title"] = "Attempt review";
+    ViewData["Title"] = "Xem lại bài làm";
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 
 <div class="page-header">
     <div>
         <h2>@Model.ExamTitle</h2>
-        <p>@Model.LearnerName @(Model.LearnerEmail is null ? "" : $"({Model.LearnerEmail})") · started @Model.StartedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
-           @if (Model.SubmittedAt is { } s) { <text>· submitted @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
+        <p>@Model.LearnerName @(Model.LearnerEmail is null ? "" : $"({Model.LearnerEmail})") · bắt đầu @Model.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+           @if (Model.SubmittedAt is { } s) { <text>· nộp lúc @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
     </div>
-    <a asp-action="Attempts" asp-route-id="@Model.ExamId" class="btn btn-outline-secondary">Back to results</a>
+    <a asp-action="Attempts" asp-route-id="@Model.ExamId" class="btn btn-outline-secondary">Quay lại kết quả</a>
 </div>
 
 <partial name="_AttemptReview" model="Model" />

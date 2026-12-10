@@ -44,7 +44,7 @@ public class ProgressService(
         var missing = questionIds.Except(topicByQuestion.Keys).ToList();
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException($"Unknown question id(s): {string.Join(", ", missing)}");
+            throw new InvalidOperationException($"Mã câu hỏi không tồn tại: {string.Join(", ", missing)}");
         }
 
         var now = DateTime.UtcNow;
@@ -78,7 +78,7 @@ public class ProgressService(
         ArgumentException.ThrowIfNullOrWhiteSpace(learnerId);
         if (maxScore <= 0 || score < 0 || score > maxScore)
         {
-            throw new ArgumentOutOfRangeException(nameof(score), "Score must be between 0 and a positive maximum score.");
+            throw new ArgumentOutOfRangeException(nameof(score), "Điểm phải nằm trong khoảng từ 0 đến điểm tối đa.");
         }
 
         // Re-grading the same submission replaces the earlier result instead of counting it twice.

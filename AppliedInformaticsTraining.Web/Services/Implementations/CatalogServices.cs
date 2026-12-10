@@ -93,7 +93,7 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         var name = model.Name.Trim();
         if (await db.Modules.AnyAsync(m => m.Name == name))
         {
-            return OperationResult.Fail(nameof(model.Name), "A module with this name already exists.");
+            return OperationResult.Fail(nameof(model.Name), "Đã có học phần cùng tên.");
         }
 
         var module = new Module
@@ -107,7 +107,7 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         db.Modules.Add(module);
         if (!await TrySaveAsync())
         {
-            return OperationResult.Fail(nameof(model.Name), "A module with this name already exists.");
+            return OperationResult.Fail(nameof(model.Name), "Đã có học phần cùng tên.");
         }
 
         await audit.LogAsync(AuditActions.ModuleCreated, module.Name);
@@ -119,13 +119,13 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         var module = await db.Modules.FirstOrDefaultAsync(m => m.ModuleId == model.ModuleId);
         if (module is null)
         {
-            return OperationResult.Fail("The module no longer exists.");
+            return OperationResult.Fail("Học phần không còn tồn tại.");
         }
 
         var name = model.Name.Trim();
         if (await db.Modules.AnyAsync(m => m.Name == name && m.ModuleId != model.ModuleId))
         {
-            return OperationResult.Fail(nameof(model.Name), "A module with this name already exists.");
+            return OperationResult.Fail(nameof(model.Name), "Đã có học phần cùng tên.");
         }
 
         module.Name = name;
@@ -134,7 +134,7 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
 
         if (!await TrySaveAsync())
         {
-            return OperationResult.Fail(nameof(model.Name), "A module with this name already exists.");
+            return OperationResult.Fail(nameof(model.Name), "Đã có học phần cùng tên.");
         }
 
         await audit.LogAsync(AuditActions.ModuleUpdated, module.Name);
@@ -146,7 +146,7 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         var module = await db.Modules.FirstOrDefaultAsync(m => m.ModuleId == id);
         if (module is null)
         {
-            return OperationResult.Fail("The module no longer exists.");
+            return OperationResult.Fail("Học phần không còn tồn tại.");
         }
 
         module.IsActive = active;
@@ -160,12 +160,12 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         var module = await db.Modules.FirstOrDefaultAsync(m => m.ModuleId == id);
         if (module is null)
         {
-            return OperationResult.Fail("The module no longer exists.");
+            return OperationResult.Fail("Học phần không còn tồn tại.");
         }
 
         if (await db.Topics.AnyAsync(t => t.ModuleId == id))
         {
-            return OperationResult.Fail("This module still contains topics. Delete or move the topics first, or deactivate the module instead.");
+            return OperationResult.Fail("Học phần vẫn còn chủ đề. Hãy xoá hoặc chuyển các chủ đề trước, hoặc ngừng kích hoạt học phần.");
         }
 
         db.Modules.Remove(module);
@@ -176,7 +176,7 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
         catch (DbUpdateException)
         {
             db.ChangeTracker.Clear();
-            return OperationResult.Fail("This module is still referenced by other data. Deactivate it instead.");
+            return OperationResult.Fail("Học phần vẫn đang được dữ liệu khác sử dụng. Hãy ngừng kích hoạt thay vì xoá.");
         }
 
         await audit.LogAsync(AuditActions.ModuleDeleted, module.Name);
@@ -269,13 +269,13 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
     {
         if (!await db.Modules.AnyAsync(m => m.ModuleId == model.ModuleId))
         {
-            return OperationResult.Fail(nameof(model.ModuleId), "The selected module does not exist.");
+            return OperationResult.Fail(nameof(model.ModuleId), "Học phần đã chọn không tồn tại.");
         }
 
         var name = model.Name.Trim();
         if (await db.Topics.AnyAsync(t => t.ModuleId == model.ModuleId && t.Name == name))
         {
-            return OperationResult.Fail(nameof(model.Name), "This module already has a topic with this name.");
+            return OperationResult.Fail(nameof(model.Name), "Học phần này đã có chủ đề cùng tên.");
         }
 
         var topic = new Topic
@@ -290,7 +290,7 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
         db.Topics.Add(topic);
         if (!await TrySaveAsync())
         {
-            return OperationResult.Fail(nameof(model.Name), "This module already has a topic with this name.");
+            return OperationResult.Fail(nameof(model.Name), "Học phần này đã có chủ đề cùng tên.");
         }
 
         await audit.LogAsync(AuditActions.TopicCreated, topic.Name);
@@ -302,18 +302,18 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
         var topic = await db.Topics.FirstOrDefaultAsync(t => t.TopicId == model.TopicId);
         if (topic is null)
         {
-            return OperationResult.Fail("The topic no longer exists.");
+            return OperationResult.Fail("Chủ đề không còn tồn tại.");
         }
 
         if (!await db.Modules.AnyAsync(m => m.ModuleId == model.ModuleId))
         {
-            return OperationResult.Fail(nameof(model.ModuleId), "The selected module does not exist.");
+            return OperationResult.Fail(nameof(model.ModuleId), "Học phần đã chọn không tồn tại.");
         }
 
         var name = model.Name.Trim();
         if (await db.Topics.AnyAsync(t => t.ModuleId == model.ModuleId && t.Name == name && t.TopicId != model.TopicId))
         {
-            return OperationResult.Fail(nameof(model.Name), "This module already has a topic with this name.");
+            return OperationResult.Fail(nameof(model.Name), "Học phần này đã có chủ đề cùng tên.");
         }
 
         topic.ModuleId = model.ModuleId;
@@ -324,7 +324,7 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
 
         if (!await TrySaveAsync())
         {
-            return OperationResult.Fail(nameof(model.Name), "This module already has a topic with this name.");
+            return OperationResult.Fail(nameof(model.Name), "Học phần này đã có chủ đề cùng tên.");
         }
 
         await audit.LogAsync(AuditActions.TopicUpdated, topic.Name);
@@ -336,7 +336,7 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
         var topic = await db.Topics.FirstOrDefaultAsync(t => t.TopicId == id);
         if (topic is null)
         {
-            return OperationResult.Fail("The topic no longer exists.");
+            return OperationResult.Fail("Chủ đề không còn tồn tại.");
         }
 
         topic.IsActive = active;
@@ -350,7 +350,7 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
         var topic = await db.Topics.FirstOrDefaultAsync(t => t.TopicId == id);
         if (topic is null)
         {
-            return OperationResult.Fail("The topic no longer exists.");
+            return OperationResult.Fail("Chủ đề không còn tồn tại.");
         }
 
         db.Topics.Remove(topic);
@@ -362,7 +362,7 @@ public class TopicService(ApplicationDbContext db, IAuditService audit) : ITopic
         {
             // Foreign keys to Topic use Restrict (see ApplicationDbContext), so referenced topics cannot be removed.
             db.ChangeTracker.Clear();
-            return OperationResult.Fail("This topic is still used by questions, exercises or attempts and cannot be deleted. Deactivate it instead.");
+            return OperationResult.Fail("Chủ đề vẫn được câu hỏi, bài thực hành hoặc bài thi sử dụng nên không thể xoá. Hãy ngừng kích hoạt thay vì xoá.");
         }
 
         await audit.LogAsync(AuditActions.TopicDeleted, topic.Name);

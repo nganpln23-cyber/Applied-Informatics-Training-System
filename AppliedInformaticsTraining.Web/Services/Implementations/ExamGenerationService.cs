@@ -45,23 +45,23 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
     {
         if (rules.Count == 0)
         {
-            return OperationResult.Fail("Rules", "Add at least one topic rule to the exam matrix.");
+            return OperationResult.Fail("Rules", "Hãy thêm ít nhất một dòng chủ đề vào ma trận đề thi.");
         }
         if (rules.Any(r => r.QuestionCount < 1 || r.QuestionCount > 200))
         {
-            return OperationResult.Fail("Rules", "Each rule needs between 1 and 200 questions.");
+            return OperationResult.Fail("Rules", "Mỗi dòng cần từ 1 đến 200 câu hỏi.");
         }
 
         var total = rules.Sum(r => r.QuestionCount);
         if (total > 200)
         {
-            return OperationResult.Fail("Rules", $"The exam has {total} questions; the maximum is 200.");
+            return OperationResult.Fail("Rules", $"Đề thi có {total} câu; tối đa là 200 câu.");
         }
 
         var duplicate = rules.GroupBy(r => (r.TopicId, r.Difficulty)).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null)
         {
-            return OperationResult.Fail("Rules", "The same topic and difficulty appear in more than one rule. Merge them into one rule.");
+            return OperationResult.Fail("Rules", "Cùng một chủ đề và độ khó xuất hiện ở nhiều dòng. Hãy gộp lại thành một dòng.");
         }
 
         var topicIds = rules.Select(r => r.TopicId).Distinct().ToList();
@@ -74,11 +74,11 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
         {
             if (!topics.TryGetValue(id, out var t))
             {
-                return OperationResult.Fail("Rules", "One of the selected topics no longer exists.");
+                return OperationResult.Fail("Rules", "Một trong các chủ đề đã chọn không còn tồn tại.");
             }
             if (!t.IsActive || !t.ModuleActive)
             {
-                return OperationResult.Fail("Rules", $"Topic \"{t.Name}\" or its module is inactive.");
+                return OperationResult.Fail("Rules", $"Chủ đề \"{t.Name}\" hoặc học phần của nó đang ngừng hoạt động.");
             }
         }
 
@@ -99,7 +99,7 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
                 if (rule.QuestionCount > have)
                 {
                     return OperationResult.Fail("Rules",
-                        $"Topic \"{name}\" has only {have} published {rule.Difficulty} question(s); the matrix asks for {rule.QuestionCount}.");
+                        $"Chủ đề \"{name}\" chỉ có {have} câu hỏi mức {rule.Difficulty.ToDisplay()} đã xuất bản; ma trận cần {rule.QuestionCount} câu.");
                 }
             }
 
@@ -109,7 +109,7 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
             if (specific + any > avail.Total)
             {
                 return OperationResult.Fail("Rules",
-                    $"Topic \"{name}\" has only {avail.Total} published question(s); the matrix asks for {specific + any}.");
+                    $"Chủ đề \"{name}\" chỉ có {avail.Total} câu hỏi đã xuất bản; ma trận cần {specific + any} câu.");
             }
         }
 
@@ -122,8 +122,8 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
         var check = await ValidateMatrixAsync(rules, ct: ct);
         if (!check.Succeeded)
         {
-            return (OperationResult.Fail("This exam cannot be generated right now: " + check.Errors[0].Message
-                                         + " Please contact your instructor."), []);
+            return (OperationResult.Fail("Hiện chưa thể tạo đề thi này: " + check.Errors[0].Message
+                                         + " Vui lòng liên hệ giảng viên."), []);
         }
 
         var used = new HashSet<int>();
@@ -144,7 +144,7 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
 
             if (candidates.Length < rule.QuestionCount)
             {
-                return (OperationResult.Fail("Not enough published questions to generate this exam. Please contact your instructor."), []);
+                return (OperationResult.Fail("Không đủ câu hỏi đã xuất bản để tạo đề. Vui lòng liên hệ giảng viên."), []);
             }
 
             Random.Shared.Shuffle(candidates);

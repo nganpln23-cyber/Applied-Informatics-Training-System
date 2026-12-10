@@ -62,14 +62,14 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 .ToList();
 
             if (model.Checklists.Count == 0)
-                ModelState.AddModelError(string.Empty, "Please add at least one grading criterion.");
+                ModelState.AddModelError(string.Empty, "Vui lòng thêm ít nhất một tiêu chí chấm.");
 
             var totalChecklistPoints = model.Checklists.Sum(c => c.Points);
             if (totalChecklistPoints != model.MaxScore)
-                ModelState.AddModelError(string.Empty, $"Total checklist points ({totalChecklistPoints}) must equal Max Score ({model.MaxScore}).");
+                ModelState.AddModelError(string.Empty, $"Tổng điểm các tiêu chí ({totalChecklistPoints}) phải bằng điểm tối đa ({model.MaxScore}).");
 
             if (!await _context.Topics.AnyAsync(t => t.TopicId == model.TopicId && t.IsActive && t.Module!.IsActive))
-                ModelState.AddModelError(nameof(model.TopicId), "Choose an active topic.");
+                ModelState.AddModelError(nameof(model.TopicId), "Hãy chọn một chủ đề đang hoạt động.");
         }
 
         // GET: /Instructor/PracticalExercises
@@ -104,8 +104,8 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             {
                 Checklists = new List<ChecklistItemInput>
                 {
-                    new() { Criterion = "Formatting & Layout Accuracy", Points = 5m },
-                    new() { Criterion = "Formulas & Data Processing Accuracy", Points = 5m }
+                    new() { Criterion = "Định dạng và bố cục chính xác", Points = 5m },
+                    new() { Criterion = "Công thức và xử lý dữ liệu chính xác", Points = 5m }
                 }
             };
             await LoadTopicsAsync();
@@ -178,7 +178,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             await _context.SaveChangesAsync();
             await _audit.LogAsync("Practical exercise created", $"Exercise #{exercise.Id}", exercise.Title);
 
-            TempData["Success"] = "Practical exercise created successfully!";
+            TempData["Success"] = "Đã tạo bài thực hành!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -233,7 +233,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             var keptIds = model.Checklists.Where(c => c.Id > 0).Select(c => c.Id).ToHashSet();
             var removed = exercise.Checklists.Where(c => !keptIds.Contains(c.Id)).Select(c => c.Id).ToList();
             if (removed.Count > 0 && await _context.SubmissionChecklistScores.AnyAsync(s => removed.Contains(s.GradingChecklistId)))
-                ModelState.AddModelError(string.Empty, "A criterion that has already been used for grading cannot be removed. Edit it instead.");
+                ModelState.AddModelError(string.Empty, "Không thể xoá tiêu chí đã được dùng để chấm. Hãy sửa tiêu chí đó.");
 
             if (ModelState.IsValid && model.StarterFile != null)
             {
@@ -302,7 +302,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             await _context.SaveChangesAsync();
             await _audit.LogAsync("Practical exercise updated", $"Exercise #{exercise.Id}", exercise.Title);
-            TempData["Success"] = "Practical exercise updated successfully!";
+            TempData["Success"] = "Đã cập nhật bài thực hành!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -316,7 +316,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             if (await _context.PracticalSubmissions.AnyAsync(s => s.PracticalExerciseId == id))
             {
-                TempData["Error"] = "This exercise already has learner submissions and cannot be deleted.";
+                TempData["Error"] = "Bài thực hành đã có học viên nộp bài nên không thể xoá.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -325,7 +325,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             FileUploadHelper.DeleteFile(exercise.StarterFilePath, _env.WebRootPath);
             FileUploadHelper.DeleteFile(exercise.SampleResultFilePath, PrivateRoot);
             await _audit.LogAsync("Practical exercise deleted", $"Exercise #{id}", exercise.Title);
-            TempData["Success"] = "Practical exercise deleted.";
+            TempData["Success"] = "Đã xoá bài thực hành.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -427,20 +427,20 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             var criteria = submission.PracticalExercise.Checklists.ToDictionary(c => c.Id);
             var posted = model.ChecklistScores.ToDictionary(c => c.ChecklistId, c => c);
             if (posted.Count != criteria.Count || posted.Keys.Any(k => !criteria.ContainsKey(k)))
-                ModelState.AddModelError(string.Empty, "The checklist changed while you were grading. Please reload the page.");
+                ModelState.AddModelError(string.Empty, "Tiêu chí chấm đã thay đổi trong lúc bạn chấm. Vui lòng tải lại trang.");
 
             foreach (var (checklistId, item) in posted)
             {
                 if (criteria.TryGetValue(checklistId, out var criterion)
                     && (item.AwardedPoints < 0 || item.AwardedPoints > criterion.Points))
                 {
-                    ModelState.AddModelError(string.Empty, $"Score for '{criterion.Criterion}' must be between 0 and {criterion.Points}.");
+                    ModelState.AddModelError(string.Empty, $"Điểm của '{criterion.Criterion}' phải từ 0 đến {criterion.Points}.");
                 }
             }
 
             var totalScore = posted.Values.Sum(c => c.AwardedPoints);
             if (totalScore > submission.PracticalExercise.MaxScore)
-                ModelState.AddModelError(string.Empty, $"Total awarded score ({totalScore}) cannot exceed max score ({submission.PracticalExercise.MaxScore}).");
+                ModelState.AddModelError(string.Empty, $"Tổng điểm chấm ({totalScore}) không được vượt quá điểm tối đa ({submission.PracticalExercise.MaxScore}).");
 
             if (!ModelState.IsValid)
             {
@@ -479,7 +479,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             await _audit.LogAsync(wasGraded ? "Practical submission re-graded" : "Practical submission graded",
                 $"Submission #{submission.Id}", $"{submission.PracticalExercise.Title}: {totalScore}/{submission.PracticalExercise.MaxScore}");
 
-            TempData["Success"] = "Grading results saved successfully!";
+            TempData["Success"] = "Đã lưu kết quả chấm!";
             return RedirectToAction(nameof(Submissions), new { id = submission.PracticalExerciseId });
         }
     }

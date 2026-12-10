@@ -14,7 +14,7 @@ public class UserManagementService(
     IAuditService audit,
     ILogger<UserManagementService> logger) : IUserManagementService
 {
-    private const string LastAdminMessage = "You cannot remove or deactivate the last active administrator.";
+    private const string LastAdminMessage = "Không thể gỡ hoặc ngừng kích hoạt quản trị viên cuối cùng đang hoạt động.";
 
     // ---------- Queries ----------
 
@@ -148,7 +148,7 @@ public class UserManagementService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Unexpected error while trying to {Action}.", what);
-            return OperationResult.Fail("The system is busy or unavailable right now. Please try again in a moment.");
+            return OperationResult.Fail("Hệ thống đang bận hoặc tạm thời không khả dụng. Vui lòng thử lại sau ít phút.");
         }
     }
 
@@ -158,7 +158,7 @@ public class UserManagementService(
     {
         if (!AppRoles.IsValid(model.Role))
         {
-            return OperationResult.Fail("Role", "Please choose a valid role.");
+            return OperationResult.Fail("Role", "Vui lòng chọn vai trò hợp lệ.");
         }
 
         var user = new ApplicationUser
@@ -193,13 +193,13 @@ public class UserManagementService(
     {
         if (!AppRoles.IsValid(model.Role))
         {
-            return OperationResult.Fail("Role", "Please choose a valid role.");
+            return OperationResult.Fail("Role", "Vui lòng chọn vai trò hợp lệ.");
         }
 
         var user = await userManager.FindByIdAsync(model.Id);
         if (user is null)
         {
-            return OperationResult.Fail("The user no longer exists.");
+            return OperationResult.Fail("Người dùng không còn tồn tại.");
         }
 
         var currentRoles = await userManager.GetRolesAsync(user);
@@ -209,7 +209,7 @@ public class UserManagementService(
 
         if (statusChanged && !model.IsActive && user.Id == currentAdminId)
         {
-            return OperationResult.Fail("IsActive", "You cannot deactivate your own account.");
+            return OperationResult.Fail("IsActive", "Bạn không thể tự ngừng kích hoạt tài khoản của mình.");
         }
 
         // Never let the system end up without an active administrator.
@@ -271,7 +271,7 @@ public class UserManagementService(
         var user = await userManager.FindByIdAsync(id);
         if (user is null)
         {
-            return OperationResult.Fail("The user no longer exists.");
+            return OperationResult.Fail("Người dùng không còn tồn tại.");
         }
 
         if (user.IsActive == active)
@@ -283,7 +283,7 @@ public class UserManagementService(
         {
             if (user.Id == currentAdminId)
             {
-                return OperationResult.Fail("You cannot deactivate your own account.");
+                return OperationResult.Fail("Bạn không thể tự ngừng kích hoạt tài khoản của mình.");
             }
 
             if (await userManager.IsInRoleAsync(user, AppRoles.Admin) && !await HasAnotherActiveAdminAsync(user.Id))
@@ -309,7 +309,7 @@ public class UserManagementService(
         var user = await userManager.FindByIdAsync(id);
         if (user is null)
         {
-            return OperationResult.Fail("The user no longer exists.");
+            return OperationResult.Fail("Người dùng không còn tồn tại.");
         }
 
         await userManager.SetLockoutEndDateAsync(user, null);
@@ -323,7 +323,7 @@ public class UserManagementService(
         var user = await userManager.FindByIdAsync(model.Id);
         if (user is null)
         {
-            return OperationResult.Fail("The user no longer exists.");
+            return OperationResult.Fail("Người dùng không còn tồn tại.");
         }
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);

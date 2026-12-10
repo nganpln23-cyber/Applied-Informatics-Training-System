@@ -2,7 +2,7 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Assistant
 @model PracticeSessionViewModel
 @{
-    ViewData["Title"] = "Practice";
+    ViewData["Title"] = "Luyện tập";
     var again = Model.Mode switch
     {
         "review" => $"/Practice?mode=review&count={Model.Count}",
@@ -15,9 +15,9 @@
 <div class="page-header">
     <div>
         <h2>@Model.Title</h2>
-        <p>@Model.Questions.Count question(s). Choose your answer and press <strong>Check</strong> to see if it is correct.</p>
+        <p>@Model.Questions.Count câu hỏi. Chọn đáp án rồi bấm <strong>Kiểm tra</strong> để xem có đúng không.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/Practice">All topics</a>
+    <a class="btn btn-outline-secondary" href="/Practice">Tất cả chủ đề</a>
 </div>
 
 @Html.AntiForgeryToken()
@@ -26,15 +26,15 @@
 {
     <div class="panel">
         <div class="empty-state">
-            @(Model.Mode == "review" ? "Nothing to review right now - great job! Pick a topic to keep practising." : "There are no published questions here yet.")
+            @(Model.Mode == "review" ? "Hiện chưa có gì cần ôn - làm tốt lắm! Hãy chọn một chủ đề để luyện tiếp." : "Chưa có câu hỏi nào được xuất bản ở đây.")
         </div>
-        <div class="text-center"><a class="btn btn-primary" href="/Practice">Choose a topic</a></div>
+        <div class="text-center"><a class="btn btn-primary" href="/Practice">Chọn chủ đề</a></div>
     </div>
 }
 else
 {
     <div class="practice-progress panel">
-        <div class="d-flex justify-content-between small"><span>Question <strong id="pr-current">1</strong> of @Model.Questions.Count</span><span><strong id="pr-correct">0</strong> correct · <strong id="pr-answered">0</strong> answered</span></div>
+        <div class="d-flex justify-content-between small"><span>Câu <strong id="pr-current">1</strong> / @Model.Questions.Count</span><span><strong id="pr-correct">0</strong> đúng · <strong id="pr-answered">0</strong> đã trả lời</span></div>
         <div class="progress-thin"><span id="pr-bar" style="width:0%"></span></div>
     </div>
 
@@ -47,15 +47,15 @@ else
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     <div class="small text-muted">@q.TopicName</div>
                     <div class="d-flex gap-1">
-                        <span class="badge-soft">@q.Difficulty</span>
-                        <span class="badge-soft">@(multi ? "Choose all that apply" : "Choose one")</span>
+                        <span class="badge-soft">@q.Difficulty.ToDisplay()</span>
+                        <span class="badge-soft">@(multi ? "Chọn tất cả đáp án đúng" : "Chọn một đáp án")</span>
                     </div>
                 </div>
                 <div class="question-text">@q.Content</div>
-                @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Question image" class="question-image" /> }
+                @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Hình minh hoạ câu hỏi" class="question-image" /> }
 
                 <fieldset class="answer-options">
-                    <legend class="visually-hidden">Answer options</legend>
+                    <legend class="visually-hidden">Các đáp án</legend>
                     @foreach (var o in q.Options)
                     {
                         <label class="answer-option" data-option-id="@o.OptionId">
@@ -75,23 +75,23 @@ else
                 </div>
 
                 <div class="d-flex justify-content-between gap-2 mt-3">
-                    <button type="button" class="btn btn-outline-secondary" data-nav="prev" disabled="@(i == 0)">Previous</button>
+                    <button type="button" class="btn btn-outline-secondary" data-nav="prev" disabled="@(i == 0)">Câu trước</button>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-primary" data-check>Check</button>
-                        <button type="button" class="btn btn-outline-primary" data-nav="next" hidden>@(i == Model.Questions.Count - 1 ? "Finish" : "Next question")</button>
+                        <button type="button" class="btn btn-primary" data-check>Kiểm tra</button>
+                        <button type="button" class="btn btn-outline-primary" data-nav="next" hidden>@(i == Model.Questions.Count - 1 ? "Hoàn thành" : "Câu tiếp theo")</button>
                     </div>
                 </div>
             </section>
         }
 
         <section class="panel practice-summary" hidden>
-            <h3 class="panel-title">Practice complete</h3>
-            <p class="fs-5 mb-1">You answered <strong id="sum-correct">0</strong> of <strong id="sum-total">0</strong> correctly (<span id="sum-percent">0</span>%).</p>
-            <p class="text-muted">Your results have been added to your topic progress. Missed questions will come back in your recommended practice.</p>
+            <h3 class="panel-title">Hoàn thành lượt luyện tập</h3>
+            <p class="fs-5 mb-1">Bạn đã trả lời đúng <strong id="sum-correct">0</strong> / <strong id="sum-total">0</strong> câu (<span id="sum-percent">0</span>%).</p>
+            <p class="text-muted">Kết quả đã được cộng vào tiến độ chủ đề. Các câu làm sai sẽ xuất hiện lại trong phần luyện tập được gợi ý.</p>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-primary" href="@again">Practise again</a>
-                <a class="btn btn-outline-primary" href="/Progress">View my progress</a>
-                <a class="btn btn-outline-secondary" href="/Practice">Choose another topic</a>
+                <a class="btn btn-primary" href="@again">Luyện tập lại</a>
+                <a class="btn btn-outline-primary" href="/Progress">Xem tiến độ của tôi</a>
+                <a class="btn btn-outline-secondary" href="/Practice">Chọn chủ đề khác</a>
             </div>
         </section>
     </div>

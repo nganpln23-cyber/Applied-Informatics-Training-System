@@ -1,18 +1,18 @@
 ﻿@model UserEditViewModel
 @{
-    ViewData["Title"] = "Edit user";
+    ViewData["Title"] = "Sửa người dùng";
 }
 
 <div class="page-header">
-    <div><h2>Edit user</h2><p>@@@Model.UserName</p></div>
+    <div><h2>Sửa người dùng</h2><p>@@@Model.UserName</p></div>
     <div class="d-flex gap-2">
-        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Reset password</a>
+        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Đặt lại mật khẩu</a>
         @if (Model.IsLockedOut)
         {
             <form asp-action="Unlock" method="post">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <input type="hidden" name="returnUrl" value="@(Url.Action("Edit", new { id = Model.Id }))" />
-                <button type="submit" class="btn btn-outline-danger">Unlock account</button>
+                <button type="submit" class="btn btn-outline-danger">Mở khoá tài khoản</button>
             </form>
         }
     </div>
@@ -25,7 +25,7 @@
 
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label">Username</label>
+                <label class="form-label">Tên đăng nhập</label>
                 <input class="form-control" value="@Model.UserName" disabled />
             </div>
             <div class="col-md-6">
@@ -45,9 +45,9 @@
             </div>
             <div class="col-md-6">
                 <label asp-for="Role" class="form-label"></label>
-                <select asp-for="Role" class="form-select" asp-items="@(AppRoles.All.Select(r => new SelectListItem(r, r)))"></select>
+                <select asp-for="Role" class="form-select" asp-items="@(AppRoles.All.Select(r => new SelectListItem(ViText.Role(r), r)))"></select>
                 <span asp-validation-for="Role" class="text-danger"></span>
-                <div class="form-hint">Changing the role signs the user out so it takes effect immediately.</div>
+                <div class="form-hint">Đổi vai trò sẽ đăng xuất người dùng để thay đổi có hiệu lực ngay.</div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
                 <div class="form-check mt-3">
@@ -59,8 +59,8 @@
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save changes</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>
 </div>

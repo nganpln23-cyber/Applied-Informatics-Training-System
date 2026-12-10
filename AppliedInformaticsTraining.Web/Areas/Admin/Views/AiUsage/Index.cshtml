@@ -1,7 +1,7 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Assistant
 @model AIUsageIndexViewModel
 @{
-    ViewData["Title"] = "AI usage";
+    ViewData["Title"] = "Sử dụng AI";
     var f = Model.Filter;
     var pager = new PagerModel(Model.Logs, new Dictionary<string, string?>
     {
@@ -13,54 +13,54 @@
 
 <div class="page-header">
     <div>
-        <h2>AI assistant usage</h2>
+        <h2>Sử dụng trợ lý AI</h2>
         <p>
-            @(Model.AiConfigured ? $"Model {Model.Model}" : "Not configured - learners get rule-based help only")
-            · limit @Model.MaxRequestsPerHour requests per user per hour. API keys are never stored or logged.
+            @(Model.AiConfigured ? $"Model {Model.Model}" : "Chưa cấu hình - học viên chỉ nhận gợi ý theo quy tắc")
+            · giới hạn @Model.MaxRequestsPerHour yêu cầu mỗi người dùng mỗi giờ. Khoá API không bao giờ được lưu hay ghi log.
         </p>
     </div>
 </div>
 
 <div class="kpi-grid">
-    <div class="kpi-card"><div class="kpi-label">Requests (24 h)</div><div class="kpi-value">@Model.Summary.RequestsLast24h</div><div class="kpi-note">@Model.Summary.RequestsLast7d in 7 days</div></div>
-    <div class="kpi-card kpi-teal"><div class="kpi-label">Tokens (7 days)</div><div class="kpi-value">@Model.Summary.TokensLast7d.ToString("N0")</div><div class="kpi-note">input + output</div></div>
-    <div class="kpi-card kpi-amber"><div class="kpi-label">Fallbacks (7 days)</div><div class="kpi-value">@Model.Summary.FallbacksLast7d</div><div class="kpi-note">@Model.Summary.ErrorsLast7d error(s)</div></div>
-    <div class="kpi-card kpi-violet"><div class="kpi-label">Rate limited (7 days)</div><div class="kpi-value">@Model.Summary.RateLimitedLast7d</div><div class="kpi-note">requests refused</div></div>
+    <div class="kpi-card"><div class="kpi-label">Yêu cầu (24 giờ)</div><div class="kpi-value">@Model.Summary.RequestsLast24h</div><div class="kpi-note">@Model.Summary.RequestsLast7d trong 7 ngày</div></div>
+    <div class="kpi-card kpi-teal"><div class="kpi-label">Token (7 ngày)</div><div class="kpi-value">@Model.Summary.TokensLast7d.ToString("N0")</div><div class="kpi-note">đầu vào + đầu ra</div></div>
+    <div class="kpi-card kpi-amber"><div class="kpi-label">Trả lời dự phòng (7 ngày)</div><div class="kpi-value">@Model.Summary.FallbacksLast7d</div><div class="kpi-note">@Model.Summary.ErrorsLast7d lỗi</div></div>
+    <div class="kpi-card kpi-violet"><div class="kpi-label">Bị giới hạn (7 ngày)</div><div class="kpi-value">@Model.Summary.RateLimitedLast7d</div><div class="kpi-note">yêu cầu bị từ chối</div></div>
 </div>
 
 <form method="get" class="panel filter-bar row g-2 align-items-end">
-    <div class="col-md-4"><label class="form-label small" for="Search">User</label><input class="form-control" id="Search" name="Search" value="@f.Search" placeholder="User name or full name" /></div>
+    <div class="col-md-4"><label class="form-label small" for="Search">Người dùng</label><input class="form-control" id="Search" name="Search" value="@f.Search" placeholder="Tên đăng nhập hoặc họ tên" /></div>
     <div class="col-md-3">
-        <label class="form-label small" for="Feature">Feature</label>
+        <label class="form-label small" for="Feature">Chức năng</label>
         <select class="form-select" id="Feature" name="Feature">
-            <option value="">All</option>
-            @foreach (var feature in AIFeatures.All) { <option value="@feature" selected="@(feature == f.Feature)">@feature</option> }
+            <option value="">Tất cả</option>
+            @foreach (var feature in AIFeatures.All) { <option value="@feature" selected="@(feature == f.Feature)">@ViText.AiFeature(feature)</option> }
         </select>
     </div>
     <div class="col-md-3">
-        <label class="form-label small" for="Status">Status</label>
-        <select class="form-select" id="Status" name="Status" asp-items="Html.GetEnumSelectList<AIRequestStatus>()"><option value="">All</option></select>
+        <label class="form-label small" for="Status">Trạng thái</label>
+        <select class="form-select" id="Status" name="Status" asp-items="Html.GetEnumSelectList<AIRequestStatus>()"><option value="">Tất cả</option></select>
     </div>
-    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Lọc</button></div>
 </form>
 
 <div class="panel flush">
     @if (Model.Logs.TotalCount == 0)
     {
-        <div class="empty-state">No AI requests yet.</div>
+        <div class="empty-state">Chưa có yêu cầu AI nào.</div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table table-ait mb-0">
-                <thead><tr><th>When</th><th>User</th><th>Feature</th><th>Status</th><th>Tokens in/out</th><th>Latency</th><th>Question</th><th>Note</th></tr></thead>
+                <thead><tr><th>Thời điểm</th><th>Người dùng</th><th>Chức năng</th><th>Trạng thái</th><th>Token vào/ra</th><th>Độ trễ</th><th>Câu</th><th>Ghi chú</th></tr></thead>
                 <tbody>
                 @foreach (var l in Model.Logs.Items)
                 {
                     <tr>
                         <td class="text-nowrap">@l.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm:ss")</td>
                         <td>@l.UserName</td>
-                        <td>@l.Feature</td>
+                        <td>@ViText.AiFeature(l.Feature)</td>
                         <td><span class="badge-soft @(l.Status == AIRequestStatus.Success ? "badge-active" : "badge-warn")">@l.Status</span></td>
                         <td>@l.InputTokens / @l.OutputTokens</td>
                         <td>@(l.LatencyMs > 0 ? $"{l.LatencyMs} ms" : "—")</td>

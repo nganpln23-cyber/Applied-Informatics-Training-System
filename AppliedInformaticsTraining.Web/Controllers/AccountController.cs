@@ -74,7 +74,7 @@ public class AccountController(
         {
             await audit.LogAsync(AuditActions.LoginBlocked, user.UserName, "Account deactivated",
                 user.Id, user.UserName);
-            ModelState.AddModelError(string.Empty, "Your account has been deactivated. Please contact an administrator.");
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị ngừng kích hoạt. Vui lòng liên hệ quản trị viên.");
             model.Password = string.Empty;
             return View(model);
         }
@@ -160,13 +160,13 @@ public class AccountController(
         if (!addRole.Succeeded)
         {
             await userManager.DeleteAsync(user);
-            ModelState.AddModelError(string.Empty, "We could not complete your registration. Please try again.");
+            ModelState.AddModelError(string.Empty, "Không thể hoàn tất đăng ký. Vui lòng thử lại.");
             return View(model);
         }
 
         await audit.LogAsync(AuditActions.Register, user.UserName, userId: user.Id, userName: user.UserName);
         await signInManager.SignInAsync(user, isPersistent: false);
-        TempData["Success"] = $"Welcome, {user.FullName}! Your account has been created.";
+        TempData["Success"] = $"Chào mừng {user.FullName}! Tài khoản của bạn đã được tạo.";
         return RedirectToAction("Index", "Learner");
     }
 
@@ -213,7 +213,7 @@ public class AccountController(
 
         await signInManager.RefreshSignInAsync(user); // refreshes the FullName claim in the cookie
         await audit.LogAsync(AuditActions.ProfileUpdated, user.UserName);
-        TempData["Success"] = "Your profile has been updated.";
+        TempData["Success"] = "Đã cập nhật hồ sơ.";
         return RedirectToAction(nameof(Profile));
     }
 
@@ -248,7 +248,7 @@ public class AccountController(
 
         await signInManager.RefreshSignInAsync(user);
         await audit.LogAsync(AuditActions.PasswordChanged, user.UserName);
-        TempData["Success"] = "Your password has been changed.";
+        TempData["Success"] = "Đã đổi mật khẩu.";
         return RedirectToAction(nameof(ChangePassword));
     }
 
@@ -272,8 +272,8 @@ public class AccountController(
             var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var link = Url.Action(nameof(ResetPassword), "Account", new { email = user.Email, code }, Request.Scheme)!;
 
-            await emailSender.SendAsync(user.Email!, "Reset your password",
-                $"Click <a href=\"{HtmlEncoder.Default.Encode(link)}\">here</a> to reset your password.");
+            await emailSender.SendAsync(user.Email!, "Đặt lại mật khẩu",
+                $"Bấm <a href=\"{HtmlEncoder.Default.Encode(link)}\">vào đây</a> để đặt lại mật khẩu.");
             await audit.LogAsync(AuditActions.PasswordResetRequested, user.UserName, userId: user.Id, userName: user.UserName);
 
             if (environment.IsDevelopment())
@@ -361,7 +361,7 @@ public class AccountController(
 
     private IActionResult InvalidLogin(LoginViewModel model)
     {
-        ModelState.AddModelError(string.Empty, "Invalid username/email or password.");
+        ModelState.AddModelError(string.Empty, "Tên đăng nhập/e-mail hoặc mật khẩu không đúng.");
         model.Password = string.Empty;
         return View(model);
     }

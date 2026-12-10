@@ -113,7 +113,7 @@ public class ExamManagementService(
         var specs = form.Rules.Select(r => new ExamRuleSpec(r.TopicId, r.Difficulty, r.QuestionCount)).ToList();
         if (specs.Count == 0)
         {
-            return OperationResult.Fail("Rules", "Add at least one topic rule to the exam matrix.");
+            return OperationResult.Fail("Rules", "Hãy thêm ít nhất một dòng chủ đề vào ma trận đề thi.");
         }
 
         // A draft only needs a well-formed matrix; publishing also needs enough published questions.
@@ -143,7 +143,7 @@ public class ExamManagementService(
         var exam = await Manageable(userId, isAdmin).Include(e => e.Rules).FirstOrDefaultAsync(e => e.ExamId == examId, ct);
         if (exam is null)
         {
-            return OperationResult.Fail("Exam not found or you are not allowed to edit it.");
+            return OperationResult.Fail("Không tìm thấy đề thi hoặc bạn không có quyền sửa.");
         }
 
         var valid = await ValidateAsync(form, ct);
@@ -185,7 +185,7 @@ public class ExamManagementService(
         var exam = await Manageable(userId, isAdmin).Include(e => e.Rules).FirstOrDefaultAsync(e => e.ExamId == examId, ct);
         if (exam is null)
         {
-            return OperationResult.Fail("Exam not found or you are not allowed to change it.");
+            return OperationResult.Fail("Không tìm thấy đề thi hoặc bạn không có quyền thay đổi.");
         }
 
         if (!exam.IsPublished)
@@ -194,7 +194,7 @@ public class ExamManagementService(
                 exam.Rules.Select(r => new ExamRuleSpec(r.TopicId, r.Difficulty, r.QuestionCount)).ToList(), ct: ct);
             if (!check.Succeeded)
             {
-                return OperationResult.Fail("Cannot publish: " + check.Errors[0].Message);
+                return OperationResult.Fail("Không thể xuất bản: " + check.Errors[0].Message);
             }
         }
 
@@ -211,11 +211,11 @@ public class ExamManagementService(
         var exam = await Manageable(userId, isAdmin).FirstOrDefaultAsync(e => e.ExamId == examId, ct);
         if (exam is null)
         {
-            return OperationResult.Fail("Exam not found or you are not allowed to delete it.");
+            return OperationResult.Fail("Không tìm thấy đề thi hoặc bạn không có quyền xoá.");
         }
         if (await db.ExamAttempts.AnyAsync(a => a.ExamId == examId, ct))
         {
-            return OperationResult.Fail("This exam already has attempts. Unpublish it instead of deleting it, so learner results are kept.");
+            return OperationResult.Fail("Đề thi đã có lượt làm bài. Hãy gỡ xuất bản thay vì xoá để giữ kết quả của học viên.");
         }
 
         db.Exams.Remove(exam);

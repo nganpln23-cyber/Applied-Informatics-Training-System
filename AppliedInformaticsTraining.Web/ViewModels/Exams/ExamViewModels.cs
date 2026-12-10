@@ -18,15 +18,15 @@ public record ExamListItemViewModel(int ExamId, string Title, int DurationMinute
 
 public class ExamRuleInput
 {
-    [Display(Name = "Topic")]
-    [Range(1, int.MaxValue, ErrorMessage = "Choose a topic.")]
+    [Display(Name = "Chủ đề")]
+    [Range(1, int.MaxValue, ErrorMessage = "Hãy chọn chủ đề.")]
     public int TopicId { get; set; }
 
-    [Display(Name = "Difficulty")]
+    [Display(Name = "Độ khó")]
     public QuestionDifficulty? Difficulty { get; set; }
 
-    [Display(Name = "Questions")]
-    [Range(1, 200, ErrorMessage = "Each rule needs 1 to 200 questions.")]
+    [Display(Name = "Câu hỏi")]
+    [Range(1, 200, ErrorMessage = "Mỗi dòng cần từ 1 đến 200 câu.")]
     public int QuestionCount { get; set; } = 1;
 }
 
@@ -47,28 +47,28 @@ public class ExamFormViewModel
     [StringLength(2000)]
     public string? Description { get; set; }
 
-    [Display(Name = "Duration (minutes)")]
-    [Range(1, 240, ErrorMessage = "Duration must be between 1 and 240 minutes.")]
+    [Display(Name = "Thời lượng (phút)")]
+    [Range(1, 240, ErrorMessage = "Thời lượng phải từ 1 đến 240 phút.")]
     public int DurationMinutes { get; set; } = 30;
 
-    [Display(Name = "Pass score (%)")]
-    [Range(0, 100, ErrorMessage = "Pass score must be between 0 and 100.")]
+    [Display(Name = "Điểm đạt (%)")]
+    [Range(0, 100, ErrorMessage = "Điểm đạt phải từ 0 đến 100.")]
     public decimal PassScore { get; set; } = 50;
 
-    [Display(Name = "Maximum attempts")]
-    [Range(1, 50, ErrorMessage = "Maximum attempts must be between 1 and 50 (leave empty for unlimited).")]
+    [Display(Name = "Số lượt tối đa")]
+    [Range(1, 50, ErrorMessage = "Số lượt tối đa phải từ 1 đến 50 (để trống nếu không giới hạn).")]
     public int? MaxAttempts { get; set; }
 
-    [Display(Name = "Shuffle questions")]
+    [Display(Name = "Xáo trộn câu hỏi")]
     public bool ShuffleQuestions { get; set; } = true;
 
-    [Display(Name = "Shuffle answer options")]
+    [Display(Name = "Xáo trộn đáp án")]
     public bool ShuffleOptions { get; set; } = true;
 
-    [Display(Name = "Show correct answers after submit")]
+    [Display(Name = "Hiện đáp án đúng sau khi nộp")]
     public bool ShowAnswersAfterSubmit { get; set; } = true;
 
-    [Display(Name = "Published")]
+    [Display(Name = "Đã xuất bản")]
     public bool IsPublished { get; set; }
 
     public List<ExamRuleInput> Rules { get; set; } = [new()];
@@ -187,11 +187,11 @@ public static class ExamDisplay
 
     public static string StatusText(ExamAttemptStatus status) => status switch
     {
-        ExamAttemptStatus.InProgress => "In progress",
-        ExamAttemptStatus.Submitted => "Submitted",
-        ExamAttemptStatus.AutoSubmitted => "Auto-submitted (time up)",
+        ExamAttemptStatus.InProgress => "Đang làm",
+        ExamAttemptStatus.Submitted => "Đã nộp",
+        ExamAttemptStatus.AutoSubmitted => "Tự nộp (hết giờ)",
         _ => status.ToString()
     };
 
-    public static string DifficultyText(QuestionDifficulty? d) => d?.ToString() ?? "Any";
+    public static string DifficultyText(QuestionDifficulty? d) => d?.ToDisplay() ?? "Bất kỳ";
 }

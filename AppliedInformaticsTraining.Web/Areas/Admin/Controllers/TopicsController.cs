@@ -53,7 +53,7 @@ public class TopicsController(ITopicService topics) : Controller
             return View(model);
         }
 
-        TempData["Success"] = $"Topic '{model.Name}' was created.";
+        TempData["Success"] = $"Đã tạo chủ đề '{model.Name}'.";
         return RedirectToAction(nameof(Index), new { moduleId = model.ModuleId });
     }
 
@@ -87,7 +87,7 @@ public class TopicsController(ITopicService topics) : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Topic was saved.";
+        TempData["Success"] = "Đã lưu chủ đề.";
         return RedirectToAction(nameof(Index), new { moduleId = model.ModuleId });
     }
 
@@ -95,7 +95,7 @@ public class TopicsController(ITopicService topics) : Controller
     public async Task<IActionResult> ToggleActive(int id, bool active, string? returnUrl = null)
     {
         var result = await topics.SetActiveAsync(id, active);
-        SetFlash(result, active ? "Topic was activated." : "Topic was deactivated.");
+        SetFlash(result, active ? "Đã kích hoạt chủ đề." : "Đã ngừng kích hoạt chủ đề.");
         return RedirectBack(returnUrl);
     }
 
@@ -116,7 +116,7 @@ public class TopicsController(ITopicService topics) : Controller
     public async Task<IActionResult> DeleteConfirmed(int id, string? returnUrl = null)
     {
         var result = await topics.DeleteAsync(id);
-        SetFlash(result, "Topic was deleted.");
+        SetFlash(result, "Đã xoá chủ đề.");
         return RedirectBack(returnUrl);
     }
 

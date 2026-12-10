@@ -21,21 +21,21 @@ public class AssistantRequest
 
 public class DraftRequestViewModel
 {
-    [Required(ErrorMessage = "Please select a topic.")]
-    [Display(Name = "Topic")]
+    [Required(ErrorMessage = "Vui lòng chọn chủ đề.")]
+    [Display(Name = "Chủ đề")]
     public int? TopicId { get; set; }
 
     public QuestionDifficulty Difficulty { get; set; } = QuestionDifficulty.Medium;
 
-    [Display(Name = "Question type")]
+    [Display(Name = "Loại câu hỏi")]
     public QuestionType QuestionType { get; set; } = QuestionType.SingleChoice;
 
-    [Range(1, 5, ErrorMessage = "Request between 1 and 5 drafts.")]
-    [Display(Name = "Number of drafts")]
+    [Range(1, 5, ErrorMessage = "Chỉ tạo từ 1 đến 5 bản nháp.")]
+    [Display(Name = "Số bản nháp")]
     public int Count { get; set; } = 3;
 
     [StringLength(500)]
-    [Display(Name = "Extra instructions (optional)")]
+    [Display(Name = "Yêu cầu thêm (không bắt buộc)")]
     public string? Notes { get; set; }
 }
 

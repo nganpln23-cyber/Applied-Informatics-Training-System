@@ -40,6 +40,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddClaimsPrincipalFactory<AppUserClaimsPrincipalFactory>()
+    .AddErrorDescriber<VietnameseIdentityErrorDescriber>()   // Vietnamese password / user name errors
     .AddDefaultTokenProviders();
 
 var cookieSecurePolicy = builder.Environment.IsDevelopment()
@@ -78,7 +79,15 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     // Every controller in the Admin / Instructor Areas is protected automatically.
     options.Conventions.Add(new AreaAuthorizationConvention());
+    // The UI is in Vietnamese: default validation and model binding messages too.
+    options.ModelMetadataDetailsProviders.Add(new VietnameseValidationMetadataProvider());
+    options.ModelMetadataDetailsProviders.Add(new VietnameseDisplayNameProvider());
+    VietnameseModelBindingMessages.Apply(options.ModelBindingMessageProvider);
 });
+
+// Write Vietnamese letters as-is in the HTML instead of &#x...; entities.
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 
 // ---------- Application services ----------
 builder.Services.AddHttpContextAccessor();

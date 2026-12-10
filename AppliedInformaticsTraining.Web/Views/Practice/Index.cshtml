@@ -1,23 +1,23 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Practice
 @model PracticeCatalogViewModel
 @{
-    ViewData["Title"] = "Practice";
+    ViewData["Title"] = "Luyện tập";
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 
 <div class="page-header">
     <div>
-        <h2>Practice by module and topic</h2>
-        <p>Answer questions at your own pace. Each answer is checked immediately and the explanation is shown. Practice results count towards your topic progress.</p>
+        <h2>Luyện tập theo học phần và chủ đề</h2>
+        <p>Trả lời câu hỏi theo tốc độ của bạn. Mỗi câu được kiểm tra ngay và hiện giải thích. Kết quả luyện tập được tính vào tiến độ của chủ đề.</p>
     </div>
     <a class="btn btn-primary" href="/Practice?mode=review">
-        Recommended set @if (Model.DueReviews > 0) { <span class="badge bg-light text-primary ms-1">@Model.DueReviews due</span> }
+        Bộ câu gợi ý @if (Model.DueReviews > 0) { <span class="badge bg-light text-primary ms-1">@Model.DueReviews câu cần ôn</span> }
     </a>
 </div>
 
 @if (Model.Modules.Count == 0)
 {
-    <div class="panel"><div class="empty-state">No modules are available yet.</div></div>
+    <div class="panel"><div class="empty-state">Chưa có học phần nào.</div></div>
 }
 
 @foreach (var m in Model.Modules)
@@ -30,7 +30,7 @@
             </div>
             @if (m.QuestionCount > 0)
             {
-                <a class="btn btn-sm btn-outline-primary" href="/Practice?moduleId=@m.ModuleId&count=@Model.DefaultSetSize">Mixed practice (@m.QuestionCount questions)</a>
+                <a class="btn btn-sm btn-outline-primary" href="/Practice?moduleId=@m.ModuleId&count=@Model.DefaultSetSize">Luyện tổng hợp (@m.QuestionCount câu)</a>
             }
         </div>
         <div class="topic-grid">
@@ -38,25 +38,25 @@
             {
                 <div class="topic-card @(t.QuestionCount == 0 ? "is-empty" : "")">
                     <div class="fw-semibold">@t.Name</div>
-                    <div class="small text-muted">@t.QuestionCount question(s)
-                        @if (t.Accuracy is { } acc) { <text>· your accuracy @acc.ToString("0.#")% (@t.AnsweredCount answers)</text> }
+                    <div class="small text-muted">@t.QuestionCount câu hỏi
+                        @if (t.Accuracy is { } acc) { <text>· độ chính xác @acc.ToString("0.#")% (@t.AnsweredCount câu trả lời)</text> }
                     </div>
                     @if (t.QuestionCount > 0)
                     {
                         <form method="get" action="/Practice" class="d-flex gap-2 mt-2">
                             <input type="hidden" name="topicId" value="@t.TopicId" />
-                            <select name="count" class="form-select form-select-sm w-auto" aria-label="Number of questions">
+                            <select name="count" class="form-select form-select-sm w-auto" aria-label="Số câu hỏi">
                                 @foreach (var n in new[] { 5, 10, 20 }.Where(n => n <= Math.Max(5, t.QuestionCount)))
                                 {
                                     <option value="@n" selected="@(n == Model.DefaultSetSize)">@n</option>
                                 }
                             </select>
-                            <button class="btn btn-sm btn-primary" type="submit">Start</button>
+                            <button class="btn btn-sm btn-primary" type="submit">Bắt đầu</button>
                         </form>
                     }
                     else
                     {
-                        <div class="small text-muted mt-2">No published questions yet.</div>
+                        <div class="small text-muted mt-2">Chưa có câu hỏi được xuất bản.</div>
                     }
                 </div>
             }

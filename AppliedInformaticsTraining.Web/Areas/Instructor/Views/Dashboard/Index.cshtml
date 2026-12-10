@@ -1,9 +1,9 @@
 ﻿@* PLACEHOLDER - the real instructor dashboard / analytics belong to other members and replace this file. *@
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Tổng quan";
 }
 
 <div class="panel">
-    <h2 class="panel-title">Welcome, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</h2>
-    <p class="mb-0 text-muted">Your instructor dashboard will appear here (classes, question bank, submissions to grade, analytics).</p>
+    <h2 class="panel-title">Xin chào, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</h2>
+    <p class="mb-0 text-muted">Trang tổng quan giảng viên sẽ hiển thị tại đây (lớp học, ngân hàng câu hỏi, bài cần chấm, thống kê).</p>
 </div>

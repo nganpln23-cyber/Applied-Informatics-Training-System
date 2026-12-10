@@ -150,7 +150,7 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
                 return new LearnerAnalyticsRow
                 {
                     LearnerId = g.Key,
-                    FullName = u?.FullName ?? "(deleted user)",
+                    FullName = u?.FullName ?? "(người dùng đã bị xoá)",
                     UserName = u?.UserName ?? string.Empty,
                     Answers = a.Count,
                     Accuracy = acc,

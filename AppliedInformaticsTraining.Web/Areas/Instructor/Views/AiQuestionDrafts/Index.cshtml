@@ -1,21 +1,21 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Assistant
 @model DraftPageViewModel
 @{
-    ViewData["Title"] = "AI question drafts";
+    ViewData["Title"] = "Câu hỏi nháp bằng AI";
 }
 @section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
 
 <div class="page-header">
     <div>
-        <h2>AI question drafts</h2>
-        <p>The AI suggests questions and distractors. Drafts are saved <strong>unpublished</strong>; you must check, edit and publish them in the Question Bank.</p>
+        <h2>Câu hỏi nháp bằng AI</h2>
+        <p>AI gợi ý câu hỏi và các đáp án nhiễu. Bản nháp được lưu ở dạng <strong>chưa xuất bản</strong>; bạn phải kiểm tra, chỉnh sửa và xuất bản trong Ngân hàng câu hỏi.</p>
     </div>
-    <a class="btn btn-outline-primary" href="/Instructor/Questions?IsPublished=false">Unpublished questions</a>
+    <a class="btn btn-outline-primary" href="/Instructor/Questions?IsPublished=false">Câu hỏi chưa xuất bản</a>
 </div>
 
 @if (!Model.AiConfigured)
 {
-    <div class="flash flash-info" role="status">ℹ <span>The AI assistant is not configured on this server (no API key), so drafts cannot be generated. See README → "AI assistant setup".</span></div>
+    <div class="flash flash-info" role="status">ℹ <span>Máy chủ chưa cấu hình trợ lý AI (chưa có khoá API) nên chưa tạo được bản nháp. Xem README → "AI assistant setup".</span></div>
 }
 
 <form asp-action="Generate" method="post" class="panel row g-3 align-items-end">
@@ -23,7 +23,7 @@
     <div class="col-md-4">
         <label asp-for="Request.TopicId" class="form-label"></label>
         <select asp-for="Request.TopicId" class="form-select" asp-items="ViewBag.Topics as SelectList">
-            <option value="">Select a topic…</option>
+            <option value="">Chọn chủ đề…</option>
         </select>
         <span asp-validation-for="Request.TopicId" class="text-danger small"></span>
     </div>
@@ -41,11 +41,11 @@
         <span asp-validation-for="Request.Count" class="text-danger small"></span>
     </div>
     <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100" disabled="@(!Model.AiConfigured)">Generate drafts</button>
+        <button type="submit" class="btn btn-primary w-100" disabled="@(!Model.AiConfigured)">Tạo bản nháp</button>
     </div>
     <div class="col-12">
         <label asp-for="Request.Notes" class="form-label"></label>
-        <input asp-for="Request.Notes" class="form-control" maxlength="500" placeholder="e.g. focus on VLOOKUP and absolute references" />
+        <input asp-for="Request.Notes" class="form-control" maxlength="500" placeholder="ví dụ: tập trung vào VLOOKUP và địa chỉ tuyệt đối" />
     </div>
 </form>
 
@@ -57,8 +57,8 @@
         <input type="hidden" asp-for="Request.QuestionType" />
         <input type="hidden" asp-for="Request.Count" />
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h3 class="h5 mb-0">Review drafts @(Model.TopicName is null ? "" : $"· {Model.TopicName}")</h3>
-            <button type="submit" class="btn btn-primary">Save selected as unpublished</button>
+            <h3 class="h5 mb-0">Xem lại bản nháp @(Model.TopicName is null ? "" : $"· {Model.TopicName}")</h3>
+            <button type="submit" class="btn btn-primary">Lưu các câu đã chọn (chưa xuất bản)</button>
         </div>
         @for (var i = 0; i < Model.Drafts.Count; i++)
         {
@@ -66,20 +66,20 @@
             <div class="draft-card">
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" asp-for="Drafts[i].Selected" />
-                    <label class="form-check-label fw-semibold" asp-for="Drafts[i].Selected">Draft @(i + 1)</label>
+                    <label class="form-check-label fw-semibold" asp-for="Drafts[i].Selected">Bản nháp @(i + 1)</label>
                     @foreach (var w in d.Warnings) { <span class="badge-soft badge-warn ms-1">@w</span> }
                 </div>
-                <label class="form-label small">Question</label>
+                <label class="form-label small">Câu</label>
                 <textarea class="form-control mb-2" asp-for="Drafts[i].Content" rows="2"></textarea>
-                <label class="form-label small">Options (tick the correct ones)</label>
+                <label class="form-label small">Đáp án (đánh dấu đáp án đúng)</label>
                 @for (var j = 0; j < d.Options.Count; j++)
                 {
                     <div class="option-row">
-                        <input class="form-check-input" type="checkbox" asp-for="Drafts[i].Options[j].IsCorrect" aria-label="Correct option @(j + 1)" />
+                        <input class="form-check-input" type="checkbox" asp-for="Drafts[i].Options[j].IsCorrect" aria-label="Đáp án đúng @(j + 1)" />
                         <input class="form-control form-control-sm" asp-for="Drafts[i].Options[j].Content" />
                     </div>
                 }
-                <label class="form-label small mt-2">Explanation</label>
+                <label class="form-label small mt-2">Giải thích</label>
                 <textarea class="form-control" asp-for="Drafts[i].Explanation" rows="2"></textarea>
             </div>
         }

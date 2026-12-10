@@ -1,10 +1,10 @@
 ﻿@model UserCreateViewModel
 @{
-    ViewData["Title"] = "New user";
+    ViewData["Title"] = "Thêm người dùng";
 }
 
 <div class="page-header">
-    <div><h2>Create user</h2><p>Use this form to add instructors or administrators. Learners can also register themselves.</p></div>
+    <div><h2>Tạo người dùng</h2><p>Dùng biểu mẫu này để thêm giảng viên hoặc quản trị viên. Học viên cũng có thể tự đăng ký.</p></div>
 </div>
 
 <div class="panel form-card">
@@ -20,7 +20,7 @@
             <div class="col-md-6">
                 <label asp-for="UserName" class="form-label"></label>
                 <input asp-for="UserName" class="form-control" autocomplete="off" />
-                <div class="form-hint">5–30 characters: letters, numbers, dot, underscore.</div>
+                <div class="form-hint">5–30 ký tự: chữ cái, chữ số, dấu chấm, dấu gạch dưới.</div>
                 <span asp-validation-for="UserName" class="text-danger"></span>
             </div>
             <div class="col-md-6">
@@ -30,16 +30,16 @@
             </div>
             <div class="col-md-6">
                 <label asp-for="Role" class="form-label"></label>
-                <select asp-for="Role" class="form-select" asp-items="@(AppRoles.All.Select(r => new SelectListItem(r, r)))"></select>
+                <select asp-for="Role" class="form-select" asp-items="@(AppRoles.All.Select(r => new SelectListItem(ViText.Role(r), r)))"></select>
                 <span asp-validation-for="Role" class="text-danger"></span>
             </div>
             <div class="col-md-6">
                 <label asp-for="Password" class="form-label"></label>
                 <div class="input-group input-group-password">
                     <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                    <button type="button" class="btn btn-outline-secondary toggle-password" data-toggle-password="#Password">Show</button>
+                    <button type="button" class="btn btn-outline-secondary toggle-password" data-toggle-password="#Password">Hiện</button>
                 </div>
-                <div class="form-hint">8+ characters, upper + lower case, digit and symbol.</div>
+                <div class="form-hint">Từ 8 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
             <div class="col-md-6">
@@ -56,8 +56,8 @@
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Create user</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Tạo người dùng</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>
 </div>

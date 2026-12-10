@@ -78,7 +78,7 @@ public class PracticeService(
             var adaptiveIds = await adaptive.GetAdaptiveQuestionIdsAsync(learnerId, count, ct);
             var allowed = await Practicable().Where(q => adaptiveIds.Contains(q.QuestionId)).Select(q => q.QuestionId).ToListAsync(ct);
             ids = adaptiveIds.Where(allowed.Contains).ToList();
-            title = "Recommended practice";
+            title = "Luyện tập được gợi ý";
         }
         else if (mode == "module" && moduleId is { } mid)
         {
@@ -135,7 +135,7 @@ public class PracticeService(
         var selected = (request.SelectedOptionIds ?? []).Distinct().ToList();
         if (selected.Count == 0)
         {
-            return new PracticeAnswerResult(false, "Choose an answer first.", false, [], [], null);
+            return new PracticeAnswerResult(false, "Hãy chọn đáp án trước.", false, [], [], null);
         }
 
         var question = await Practicable()
@@ -148,17 +148,17 @@ public class PracticeService(
             .FirstOrDefaultAsync(ct);
         if (question is null)
         {
-            return new PracticeAnswerResult(false, "This question is no longer available.", false, [], [], null);
+            return new PracticeAnswerResult(false, "Câu hỏi này không còn tồn tại.", false, [], [], null);
         }
 
         var optionIds = question.Options.Select(o => o.OptionId).ToHashSet();
         if (selected.Any(id => !optionIds.Contains(id)))
         {
-            return new PracticeAnswerResult(false, "Invalid option.", false, [], [], null);
+            return new PracticeAnswerResult(false, "Đáp án không hợp lệ.", false, [], [], null);
         }
         if (question.QuestionType == QuestionType.SingleChoice && selected.Count > 1)
         {
-            return new PracticeAnswerResult(false, "Choose only one option.", false, [], [], null);
+            return new PracticeAnswerResult(false, "Chỉ được chọn một đáp án.", false, [], [], null);
         }
 
         var correct = question.Options.Where(o => o.IsCorrect).Select(o => o.OptionId).ToList();

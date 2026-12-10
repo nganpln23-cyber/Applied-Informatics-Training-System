@@ -23,7 +23,7 @@
             if (!a) { cell.textContent = '—'; cell.classList.remove('text-danger'); return; }
             var d = row.querySelector('.rule-difficulty').value;
             var have = d === 'Easy' ? a.easy : d === 'Medium' ? a.medium : d === 'Hard' ? a.hard : a.total;
-            cell.textContent = have + ' available';
+            cell.textContent = 'có ' + have + ' câu';
             cell.classList.toggle('text-danger', count > have);
         });
         var t = document.getElementById('matrix-total');

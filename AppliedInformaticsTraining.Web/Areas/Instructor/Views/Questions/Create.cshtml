@@ -1,10 +1,10 @@
 ﻿@using AppliedInformaticsTraining.Web.ViewModels.Questions
 @model QuestionFormVm
 @{
-    ViewData["Title"] = "Create Question";
+    ViewData["Title"] = "Tạo câu hỏi";
 }
 
-<h2>Create Question</h2>
+<h2>Tạo câu hỏi</h2>
 <hr />
 
 <form asp-action="Create" method="post" enctype="multipart/form-data">
@@ -12,8 +12,8 @@
     <partial name="_QuestionForm" model="Model" />
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Save Question</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Lưu câu hỏi</button>
+        <a asp-action="Index" class="btn btn-secondary">Huỷ</a>
     </div>
 </form>
 

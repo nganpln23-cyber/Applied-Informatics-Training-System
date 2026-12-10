@@ -6,38 +6,38 @@
 
 <div class="page-header">
     <div><h2>@Model.Title</h2>@if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }</div>
-    <a class="btn btn-outline-secondary" asp-action="Index">All exams</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Tất cả đề thi</a>
 </div>
 
 <div class="panel">
-    <h3 class="panel-title">Before you start</h3>
+    <h3 class="panel-title">Trước khi bắt đầu</h3>
     <dl class="detail-list">
-        <dt>Questions</dt><dd>@Model.QuestionCount</dd>
-        <dt>Time limit</dt><dd>@Model.DurationMinutes minutes</dd>
-        <dt>Pass mark</dt><dd>@Model.PassScore.ToString("0.#")%</dd>
-        <dt>Attempts</dt><dd>@Model.AttemptsUsed used@(Model.MaxAttempts is { } m ? $" of {m}" : " (unlimited)")</dd>
-        @if (Model.Topics.Count > 0) { <dt>Topics</dt><dd>@string.Join(", ", Model.Topics)</dd> }
+        <dt>Câu hỏi</dt><dd>@Model.QuestionCount</dd>
+        <dt>Thời gian</dt><dd>@Model.DurationMinutes phút</dd>
+        <dt>Điểm đạt</dt><dd>@Model.PassScore.ToString("0.#")%</dd>
+        <dt>Lượt làm bài</dt><dd>Đã dùng @Model.AttemptsUsed@(Model.MaxAttempts is { } m ? $" / {m}" : " (không giới hạn)")</dd>
+        @if (Model.Topics.Count > 0) { <dt>Chủ đề</dt><dd>@string.Join(", ", Model.Topics)</dd> }
     </dl>
     <ul class="small text-muted">
-        <li>The countdown starts as soon as you press <strong>Start exam</strong> and keeps running if you close the page.</li>
-        <li>Your answers are saved automatically every few seconds and whenever you change them.</li>
-        <li>When the time is up, the exam is submitted automatically with your saved answers.</li>
-        <li>Multiple-answer questions are only correct if you select <strong>all</strong> correct options and no wrong ones.</li>
-        <li>Leaving the exam tab is recorded.</li>
+        <li>Đồng hồ bắt đầu đếm ngược ngay khi bạn bấm <strong>Bắt đầu thi</strong> và vẫn tiếp tục chạy nếu bạn đóng trang.</li>
+        <li>Câu trả lời được lưu tự động sau vài giây và mỗi khi bạn thay đổi.</li>
+        <li>Khi hết giờ, bài thi được nộp tự động với các câu trả lời đã lưu.</li>
+        <li>Câu hỏi nhiều đáp án chỉ được tính đúng khi bạn chọn <strong>tất cả</strong> đáp án đúng và không chọn đáp án sai nào.</li>
+        <li>Việc rời khỏi tab làm bài sẽ được ghi lại.</li>
     </ul>
 
     @if (Model.ActiveAttemptId is { } active)
     {
-        <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Resume your attempt</a>
+        <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Tiếp tục bài đang làm</a>
     }
     else if (Model.AttemptsLeft)
     {
         <form asp-action="Start" asp-route-id="@Model.ExamId" method="post" onsubmit="this.querySelector('button').disabled = true;">
-            <button type="submit" class="btn btn-primary btn-lg">Start exam</button>
+            <button type="submit" class="btn btn-primary btn-lg">Bắt đầu thi</button>
         </form>
     }
     else
     {
-        <div class="flash flash-error">⚠ <span>You have used all attempts for this exam.</span></div>
+        <div class="flash flash-error">⚠ <span>Bạn đã dùng hết số lượt làm bài của đề này.</span></div>
     }
 </div>

@@ -83,7 +83,7 @@ public class ExaminationService(
             .FirstOrDefaultAsync(e => e.ExamId == examId && e.IsPublished, ct);
         if (exam is null)
         {
-            return (OperationResult.Fail("This exam is not available."), 0);
+            return (OperationResult.Fail("Đề thi này không khả dụng."), 0);
         }
 
         // Resume the active attempt instead of starting a second one. If its time is over, grade it first.
@@ -105,7 +105,7 @@ public class ExaminationService(
             var used = await db.ExamAttempts.CountAsync(a => a.ExamId == examId && a.LearnerId == learnerId, ct);
             if (used >= max)
             {
-                return (OperationResult.Fail($"You have used all {max} attempt(s) for this exam."), 0);
+                return (OperationResult.Fail($"Bạn đã dùng hết {max} lượt làm bài của đề này."), 0);
             }
         }
 
@@ -145,7 +145,7 @@ public class ExaminationService(
                 .FirstOrDefaultAsync(ct);
             return existing > 0
                 ? (OperationResult.Ok(), existing)
-                : (OperationResult.Fail("The exam could not be started. Please try again."), 0);
+                : (OperationResult.Fail("Không thể bắt đầu bài thi. Vui lòng thử lại."), 0);
         }
 
         await audit.LogAsync(ExamAuditActions.AttemptStarted, $"Attempt #{attempt.AttemptId}", exam.Title);
@@ -214,16 +214,16 @@ public class ExaminationService(
             .FirstOrDefaultAsync(ct);
         if (head is null)
         {
-            return new SaveAnswerResult(false, false, 0, "Attempt not found.");
+            return new SaveAnswerResult(false, false, 0, "Không tìm thấy bài làm.");
         }
         if (head.Status != ExamAttemptStatus.InProgress)
         {
-            return new SaveAnswerResult(false, true, 0, "This attempt has already been submitted.");
+            return new SaveAnswerResult(false, true, 0, "Bài làm này đã được nộp.");
         }
         if (DateTime.UtcNow > head.ExpiresAt + Grace)
         {
             await GradeAsync(attemptId, auto: true, ct);
-            return new SaveAnswerResult(false, true, 0, "Time is up. Your saved answers have been submitted.");
+            return new SaveAnswerResult(false, true, 0, "Hết giờ. Các câu trả lời đã lưu đã được nộp.");
         }
 
         var error = await WriteAnswersAsync(attemptId, answers, ct);
@@ -249,7 +249,7 @@ public class ExaminationService(
 
         if (questions.Count != questionIds.Count)
         {
-            return "One of the answers does not belong to this attempt.";
+            return "Có câu trả lời không thuộc lượt làm bài này.";
         }
 
         var now = DateTime.UtcNow;
@@ -259,11 +259,11 @@ public class ExaminationService(
             var validIds = q.Options.Select(o => o.AttemptQuestionOptionId).ToHashSet();
             if (selected.Any(id => !validIds.Contains(id)))
             {
-                return $"Question {q.DisplayOrder}: invalid option.";
+                return $"Câu {q.DisplayOrder}: đáp án không hợp lệ.";
             }
             if (q.QuestionType == QuestionType.SingleChoice && selected.Count > 1)
             {
-                return $"Question {q.DisplayOrder}: choose only one option.";
+                return $"Câu {q.DisplayOrder}: chỉ được chọn một đáp án.";
             }
 
             var current = q.Answers.Select(a => a.AttemptQuestionOptionId).ToHashSet();
@@ -295,7 +295,7 @@ public class ExaminationService(
             .FirstOrDefaultAsync(ct);
         if (head is null)
         {
-            return OperationResult.Fail("Attempt not found.");
+            return OperationResult.Fail("Không tìm thấy bài làm.");
         }
         if (head.Status != ExamAttemptStatus.InProgress)
         {
@@ -401,7 +401,7 @@ public class ExaminationService(
             await audit.LogAsync(auto ? ExamAuditActions.AttemptAutoSubmitted : ExamAuditActions.AttemptSubmitted,
                 $"Attempt #{attempt.AttemptId}",
                 $"{attempt.Exam!.Title}: {score.CorrectCount}/{score.TotalQuestions} ({score.Score}%)"
-                + (attempt.TabSwitchCount > 0 ? $", tab hidden {attempt.TabSwitchCount}x" : ""),
+                + (attempt.TabSwitchCount > 0 ? $", rời tab {attempt.TabSwitchCount} lần" : ""),
                 userId: auto ? attempt.LearnerId : null);
             return true;
         });

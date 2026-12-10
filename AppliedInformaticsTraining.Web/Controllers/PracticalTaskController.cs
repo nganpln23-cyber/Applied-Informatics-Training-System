@@ -78,7 +78,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
 
             if (submissionFile == null || submissionFile.Length == 0)
             {
-                TempData["Error"] = "Please select a submission file to upload.";
+                TempData["Error"] = "Vui lòng chọn tệp bài làm để tải lên.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
@@ -88,7 +88,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
 
             if (existingSubmission != null && existingSubmission.Status == SubmissionStatus.Graded)
             {
-                TempData["Error"] = "This submission has already been graded and cannot be resubmitted.";
+                TempData["Error"] = "Bài nộp đã được chấm nên không thể nộp lại.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
@@ -131,12 +131,12 @@ namespace AppliedInformaticsTraining.Web.Controllers
             {
                 // Two uploads at the same moment: the unique index (exercise, learner) keeps only one.
                 FileUploadHelper.DeleteFile(upload.FilePath, privateRoot);
-                TempData["Error"] = "Your submission was already being saved. Please refresh the page.";
+                TempData["Error"] = "Bài nộp đang được lưu. Vui lòng tải lại trang.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
             FileUploadHelper.DeleteFile(oldFile, privateRoot);
-            TempData["Success"] = "Practical submission uploaded successfully!";
+            TempData["Success"] = "Đã nộp bài thực hành!";
             return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
         }
 

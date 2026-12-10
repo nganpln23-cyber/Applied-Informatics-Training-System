@@ -2,10 +2,10 @@
 @{
     var (css, text) = Model switch
     {
-        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.Completed => ("status-completed", "Completed"),
-        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.Weak => ("status-weak", "Needs review"),
-        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.InProgress => ("status-inprogress", "In progress"),
-        _ => ("status-notstarted", "Not started")
+        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.Completed => ("status-completed", "Hoàn thành"),
+        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.Weak => ("status-weak", "Cần ôn lại"),
+        AppliedInformaticsTraining.Web.ViewModels.Progress.TopicStatus.InProgress => ("status-inprogress", "Đang học"),
+        _ => ("status-notstarted", "Chưa bắt đầu")
     };
 }
 <span class="status-pill @css">@text</span>

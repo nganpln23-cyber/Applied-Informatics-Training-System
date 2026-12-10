@@ -61,19 +61,19 @@ public class AdaptivePracticeService(ApplicationDbContext db, IOptions<ProgressO
             switch (status)
             {
                 case TopicStatus.Weak:
-                    rec.Reason = $"Recent accuracy {p!.RecentAccuracy:0.#}% is below the {_opt.WeakAccuracy:0.#}% target.";
+                    rec.Reason = $"Độ chính xác gần đây {p!.RecentAccuracy:0.#}% thấp hơn mục tiêu {_opt.WeakAccuracy:0.#}%.";
                     rec.Priority = 300 + (_opt.WeakAccuracy - p.RecentAccuracy);
                     break;
                 case TopicStatus.InProgress when answered < _opt.MinAnswersForCompletion:
-                    rec.Reason = $"Answer {_opt.MinAnswersForCompletion - answered} more question(s) to be able to complete this topic.";
+                    rec.Reason = $"Trả lời thêm {_opt.MinAnswersForCompletion - answered} câu để có thể hoàn thành chủ đề này.";
                     rec.Priority = 200 + answered;
                     break;
                 case TopicStatus.InProgress:
-                    rec.Reason = $"Accuracy {p!.Accuracy:0.#}% - reach {_opt.CompletionAccuracy:0.#}% to complete the topic.";
+                    rec.Reason = $"Độ chính xác {p!.Accuracy:0.#}% - cần đạt {_opt.CompletionAccuracy:0.#}% để hoàn thành chủ đề.";
                     rec.Priority = 150 + (_opt.CompletionAccuracy - p.Accuracy);
                     break;
                 case TopicStatus.NotStarted:
-                    rec.Reason = "Not practised yet.";
+                    rec.Reason = "Chưa luyện tập.";
                     rec.Priority = 100;
                     break;
                 default:

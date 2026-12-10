@@ -2,11 +2,11 @@
 @using AppliedInformaticsTraining.Web.ViewModels.Questions
 @model PagedResultVm<QuestionListItemVm>
 @{
-    ViewData["Title"] = "Question Bank Administration";
+    ViewData["Title"] = "Quản lý ngân hàng câu hỏi";
     var filter = ViewData["Filter"] as QuestionFilterVm ?? new QuestionFilterVm();
 }
 
-<h2 class="mb-3">Question Bank Administration</h2>
+<h2 class="mb-3">Quản lý ngân hàng câu hỏi</h2>
 
 @if (TempData["SuccessMessage"] is string successMsg)
 {
@@ -25,33 +25,33 @@
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-3">
-        <input type="text" name="SearchText" value="@filter.SearchText" class="form-control" placeholder="Search content..." />
+        <input type="text" name="SearchText" value="@filter.SearchText" class="form-control" placeholder="Tìm theo nội dung..." />
     </div>
     <div class="col-md-2">
         <select name="ModuleId" asp-items="@(ViewBag.Modules as SelectList)" class="form-select">
-            <option value="">All Modules</option>
+            <option value="">Tất cả học phần</option>
         </select>
     </div>
     <div class="col-md-2">
         <select name="TopicId" asp-items="@(ViewBag.Topics as SelectList)" class="form-select">
-            <option value="">All Topics</option>
+            <option value="">Tất cả chủ đề</option>
         </select>
     </div>
     <div class="col-md-2">
         <select name="Difficulty" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()" class="form-select">
-            <option value="">All Difficulties</option>
+            <option value="">Mọi độ khó</option>
         </select>
     </div>
     <div class="col-md-1">
         <select name="IsPublished" class="form-select">
-            <option value="">Status</option>
-            <option value="true" selected="@(filter.IsPublished == true)">Published</option>
-            <option value="false" selected="@(filter.IsPublished == false)">Draft</option>
+            <option value="">Trạng thái</option>
+            <option value="true" selected="@(filter.IsPublished == true)">Đã xuất bản</option>
+            <option value="false" selected="@(filter.IsPublished == false)">Bản nháp</option>
         </select>
     </div>
     <div class="col-md-2 d-flex gap-1">
-        <button type="submit" class="btn btn-secondary w-100">Filter</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-secondary w-100">Lọc</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
     </div>
 </form>
 
@@ -59,20 +59,20 @@
     <table class="table table-bordered table-hover align-middle">
         <thead class="table-light">
             <tr>
-                <th>Question</th>
-                <th>Module / Topic</th>
-                <th>Author</th>
-                <th>Difficulty</th>
-                <th>Options</th>
-                <th>Status</th>
-                <th style="width: 170px;">Actions</th>
+                <th>Câu</th>
+                <th>Học phần / Chủ đề</th>
+                <th>Người soạn</th>
+                <th>Độ khó</th>
+                <th>Đáp án</th>
+                <th>Trạng thái</th>
+                <th style="width: 170px;">Thao tác</th>
             </tr>
         </thead>
         <tbody>
             @if (Model.Items.Count == 0)
             {
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-4">No questions found.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Không tìm thấy câu hỏi nào.</td>
                 </tr>
             }
             else
@@ -86,11 +86,11 @@
                             <small class="text-muted">@item.TopicName</small>
                         </td>
                         <td>@item.CreatedByName</td>
-                        <td>@item.Difficulty</td>
-                        <td>@item.OptionCount (@item.CorrectOptionCount correct)</td>
+                        <td>@item.Difficulty.ToDisplay()</td>
+                        <td>@item.OptionCount (@item.CorrectOptionCount đúng)</td>
                         <td>
                             <span class="badge @(item.IsPublished ? "bg-success" : "bg-secondary")">
-                                @(item.IsPublished ? "Published" : "Draft")
+                                @(item.IsPublished ? "Đã xuất bản" : "Bản nháp")
                             </span>
                         </td>
                         <td>
@@ -98,14 +98,14 @@
                                 <form asp-action="TogglePublish" asp-route-id="@item.QuestionId" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-warning">
-                                        @(item.IsPublished ? "Unpublish" : "Publish")
+                                        @(item.IsPublished ? "Gỡ xuất bản" : "Xuất bản")
                                     </button>
                                 </form>
 
                                 <form asp-action="Delete" asp-route-id="@item.QuestionId" method="post" class="d-inline"
                                       onsubmit="return confirm('Delete this question?');">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xoá</button>
                                 </form>
                             </div>
                         </td>
@@ -118,7 +118,7 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav aria-label="Pagination">
+    <nav aria-label="Phân trang">
         <ul class="pagination">
             @for (var p = 1; p <= Model.TotalPages; p++)
             {
