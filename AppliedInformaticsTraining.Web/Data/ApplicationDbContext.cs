@@ -28,6 +28,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
     public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
 
+    // Member 4: practical exercises, checklists and submissions.
+    public DbSet<PracticalExercise> PracticalExercises => Set<PracticalExercise>();
+    public DbSet<GradingChecklist> GradingChecklists => Set<GradingChecklist>();
+    public DbSet<PracticalSubmission> PracticalSubmissions => Set<PracticalSubmission>();
+    public DbSet<SubmissionChecklistScore> SubmissionChecklistScores => Set<SubmissionChecklistScore>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
