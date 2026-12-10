@@ -5,6 +5,7 @@ Solution: `AppliedInformaticsTraining.sln`, single web project `AppliedInformati
 
 ## Source of truth
 
+- Change reports after every push: `docs/reports/` (read the latest one to see where work stopped).
 - **Full project plan (visual blueprint):** `docs/Project_Plan.html` - roles, 5-member work division, database design,
   validation rules, security rules, roadmap, test cases TC-01..TC-13. Read the "Member 3" section before working.
 - Per-member docs: `docs/Member3-Practice-Exam.md` (this machine's module), `docs/Member5-Progress-Analytics-AI.md`.
@@ -33,6 +34,15 @@ Solution: `AppliedInformaticsTraining.sln`, single web project `AppliedInformati
 - Commit messages: `feat(practice-exam): ...`, `fix(practice-exam): ...`, `docs: ...`.
 - Push only `feature/practice-exam`; open PRs into `develop`. Never force-push shared branches without the team agreeing.
 - Never commit secrets (connection strings with passwords, AI keys) - use User Secrets.
+
+## Reports after every push / finished task (mandatory)
+
+After each push or each finished task, write a report in Vietnamese in `docs/reports/`, named
+`YYYY-MM-DD_NN_<short-topic>.md` (NN = next number). Each report must contain: date, who did it, branch + commit
+hashes, a table **"Thay đổi theo từng thành viên"** listing every member (1-5) and what was changed/merged for them
+(write "Không sửa" if nothing), new and modified files, test results and remaining work. If the work touches several
+separate topics, write one report per topic. Commit the report together with the work (or right after) and push it.
+Also summarise the report to the user in the chat. Examples: `docs/reports/2026-12-10_01_member3-practice-exam.md`.
 
 ## Conventions used in the code
 
