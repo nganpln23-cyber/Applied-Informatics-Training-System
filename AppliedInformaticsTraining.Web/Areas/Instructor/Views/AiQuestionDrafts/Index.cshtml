@@ -1,0 +1,89 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Assistant
+@model DraftPageViewModel
+@{
+    ViewData["Title"] = "AI question drafts";
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>AI question drafts</h2>
+        <p>The AI suggests questions and distractors. Drafts are saved <strong>unpublished</strong>; you must check, edit and publish them in the Question Bank.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="/Instructor/Questions?IsPublished=false">Unpublished questions</a>
+</div>
+
+@if (!Model.AiConfigured)
+{
+    <div class="flash flash-info" role="status">ℹ <span>The AI assistant is not configured on this server (no API key), so drafts cannot be generated. See README → "AI assistant setup".</span></div>
+}
+
+<form asp-action="Generate" method="post" class="panel row g-3 align-items-end">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="col-md-4">
+        <label asp-for="Request.TopicId" class="form-label"></label>
+        <select asp-for="Request.TopicId" class="form-select" asp-items="ViewBag.Topics as SelectList">
+            <option value="">Select a topic…</option>
+        </select>
+        <span asp-validation-for="Request.TopicId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Request.Difficulty" class="form-label"></label>
+        <select asp-for="Request.Difficulty" class="form-select" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()"></select>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Request.QuestionType" class="form-label"></label>
+        <select asp-for="Request.QuestionType" class="form-select" asp-items="Html.GetEnumSelectList<QuestionType>()"></select>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Request.Count" class="form-label"></label>
+        <input asp-for="Request.Count" class="form-control" type="number" min="1" max="5" />
+        <span asp-validation-for="Request.Count" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100" disabled="@(!Model.AiConfigured)">Generate drafts</button>
+    </div>
+    <div class="col-12">
+        <label asp-for="Request.Notes" class="form-label"></label>
+        <input asp-for="Request.Notes" class="form-control" maxlength="500" placeholder="e.g. focus on VLOOKUP and absolute references" />
+    </div>
+</form>
+
+@if (Model.Drafts.Count > 0)
+{
+    <form asp-action="Save" method="post">
+        <input type="hidden" asp-for="Request.TopicId" />
+        <input type="hidden" asp-for="Request.Difficulty" />
+        <input type="hidden" asp-for="Request.QuestionType" />
+        <input type="hidden" asp-for="Request.Count" />
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="h5 mb-0">Review drafts @(Model.TopicName is null ? "" : $"· {Model.TopicName}")</h3>
+            <button type="submit" class="btn btn-primary">Save selected as unpublished</button>
+        </div>
+        @for (var i = 0; i < Model.Drafts.Count; i++)
+        {
+            var d = Model.Drafts[i];
+            <div class="draft-card">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" asp-for="Drafts[i].Selected" />
+                    <label class="form-check-label fw-semibold" asp-for="Drafts[i].Selected">Draft @(i + 1)</label>
+                    @foreach (var w in d.Warnings) { <span class="badge-soft badge-warn ms-1">@w</span> }
+                </div>
+                <label class="form-label small">Question</label>
+                <textarea class="form-control mb-2" asp-for="Drafts[i].Content" rows="2"></textarea>
+                <label class="form-label small">Options (tick the correct ones)</label>
+                @for (var j = 0; j < d.Options.Count; j++)
+                {
+                    <div class="option-row">
+                        <input class="form-check-input" type="checkbox" asp-for="Drafts[i].Options[j].IsCorrect" aria-label="Correct option @(j + 1)" />
+                        <input class="form-control form-control-sm" asp-for="Drafts[i].Options[j].Content" />
+                    </div>
+                }
+                <label class="form-label small mt-2">Explanation</label>
+                <textarea class="form-control" asp-for="Drafts[i].Explanation" rows="2"></textarea>
+            </div>
+        }
+    </form>
+}
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

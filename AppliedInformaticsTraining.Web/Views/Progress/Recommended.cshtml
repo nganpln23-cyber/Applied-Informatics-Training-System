@@ -1,0 +1,82 @@
+@using System.Globalization
+@using AppliedInformaticsTraining.Web.ViewModels.Progress
+@using AppliedInformaticsTraining.Web.ViewModels.Assistant
+@model RecommendationViewModel
+@{
+    ViewData["Title"] = "Recommended practice";
+    var aiConfigured = ViewData["AiConfigured"] as bool? ?? false;
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Recommended practice</h2>
+        <p>
+            Chosen by simple rules: topics where your accuracy over the last @Model.RecentWindow answers is below
+            @Model.WeakAccuracy.ToString("0.#", CultureInfo.InvariantCulture)% come first, then topics you have started, then new topics.
+            Questions you got wrong come back for review after 1, 3, 7 and 14 days.
+        </p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <h3 class="panel-title">Topics to practise</h3>
+            @if (Model.Topics.Count == 0)
+            {
+                <div class="empty-state">Great work - every topic with published questions is completed.</div>
+            }
+            @foreach (var t in Model.Topics.Take(5))
+            {
+                <div class="rec-card">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div>
+                            <h4>@t.TopicName</h4>
+                            <div class="small text-muted">@t.ModuleName · @t.PublishedQuestions question(s) available</div>
+                        </div>
+                        <div><partial name="_TopicStatus" model="t.Status" /></div>
+                    </div>
+                    <div class="reason mt-2">@t.Reason</div>
+                    @if (t.Questions.Count > 0)
+                    {
+                        <ol>
+                            @foreach (var q in t.Questions)
+                            {
+                                <li>@q.Content <span class="small text-muted">(@q.Difficulty@(q.PreviouslyWrong ? ", missed before" : ""))</span></li>
+                            }
+                        </ol>
+                    }
+                    <a class="btn btn-sm btn-primary mt-2" href="/Practice?topicId=@t.TopicId">Practise this topic</a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h3 class="panel-title">Reviews due <span class="small fw-normal text-muted">@Model.UpcomingReviews scheduled later</span></h3>
+            @if (Model.DueReviews.Count == 0)
+            {
+                <div class="empty-state">No reviews due. Missed questions will appear here.</div>
+            }
+            @foreach (var r in Model.DueReviews)
+            {
+                <div class="border-bottom pb-2 mb-2">
+                    <div class="fw-semibold">@r.Content</div>
+                    <div class="small text-muted">@r.TopicName · missed @r.WrongCount time(s) · due @r.DueAt.ToLocalTime().ToString("dd MMM")</div>
+                    <partial name="_AssistantPanel" model="new AssistantPanelModel(r.QuestionId, false, true)" />
+                </div>
+            }
+            @if (Model.DueReviews.Count > 0)
+            {
+                <a class="btn btn-sm btn-primary" href="/Practice?mode=review">Start review session</a>
+                @if (!aiConfigured)
+                {
+                    <p class="small text-muted mt-2 mb-0">The AI assistant is not configured, so explanations come from the question bank.</p>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts { <script src="~/js/assistant.js" asp-append-version="true"></script> }

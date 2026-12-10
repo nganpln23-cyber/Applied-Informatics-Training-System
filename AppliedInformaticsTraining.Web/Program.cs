@@ -93,6 +93,15 @@ builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>(
 builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
 builder.Services.AddScoped<IQuestionImageService, QuestionImageService>();
 
+// ---------- Progress, analytics, adaptive practice and AI assistant (Member 5) ----------
+builder.Services.Configure<ProgressOptions>(builder.Configuration.GetSection(ProgressOptions.SectionName));
+builder.Services.Configure<AIOptions>(builder.Configuration.GetSection(AIOptions.SectionName));
+builder.Services.AddScoped<IAdaptivePracticeService, AdaptivePracticeService>();
+builder.Services.AddScoped<IProgressService, ProgressService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddSingleton<AIClientProvider>();
+builder.Services.AddScoped<IAssistantService, AIService>();
+
 var app = builder.Build();
 
 // ---------- HTTP pipeline ----------

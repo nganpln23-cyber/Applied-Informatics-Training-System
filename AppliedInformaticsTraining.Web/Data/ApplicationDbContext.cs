@@ -14,6 +14,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
 
+    // Member 5: progress, adaptive practice and AI usage.
+    public DbSet<LearningActivity> LearningActivities => Set<LearningActivity>();
+    public DbSet<LearnerTopicProgress> LearnerTopicProgress => Set<LearnerTopicProgress>();
+    public DbSet<ReviewItem> ReviewItems => Set<ReviewItem>();
+    public DbSet<AIUsageLog> AIUsageLogs => Set<AIUsageLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -1,0 +1,55 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Progress
+@model ActivityIndexViewModel
+@{
+    ViewData["Title"] = "Activity history";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Items, new Dictionary<string, string?>
+    {
+        ["Source"] = f.Source?.ToString(),
+        ["TopicId"] = f.TopicId?.ToString(),
+        ["Correct"] = f.Correct?.ToString(),
+        ["From"] = f.From?.ToString("yyyy-MM-dd"),
+        ["To"] = f.To?.ToString("yyyy-MM-dd")
+    });
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div><h2>Activity history</h2><p>Every graded answer and practical result that counts towards your progress.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Index">Back to progress</a>
+</div>
+
+<form method="get" class="panel filter-bar row g-2 align-items-end">
+    <div class="col-md-2">
+        <label class="form-label small" for="Source">Type</label>
+        <select class="form-select" id="Source" name="Source" asp-items="Html.GetEnumSelectList<LearningActivitySource>()">
+            <option value="">All</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small" for="TopicId">Topic</label>
+        <select class="form-select" id="TopicId" name="TopicId">
+            <option value="">All topics</option>
+            @foreach (var t in Model.Topics)
+            {
+                <option value="@t.TopicId" selected="@(t.TopicId == f.TopicId)">@t.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small" for="Correct">Result</label>
+        <select class="form-select" id="Correct" name="Correct">
+            <option value="">All</option>
+            <option value="true" selected="@(f.Correct == true)">Correct</option>
+            <option value="false" selected="@(f.Correct == false)">Wrong</option>
+        </select>
+    </div>
+    <div class="col-md-2"><label class="form-label small" for="From">From</label><input class="form-control" type="date" id="From" name="From" value="@f.From?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-2"><label class="form-label small" for="To">To</label><input class="form-control" type="date" id="To" name="To" value="@f.To?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-1 d-flex gap-1"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+</form>
+
+<div class="panel flush">
+    <partial name="_ActivityTable" model="Model.Items.Items" />
+    <div class="px-3 pb-2"><partial name="_Pager" model="pager" /></div>
+</div>
