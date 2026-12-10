@@ -1,0 +1,75 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@using AppliedInformaticsTraining.Web.ViewModels.Assistant
+@model AttemptReviewViewModel
+@* Question-by-question review of a graded attempt (Member 3). Used by the learner Result page and the staff Attempt page. *@
+@{
+    var aiConfigured = ViewData["AiConfigured"] as bool? == true;
+}
+<div class="kpi-grid">
+    <div class="kpi-card @(Model.IsPassed ? "kpi-teal" : "kpi-amber")">
+        <div class="kpi-label">Score</div>
+        <div class="kpi-value">@Model.Score.ToString("0.##")%</div>
+        <div class="kpi-note">@(Model.IsPassed ? "Passed" : "Not passed") · pass mark @Model.PassScore.ToString("0.#")%</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Correct answers</div>
+        <div class="kpi-value">@Model.CorrectCount / @Model.TotalQuestions</div>
+        <div class="kpi-note">@Model.Questions.Count(q => !q.Answered) unanswered</div>
+    </div>
+    <div class="kpi-card kpi-navy">
+        <div class="kpi-label">Time used</div>
+        <div class="kpi-value">@ExamDisplay.Duration(Model.DurationSeconds)</div>
+        <div class="kpi-note">@ExamDisplay.StatusText(Model.Status)</div>
+    </div>
+    @if (Model.ForStaff)
+    {
+        <div class="kpi-card kpi-violet">
+            <div class="kpi-label">Tab hidden</div>
+            <div class="kpi-value">@Model.TabSwitchCount×</div>
+            <div class="kpi-note">Signal only, not proof of misconduct</div>
+        </div>
+    }
+</div>
+
+@if (!Model.ShowAnswers)
+{
+    <div class="flash flash-info">ℹ <span>Your instructor has chosen not to show the correct answers for this exam. You can see which questions you got right.</span></div>
+}
+
+@foreach (var q in Model.Questions)
+{
+    <div class="panel review-question @(q.IsCorrect ? "is-correct" : "is-wrong")">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div class="fw-semibold">Question @q.Number</div>
+            <div class="d-flex gap-1 flex-wrap">
+                <span class="badge-soft">@q.Difficulty</span>
+                <span class="badge-soft">@(q.QuestionType == QuestionType.MultipleChoice ? "Multiple answers" : "Single answer")</span>
+                @if (q.IsCorrect) { <span class="badge-soft badge-active">Correct</span> }
+                else if (!q.Answered) { <span class="badge-soft badge-warn">Not answered</span> }
+                else { <span class="badge-soft badge-inactive">Wrong</span> }
+            </div>
+        </div>
+        <div class="question-text">@q.Content</div>
+        @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Question image" class="question-image" /> }
+        <ul class="review-options">
+            @foreach (var o in q.Options)
+            {
+                var css = (o.IsCorrect ? "opt-correct " : "") + (o.IsSelected && !o.IsCorrect && Model.ShowAnswers ? "opt-wrong " : "") + (o.IsSelected ? "opt-selected" : "");
+                <li class="@css">
+                    <span class="opt-mark">@(o.IsSelected ? "●" : "○")</span>
+                    <span>@o.Content</span>
+                    @if (o.IsCorrect) { <span class="small text-success ms-auto">✔ correct answer</span> }
+                    else if (o.IsSelected) { <span class="small text-muted ms-auto">your choice</span> }
+                </li>
+            }
+        </ul>
+        @if (!string.IsNullOrWhiteSpace(q.Explanation))
+        {
+            <div class="explanation"><strong>Explanation:</strong> @q.Explanation</div>
+        }
+        @if (!Model.ForStaff && Model.ShowAnswers && !q.IsCorrect)
+        {
+            <partial name="_AssistantPanel" model='new AssistantPanelModel(q.QuestionId, false, true, q.Options.Where(o => o.IsSelected).Select(o => o.OptionId).ToList())' />
+        }
+    </div>
+}

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applied Informatics Training System - Project Implementation Plan</title>
+<style>
+:root{--navy:#17365d;--blue:#2563eb;--sky:#eaf3ff;--ink:#1f2937;--muted:#64748b;--line:#dbe4f0;--bg:#f4f7fb;--white:#fff;--green:#0f766e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.hero{background:linear-gradient(125deg,#102a4c,#1d4ed8);color:#fff;padding:56px max(6vw,24px)}
+.hero .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;opacity:.8;font-weight:700}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;max-width:950px;margin:12px 0}
+.hero p{max-width:850px;color:#dbeafe;font-size:17px}
+.wrap{max-width:1120px;margin:28px auto;padding:0 20px 60px}
+nav{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:24px}
+nav a{color:var(--blue);text-decoration:none;font-weight:600;font-size:13px;padding:6px 10px;border-radius:8px}nav a:hover{background:var(--sky)}
+section,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin:18px 0;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+h2{color:var(--navy);font-size:25px;margin:0 0 14px}h3{color:#1e40af;font-size:18px;margin:20px 0 8px}
+p{margin:8px 0}ul,ol{padding-left:22px}li{margin:5px 0}
+.tag{display:inline-block;background:var(--sky);color:#1d4ed8;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:17px;background:#fff}
+.card h3{margin:0 0 7px}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#eff6ff;color:var(--navy)}
+code,pre{font-family:Consolas,monospace}pre{background:#0f172a;color:#e2e8f0;padding:18px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.55}
+.callout{border-left:4px solid var(--blue);background:#f0f6ff;padding:14px 17px;border-radius:8px;margin:14px 0}
+.warn{border-left-color:#d97706;background:#fff7ed}
+.pill{font-size:12px;color:var(--green);font-weight:700}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:650px){.hero{padding:38px 22px}section,.panel{padding:19px}table{display:block;overflow-x:auto;white-space:normal}}
+@media print{body{background:#fff}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:none}section,.panel{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="eyebrow">ASP.NET Core 10 · Project Blueprint</div>
+ <h1>Applied Informatics Practical Skills Training System with Quizzes</h1>
+ <p>A web platform for learners to practise IT knowledge, take timed mock examinations, complete practical Office tasks, submit files, receive feedback, and track mastery by topic.</p>
+ <span class="tag">ASP.NET Core MVC</span><span class="tag">Entity Framework Core</span><span class="tag">SQL Server</span><span class="tag">Three roles</span>
+</header>
+<div class="wrap">
+<nav>
+ <a href="#overview">Overview</a><a href="#roles">Roles & layouts</a><a href="#features">Features</a><a href="#team">5-member division</a><a href="#architecture">Visual Studio</a><a href="#database">Database</a><a href="#validation">Validation</a><a href="#ui">UI/UX</a><a href="#security">Security</a><a href="#roadmap">Roadmap</a><a href="#testing">Testing</a>
+</nav>
+
+<section id="overview">
+<h2>1. Project Overview</h2>
+<p><b>Project name:</b> Applied Informatics Practical Skills Training System with Quizzes.</p>
+<p><b>Recommended implementation:</b> ASP.NET Core 10 MVC, Razor Views, Entity Framework Core 10, SQL Server, ASP.NET Core Identity, Bootstrap 5, JavaScript and Git/GitHub.</p>
+<p>The system supports both knowledge-based multiple-choice assessment and practical exercises in word processing, spreadsheets and presentation software. Instructors maintain learning content and grade practical submissions, while administrators manage the platform.</p>
+<div class="grid">
+ <div class="card"><h3>Knowledge practice</h3><p>Practise questions by module and topic with immediate feedback and explanations.</p></div>
+ <div class="card"><h3>Timed examinations</h3><p>Generate question sets, run countdown timers, submit automatically and grade MCQs.</p></div>
+ <div class="card"><h3>Practical assessment</h3><p>Download starter files, upload completed work and receive checklist-based grading.</p></div>
+ <div class="card"><h3>Progress tracking</h3><p>Review attempts, topic accuracy, weak areas and learning progress.</p></div>
+</div>
+<h3>Technical requirements</h3>
+<table><tr><th>Layer</th><th>Recommended technology</th><th>Purpose</th></tr>
+<tr><td>Platform</td><td>ASP.NET Core 10 MVC</td><td>Web application and role-based areas</td></tr>
+<tr><td>UI</td><td>Razor, HTML5, CSS3, Bootstrap 5, JavaScript</td><td>Responsive pages and interactions</td></tr>
+<tr><td>Database</td><td>SQL Server</td><td>Relational storage</td></tr>
+<tr><td>Data access</td><td>Entity Framework Core 10</td><td>Code-First migrations and LINQ</td></tr>
+<tr><td>Authentication</td><td>ASP.NET Core Identity</td><td>Accounts, password hashing and roles</td></tr>
+<tr><td>Source control</td><td>Git and GitHub</td><td>Branches, commits and collaboration</td></tr>
+<tr><td>Optional advanced tools</td><td>Open XML SDK, document libraries, AI API, PDF/Excel library</td><td>Office-file inspection, AI assistance and exports</td></tr></table>
+</section>
+
+<section id="roles">
+<h2>2. Roles, Permissions and Layouts</h2>
+<p>Use three separate role experiences. Layouts control presentation only; controllers and actions must still be protected with authorization policies or <code>[Authorize(Roles = "...")]</code>.</p>
+<div class="grid">
+ <div class="card"><span class="pill">ROLE 01</span><h3>Administrator</h3><ul><li>Manage users and roles</li><li>Manage modules and topics</li><li>Manage global question bank</li><li>Configure examination settings</li><li>View system-wide reports and logs</li></ul><b>Layout:</b> <code>_AdminLayout.cshtml</code></div>
+ <div class="card"><span class="pill">ROLE 02</span><h3>Instructor</h3><ul><li>Create and maintain questions</li><li>Create practical exercises and checklists</li><li>Assign exams to classes</li><li>Grade practical submissions</li><li>View class analytics</li></ul><b>Layout:</b> <code>_InstructorLayout.cshtml</code></div>
+ <div class="card"><span class="pill">ROLE 03</span><h3>Learner</h3><ul><li>Practise by module and topic</li><li>Take mock examinations</li><li>Download and upload practical work</li><li>Review scores and explanations</li><li>View personal progress and certificates</li></ul><b>Layout:</b> <code>_LearnerLayout.cshtml</code></div>
+</div>
+<div class="callout"><b>Guest and authentication pages:</b> Login, Register and Forgot Password can use a simple <code>_AuthLayout.cshtml</code>. Public Home/Course information may use a separate <code>_PublicLayout.cshtml</code> if needed.</div>
+<h3>Suggested navigation</h3>
+<table><tr><th>Admin</th><th>Instructor</th><th>Learner</th></tr>
+<tr><td>Dashboard, Users, Modules, Topics, Question Bank, Exams, Classes, Reports, Settings</td><td>Dashboard, My Classes, Question Bank, Practical Exercises, Exam Assignments, Submissions, Analytics</td><td>Dashboard, Modules, Practice, Examinations, Practical Tasks, My Attempts, My Progress, Achievements, Profile</td></tr></table>
+</section>
+
+<section id="features">
+<h2>3. Functional Scope</h2>
+<h3>Basic requirements (must complete)</h3>
+<ol>
+<li><b>Authentication and profiles:</b> register, login, logout, profile editing and role-based access.</li>
+<li><b>Module and topic management:</b> create, update, delete, view and search modules/topics.</li>
+<li><b>Question bank:</b> single-answer and multiple-answer MCQs, difficulty, topic, explanation, optional image, search, filters and pagination.</li>
+<li><b>Practical exercises:</b> task instructions, starter file, checklist, sample result, time limit and maximum score.</li>
+<li><b>Practice mode:</b> select module/topic, answer questions and immediately see correctness and explanation.</li>
+<li><b>Examination mode:</b> question generation, countdown, automatic submission and automatic MCQ grading.</li>
+<li><b>Attempt history:</b> save score, duration and each question result; allow review after completion.</li>
+<li><b>Practical submission:</b> download task file, upload completed file with extension and size validation; instructor grades checklist and comments.</li>
+<li><b>Learner progress:</b> completed topics, accuracy by topic and attempt list with filters and pagination.</li>
+</ol>
+<h3>Advanced requirements (implement after core functions)</h3>
+<table><tr><th>Feature</th><th>Implementation approach</th><th>Priority</th></tr>
+<tr><td>Examination matrix</td><td>Configure question counts by topic/difficulty; generate equivalent versions; shuffle questions and options.</td><td>High</td></tr>
+<tr><td>Adaptive practice</td><td>Use topic accuracy and wrong-answer history to select weak-topic questions; schedule review.</td><td>High</td></tr>
+<tr><td>Automatic Office-file checking</td><td>Inspect DOCX/XLSX/PPTX server-side using Open XML-based processing; score criteria where technically verifiable.</td><td>Very high effort</td></tr>
+<tr><td>AI assistant</td><td>Explain wrong answers, provide practice hints, draft questions/distractors for instructor approval.</td><td>Medium</td></tr>
+<tr><td>Analytics</td><td>Pass rate, question difficulty/discrimination, topic mastery heat map and average response time.</td><td>Medium</td></tr>
+<tr><td>Gamification and study plan</td><td>Points, badges, streaks, leaderboard, target-date study plan and reminders.</td><td>Medium</td></tr>
+<tr><td>PDF/Excel and import</td><td>Result slips, certificates, reports, question-bank export/import.</td><td>Medium</td></tr>
+<tr><td>Exam integrity</td><td>One active attempt per session, navigation warnings, tab-switch/reconnect logs, AI rate limits and usage logs.</td><td>High</td></tr></table>
+<div class="callout warn"><b>Scope advice:</b> Complete authentication, question bank, practice, timed exam, attempt history, practical upload/grading and progress tracking first. Automatic checking of arbitrary Office files is technically demanding; implement a limited, clearly documented set of verifiable rules rather than promising that every formatting requirement can be checked automatically.</div>
+</section>
+
+<section id="team">
+<h2>4. Detailed Work Division for 5 Members</h2>
+<p>The project is divided into five functional modules. Each member is responsible for analysis, database entities, implementation, validation, testing and documentation for their assigned module. All members must follow the shared database design, naming conventions and Git workflow.</p>
+
+<div class="callout"><b>Common rules for all members:</b> Do not create a separate database or duplicate the same entity in different modules. Before coding, agree on model names, primary/foreign keys, role names, status values and service method contracts. Each member must commit their own work and provide screenshots, test cases and report content.</div>
+
+<h3>Member 1 — Authentication, Authorization and Administration</h3>
+<p><b>Main responsibility:</b> Build the account system and the administration functions used to manage users and learning structure.</p>
+<table><tr><th>Work item</th><th>Specific tasks</th><th>Expected deliverables</th></tr>
+<tr><td>Project foundation</td><td>Configure ASP.NET Core MVC, SQL Server, EF Core and ASP.NET Core Identity; configure connection string; create the shared DbContext; set up initial migrations and role seeding.</td><td>Working application startup, ApplicationDbContext, Identity configuration and initial database migration.</td></tr>
+<tr><td>Account functions</td><td>Implement Register, Login, Logout, access-denied page and profile editing. Validate username, email and password. Assign the default Learner role during public registration.</td><td>AccountController or Identity Razor Pages, Register/Login/Profile ViewModels, account views and validation messages.</td></tr>
+<tr><td>Role authorization</td><td>Create Admin, Instructor and Learner roles; protect Admin and Instructor Areas; redirect users to the correct dashboard after login. Ensure users cannot choose Admin during public registration.</td><td>Role initialization, authorization attributes/policies, area route configuration and role-based navigation.</td></tr>
+<tr><td>User management</td><td>Admin can view, search, filter, paginate, edit basic user details, activate/deactivate accounts and assign Instructor/Learner roles. Avoid allowing an admin to accidentally remove the last active administrator.</td><td>Admin Users list, details/edit pages, user-management service and validation.</td></tr>
+<tr><td>Module and topic management</td><td>Admin can create, view, edit, deactivate/delete modules and topics. Prevent deleting a topic that is still referenced by questions or practical exercises unless a safe reassignment process exists.</td><td>Module and Topic CRUD controllers/views, models, relationships and uniqueness validation.</td></tr>
+<tr><td>Testing and report</td><td>Test duplicate email/username, invalid password, login failure, role access and module/topic CRUD. Write the authentication and administration sections of the report.</td><td>Test cases and screenshots; report content for Identity, authorization and administration.</td></tr></table>
+<p><b>Suggested files:</b></p>
+<pre>Areas/Admin/Controllers/UsersController.cs
+Areas/Admin/Controllers/ModulesController.cs
+Areas/Admin/Controllers/TopicsController.cs
+Areas/Admin/Views/Users/
+Areas/Admin/Views/Modules/
+Areas/Admin/Views/Topics/
+Controllers/AccountController.cs
+Models/ApplicationUser.cs
+Models/Module.cs
+Models/Topic.cs
+ViewModels/Account/
+Data/ApplicationDbContext.cs
+Data/DbInitializer.cs</pre>
+<p><b>Must coordinate with:</b> Member 2 and Member 4, because their Question and PracticalExercise entities require TopicId. Member 5, because all dashboards need the same user and role data.</p>
+
+<h3>Member 2 — Question Bank and Question Management</h3>
+<p><b>Main responsibility:</b> Implement the reusable multiple-choice question bank, including single-answer and multiple-answer questions.</p>
+<table><tr><th>Work item</th><th>Specific tasks</th><th>Expected deliverables</th></tr>
+<tr><td>Question data model</td><td>Design Question and AnswerOption entities. A question stores content, topic, difficulty, explanation, optional image path, publication status and creator. An answer option stores its text, correctness and display order.</td><td>Question.cs, AnswerOption.cs, EF relationships and database constraints.</td></tr>
+<tr><td>Question CRUD</td><td>Instructor can create, view, edit, publish/unpublish and delete questions they own. Admin can view/manage all questions. Validate that a single-answer question has exactly one correct option and a multiple-answer question has at least two correct options.</td><td>Question management controllers, Create/Edit/Details/Delete views and service layer.</td></tr>
+<tr><td>Search and filtering</td><td>Search by question text; filter by module, topic, difficulty, question type, publication status and creator. Add server-side pagination and sorting.</td><td>Question list page with filter ViewModel, query service and pagination.</td></tr>
+<tr><td>Question images</td><td>Allow optional image upload for a question. Validate extension, size and actual file content; generate a safe filename; store only the relative file path in the database.</td><td>Secure image upload handling and image display in question preview.</td></tr>
+<tr><td>Question selection support</td><td>Provide a service that returns eligible published questions by topic, difficulty and count. Do not expose IsCorrect to learner-facing pages before grading.</td><td>IQuestionSelectionService and question query methods for Member 3.</td></tr>
+<tr><td>Testing and report</td><td>Test question creation, invalid answer configuration, duplicate/empty options, filters, pagination, image validation and unauthorized edits.</td><td>Test cases, screenshots and report content for question bank design/implementation.</td></tr></table>
+<p><b>Suggested files:</b></p>
+<pre>Areas/Instructor/Controllers/QuestionsController.cs
+Areas/Instructor/Views/Questions/
+Areas/Admin/Controllers/QuestionBankController.cs
+Models/Question.cs
+Models/AnswerOption.cs
+ViewModels/Questions/
+Services/Interfaces/IQuestionSelectionService.cs
+Services/Implementations/QuestionSelectionService.cs</pre>
+<p><b>Must coordinate with:</b> Member 1 for Module/Topic IDs and authorization; Member 3 for question selection, answer format and exam snapshots; Member 5 for question analytics.</p>
+
+<h3>Member 3 — Practice Mode, Examination and Automatic Grading</h3>
+<p><b>Main responsibility:</b> Build the learner's question practice flow and the timed examination workflow, including persistent attempt history.</p>
+<table><tr><th>Work item</th><th>Specific tasks</th><th>Expected deliverables</th></tr>
+<tr><td>Practice mode</td><td>Allow learners to choose a module and topic, load published questions, submit one answer or multiple selected answers, and immediately see correctness and explanation. Do not reveal the correct answer before the learner submits.</td><td>PracticeController, practice views, answer submission endpoint and grading service.</td></tr>
+<tr><td>Exam configuration</td><td>Support exam title, duration, number of questions, topic/difficulty matrix, pass score and publication status. Validate that the configured matrix can be fulfilled from the published question bank.</td><td>Exam and ExamTopicRule models; Admin/Instructor exam configuration pages as agreed with Member 1.</td></tr>
+<tr><td>Exam generation</td><td>Generate a question set based on the configured matrix. Shuffle questions and answer options. Save the exact question set and displayed order for each attempt so later question edits do not alter old results.</td><td>Exam generation service, AttemptQuestion records and randomized option ordering.</td></tr>
+<tr><td>Timed examination</td><td>Start an attempt, display a countdown, save answers periodically, allow question navigation and submit manually. Enforce expiry on the server and automatically submit when time is over.</td><td>ExaminationController, exam-taking views, timer JavaScript and server-side expiry logic.</td></tr>
+<tr><td>Automatic grading</td><td>Grade single-answer and multiple-answer questions on the server. Define whether multiple-answer grading requires an exact match. Calculate score and pass/fail status.</td><td>Grading service, result summary and question-by-question review.</td></tr>
+<tr><td>Attempt history</td><td>Save learner, exam, start/end time, duration, score, status, question snapshots and selected answers. Allow learners to view only their own attempts; instructors/admins can view permitted class results.</td><td>ExamAttempt, AttemptQuestion, AttemptAnswer and, if needed, AttemptAnswerOption entities; history and review pages.</td></tr>
+<tr><td>Testing and report</td><td>Test timer expiry, double submission, simultaneous start requests, multiple-answer scoring, answer persistence, attempt review and unauthorized result access.</td><td>Test cases, screenshots and report content for practice/exam functions.</td></tr></table>
+<p><b>Suggested files:</b></p>
+<pre>Controllers/PracticeController.cs
+Controllers/ExaminationController.cs
+Areas/Instructor/Controllers/ExamsController.cs
+Areas/Instructor/Views/Exams/
+Views/Practice/
+Views/Examination/
+Models/Exam.cs
+Models/ExamTopicRule.cs
+Models/ExamAttempt.cs
+Models/AttemptQuestion.cs
+Models/AttemptAnswer.cs
+Services/Interfaces/IExamGenerationService.cs
+Services/Interfaces/IGradingService.cs</pre>
+<p><b>Must coordinate with:</b> Member 2 for question selection and answer structure; Member 5 for learner progress and analytics; Member 1 for exam administration permissions.</p>
+
+<h3>Member 4 — Practical Exercises, File Upload and Instructor Grading</h3>
+<p><b>Main responsibility:</b> Implement the practical Office task workflow from exercise creation through learner submission and instructor assessment.</p>
+<table><tr><th>Work item</th><th>Specific tasks</th><th>Expected deliverables</th></tr>
+<tr><td>Practical exercise management</td><td>Instructor creates and edits tasks for Word processing, spreadsheets and presentations. Each task includes title, topic, instructions, starter file, sample result, time limit, maximum score and submission deadline if applicable.</td><td>PracticalExercise model, CRUD controller/views and file attachment service.</td></tr>
+<tr><td>Grading checklist</td><td>Allow instructors to define checklist criteria, descriptions, maximum points and display order. Validate that total checklist points do not exceed the exercise maximum score.</td><td>ChecklistItem model and checklist editor UI.</td></tr>
+<tr><td>Starter-file download</td><td>Provide authorized learners with a download action for the correct task file. Check that the exercise is published and available to the learner/class.</td><td>Secure download endpoint and task details page.</td></tr>
+<tr><td>Learner submission</td><td>Allow learners to upload completed DOCX, XLSX or PPTX files. Validate extension, file size, MIME/signature where feasible, submission ownership and deadline. Generate safe server filenames and prevent path traversal.</td><td>PracticalSubmission model, upload ViewModel, submission endpoint and upload UI.</td></tr>
+<tr><td>Instructor grading</td><td>Show the submitted file and checklist. Instructor enters points per criterion, comments and final feedback. Calculate total score and set status to Pending, Graded or Returned for Resubmission.</td><td>Grading page, grading service, score validation and learner feedback page.</td></tr>
+<tr><td>Optional file checking</td><td>If time permits, inspect a limited set of verifiable DOCX/XLSX/PPTX properties using Open XML-based libraries. Clearly distinguish automated checks from instructor judgement.</td><td>Prototype checking service and criterion-level results; do not claim full automatic assessment if only partial rules are implemented.</td></tr>
+<tr><td>Testing and report</td><td>Test invalid extension, oversized file, duplicate submission, unauthorized download, grading score limits, feedback visibility and file access permissions.</td><td>Test cases, screenshots and report content for practical exercises and assessment.</td></tr></table>
+<p><b>Suggested files:</b></p>
+<pre>Areas/Instructor/Controllers/PracticalExercisesController.cs
+Areas/Instructor/Controllers/SubmissionsController.cs
+Areas/Instructor/Views/PracticalExercises/
+Areas/Instructor/Views/Submissions/
+Controllers/PracticalTaskController.cs
+Views/PracticalTask/
+Models/PracticalExercise.cs
+Models/ChecklistItem.cs
+Models/PracticalSubmission.cs
+Services/Interfaces/IFileStorageService.cs
+Services/Implementations/FileStorageService.cs</pre>
+<p><b>Must coordinate with:</b> Member 1 for Topic and User relationships; Member 5 for progress/analytics; Member 3 if practical tasks are included in a combined examination workflow.</p>
+
+<h3>Member 5 — Learner Progress, Analytics, AI and System Integration</h3>
+<p><b>Main responsibility:</b> Build cross-module reporting and learner progress, provide selected advanced features, and coordinate the integration of the complete application.</p>
+<table><tr><th>Work item</th><th>Specific tasks</th><th>Expected deliverables</th></tr>
+<tr><td>Learner dashboard</td><td>Display completed topics, recent attempts, topic accuracy, practical task status and learning activity. Ensure each learner sees only their own personal information.</td><td>Learner dashboard controller/actions, ViewModels and charts/cards.</td></tr>
+<tr><td>Topic progress</td><td>Calculate accuracy by topic from completed practice/exam attempts. Track completion rules consistently, such as reaching a configurable accuracy threshold or completing required activities.</td><td>LearnerTopicProgress model/service, topic mastery page and progress indicators.</td></tr>
+<tr><td>Instructor/class analytics</td><td>Show class pass rate, average score, topic mastery, average time per question and question performance. Filter by class, module, topic and date range.</td><td>Instructor analytics dashboard and aggregation queries/charts.</td></tr>
+<tr><td>Adaptive practice</td><td>Identify weak topics using recent accuracy and wrong-answer history. Recommend questions from weak topics and schedule previously missed questions for later review.</td><td>AdaptivePracticeService and recommended practice page. Start with a transparent rule-based algorithm.</td></tr>
+<tr><td>AI assistant</td><td>Build a server-side AI service that explains a wrong answer or gives a hint during practice. Add request limits and usage logs. Never send secret API keys to browser JavaScript.</td><td>IAssistantService, AI chat/help UI, secure configuration and AIUsageLog.</td></tr>
+<tr><td>AI question drafts</td><td>Allow an instructor to request draft questions and distractors for a topic. Save generated content as Draft/PendingReview. Instructor must edit and approve before publication.</td><td>AI question-draft workflow integrated with Member 2's Question entity.</td></tr>
+<tr><td>Gamification and reports</td><td>If time permits, add points, badges, daily streaks, leaderboard and PDF/Excel result exports. Apply privacy rules to leaderboard display.</td><td>Points/Badge entities, leaderboard page and export service.</td></tr>
+<tr><td>System integration</td><td>Maintain shared UI components, resolve merge conflicts, verify route/layout consistency, review migrations with the team and run end-to-end regression tests.</td><td>Integrated build, README/demo guide, integration test checklist and final release branch.</td></tr>
+<tr><td>Testing and report</td><td>Test progress calculations, analytics filters, AI unavailable/rate-limit handling, role-specific data visibility and exports.</td><td>Test cases, screenshots and report content for progress, analytics and advanced functions.</td></tr></table>
+<p><b>Suggested files:</b></p>
+<pre>Controllers/ProgressController.cs
+Areas/Instructor/Controllers/AnalyticsController.cs
+Views/Progress/
+Areas/Instructor/Views/Analytics/
+Models/LearnerTopicProgress.cs
+Models/AIUsageLog.cs
+Services/Interfaces/IProgressService.cs
+Services/Interfaces/IAnalyticsService.cs
+Services/Interfaces/IAssistantService.cs
+Services/Implementations/AdaptivePracticeService.cs
+Services/Implementations/AIService.cs</pre>
+<p><b>Must coordinate with:</b> Members 2, 3 and 4 to consume their question, attempt and practical grading data. Member 5 should not independently redefine those entities; agree on their fields with the owners first.</p>
+
+<h3>Shared integration and handover checklist</h3>
+<table><tr><th>When</th><th>Required team action</th><th>Evidence</th></tr>
+<tr><td>Before coding</td><td>Agree on entity names, keys, relationships, status enums, roles, routes, folder conventions and shared layout styles.</td><td>Approved ERD, folder structure and interface contracts.</td></tr>
+<tr><td>At the end of each task</td><td>Commit working code, migration changes (if agreed), screenshots and test notes to the assigned feature branch.</td><td>Git commit history and task checklist.</td></tr>
+<tr><td>Before merging</td><td>Run the application, build successfully, test the feature and resolve conflicts. Do not let multiple members independently edit the same migration without coordination.</td><td>Pull request review and successful build.</td></tr>
+<tr><td>During final integration</td><td>Run end-to-end scenarios across roles: Admin creates topic; Instructor adds questions/exercise; Learner practises, takes exam and submits practical work; Instructor grades; Learner reviews progress.</td><td>Demo script, test results and screenshots.</td></tr>
+<tr><td>Final submission</td><td>Every member contributes report sections and presentation/demo content and can explain their module and its connection to the whole system.</td><td>Task division table, individual contribution evidence and Q&A preparation.</td></tr></table>
+
+<div class="callout warn"><b>Important workload balance:</b> Member 3 has the most time-sensitive workflow (exam engine), while Member 5 has broad integration responsibilities. To keep the workload fair, assign one additional teammate to review/test the exam engine and ask all members to help with integration and documentation. Treat AI, Office-file automatic checking, gamification and advanced exports as optional extensions after all basic requirements work.</div>
+</section>
+
+<section id="architecture">
+<h2>5. Recommended Visual Studio Solution Structure</h2>
+<p>For a student project, a single MVC web project with clear folders is manageable. Use Areas for Admin and Instructor; Learner pages can live in normal Controllers/Views.</p>
+<pre>AppliedInformaticsTraining.sln
+│
+├── AppliedInformaticsTraining.Web
+│   ├── Areas
+│   │   ├── Admin
+│   │   │   ├── Controllers
+│   │   │   └── Views
+│   │   │       └── Shared
+│   │   │           └── _AdminLayout.cshtml
+│   │   └── Instructor
+│   │       ├── Controllers
+│   │       └── Views
+│   │           └── Shared
+│   │               └── _InstructorLayout.cshtml
+│   │
+│   ├── Controllers
+│   │   ├── HomeController.cs
+│   │   ├── AccountController.cs
+│   │   ├── LearnerController.cs
+│   │   ├── PracticeController.cs
+│   │   ├── ExaminationController.cs
+│   │   ├── PracticalTaskController.cs
+│   │   └── ProgressController.cs
+│   │
+│   ├── Data
+│   │   ├── ApplicationDbContext.cs
+│   │   ├── DbInitializer.cs
+│   │   └── Configurations
+│   ├── Models
+│   │   ├── ApplicationUser.cs
+│   │   ├── Module.cs
+│   │   ├── Topic.cs
+│   │   ├── Question.cs
+│   │   ├── AnswerOption.cs
+│   │   ├── PracticalExercise.cs
+│   │   ├── Exam.cs
+│   │   ├── ExamAttempt.cs
+│   │   ├── AttemptAnswer.cs
+│   │   ├── PracticalSubmission.cs
+│   │   └── LearnerTopicProgress.cs
+│   ├── ViewModels
+│   ├── Services
+│   │   ├── Interfaces
+│   │   └── Implementations
+│   ├── Helpers
+│   ├── Middleware
+│   ├── Migrations
+│   ├── Views
+│   │   ├── Shared
+│   │   │   ├── _PublicLayout.cshtml
+│   │   │   ├── _LearnerLayout.cshtml
+│   │   │   └── _AuthLayout.cshtml
+│   │   ├── Home
+│   │   ├── Account
+│   │   ├── Learner
+│   │   ├── Practice
+│   │   ├── Examination
+│   │   ├── PracticalTask
+│   │   └── Progress
+│   ├── wwwroot
+│   │   ├── css
+│   │   ├── js
+│   │   ├── images
+│   │   └── uploads
+│   ├── Program.cs
+│   └── appsettings.json
+│
+├── AppliedInformaticsTraining.Tests
+│   ├── Unit
+│   └── Integration
+│
+├── .gitignore
+└── README.md</pre>
+<h3>Layout selection</h3>
+<pre>Areas/Admin/Views/Shared/_AdminLayout.cshtml
+Areas/Instructor/Views/Shared/_InstructorLayout.cshtml
+Views/Shared/_LearnerLayout.cshtml
+Views/Shared/_PublicLayout.cshtml
+Views/Shared/_AuthLayout.cshtml</pre>
+<p>Configure Area routes before the default route in <code>Program.cs</code>. Set each Area's <code>_ViewStart.cshtml</code> to its correct layout. The learner and public views can use their own ViewStart files.</p>
+</section>
+
+<section id="database">
+<h2>6. Proposed Database Design</h2>
+<p>Use one SQL Server database and one coordinated EF Core DbContext for the student-project version. Identity tables can coexist with application tables. Do not create separate databases for each member.</p>
+<table><tr><th>Entity</th><th>Important fields</th><th>Relationships / constraints</th></tr>
+<tr><td>ApplicationUser</td><td>Id, UserName, Email, FullName, CreatedAt, IsActive</td><td>ASP.NET Core Identity; roles assigned through Identity.</td></tr>
+<tr><td>Module</td><td>ModuleId, Name, Description, IsActive</td><td>Unique module name.</td></tr>
+<tr><td>Topic</td><td>TopicId, ModuleId, Name, Description, DisplayOrder</td><td>FK Module; unique ModuleId + Name.</td></tr>
+<tr><td>Question</td><td>QuestionId, TopicId, Content, Difficulty, Explanation, ImagePath, IsPublished</td><td>FK Topic; difficulty constrained to defined values.</td></tr>
+<tr><td>AnswerOption</td><td>OptionId, QuestionId, Content, IsCorrect, DisplayOrder</td><td>FK Question; validate at least one correct option.</td></tr>
+<tr><td>PracticalExercise</td><td>ExerciseId, TopicId, Title, Instructions, StarterFilePath, TimeLimit, MaxScore</td><td>FK Topic; MaxScore &gt; 0.</td></tr>
+<tr><td>ChecklistItem</td><td>ChecklistItemId, ExerciseId, Description, MaxPoints, DisplayOrder</td><td>FK Exercise; points must be non-negative.</td></tr>
+<tr><td>PracticalSubmission</td><td>SubmissionId, ExerciseId, LearnerId, FilePath, SubmittedAt, Score, Feedback, Status</td><td>FK Exercise/User; score between 0 and exercise maximum.</td></tr>
+<tr><td>Exam</td><td>ExamId, Title, DurationMinutes, QuestionCount, IsPublished</td><td>Exam configuration; duration and count must be positive.</td></tr>
+<tr><td>ExamTopicRule</td><td>RuleId, ExamId, TopicId, Difficulty, QuestionCount</td><td>FK Exam/Topic; defines examination matrix.</td></tr>
+<tr><td>ExamAttempt</td><td>AttemptId, ExamId, LearnerId, StartedAt, SubmittedAt, Score, Status</td><td>FK Exam/User; enforce one active attempt per learner/exam using transaction and suitable unique filtered index where supported.</td></tr>
+<tr><td>AttemptQuestion</td><td>AttemptQuestionId, AttemptId, QuestionId, DisplayOrder</td><td>Stores the exact question set used for the attempt.</td></tr>
+<tr><td>AttemptAnswer</td><td>AttemptAnswerId, AttemptQuestionId, SelectedOptionId, IsCorrect</td><td>Store selected answers; support multiple selections through a join table if needed.</td></tr>
+<tr><td>LearnerTopicProgress</td><td>ProgressId, LearnerId, TopicId, Accuracy, CompletedAt</td><td>Unique LearnerId + TopicId; recalculate from attempts.</td></tr>
+<tr><td>Class / ClassMember</td><td>ClassId, Name, InstructorId / ClassId, LearnerId</td><td>ClassMember unique ClassId + LearnerId.</td></tr>
+<tr><td>AIUsageLog</td><td>LogId, UserId, Feature, Tokens, CreatedAt, Status</td><td>Optional advanced feature; never store API secrets.</td></tr></table>
+<div class="callout warn"><b>Important data modelling note:</b> Multiple-answer questions need a many-to-many selection structure (for example, <code>AttemptAnswerOption</code>) rather than a single <code>SelectedOptionId</code>. Store the question and option snapshot/order used in each exam attempt so later edits to the question bank do not change historical results.</div>
+<h3>Key database constraints</h3>
+<ul><li>Prevent duplicate enrollment/class membership using unique composite indexes.</li><li>Prevent duplicate topic names within the same module.</li><li>Ensure question option selection belongs to the question in the attempt.</li><li>Validate exam matrix totals against available published questions before generating an exam.</li><li>Use transactions when creating an attempt and assigning its questions.</li><li>Store uploaded files using generated server-side names; keep metadata in SQL Server.</li></ul>
+</section>
+
+<section id="validation">
+<h2>7. Data Annotations and Validation Rules</h2>
+<p>Use Data Annotations for input validation, then enforce critical rules again in services and database constraints. Client-side validation improves usability but is not a security boundary.</p>
+<table><tr><th>Field</th><th>Suggested rule</th><th>Implementation</th></tr>
+<tr><td>Username</td><td>5–30 characters; letters, numbers, dot and underscore; unique; no spaces.</td><td><code>[Required]</code>, <code>[StringLength]</code>, <code>[RegularExpression]</code> and Identity unique username.</td></tr>
+<tr><td>Email</td><td>Required, valid format, maximum 254 characters, unique.</td><td><code>[Required]</code>, <code>[EmailAddress]</code>, <code>[StringLength(254)]</code>, Identity unique email configuration.</td></tr>
+<tr><td>Password</td><td>At least 8 characters; upper/lowercase, digit and non-alphanumeric character.</td><td>Configure Identity PasswordOptions; hash via Identity, never store plaintext.</td></tr>
+<tr><td>Confirm password</td><td>Must match password.</td><td><code>[Compare("Password")]</code> on RegisterViewModel.</td></tr>
+<tr><td>Module/topic name</td><td>Required, 2–100 characters.</td><td><code>[Required]</code>, <code>[StringLength(100, MinimumLength=2)]</code>.</td></tr>
+<tr><td>Question content</td><td>Required, maximum 2,000 characters.</td><td><code>[Required]</code>, <code>[StringLength(2000)]</code>.</td></tr>
+<tr><td>Difficulty</td><td>Only Easy, Medium or Hard.</td><td>Enum plus server-side validation.</td></tr>
+<tr><td>Exam duration</td><td>1–240 minutes.</td><td><code>[Range(1,240)]</code>.</td></tr>
+<tr><td>Question count</td><td>1–200 and cannot exceed available eligible questions.</td><td><code>[Range(1,200)]</code> plus business validation.</td></tr>
+<tr><td>Maximum score</td><td>Greater than zero; checklist points cannot exceed maximum score.</td><td><code>[Range]</code> plus aggregate validation.</td></tr>
+<tr><td>Upload file</td><td>Allow only configured extensions and maximum size, e.g. 20 MB.</td><td>Custom validation and server-side MIME/signature checks; do not trust filename alone.</td></tr></table>
+<h3>Identity security defaults</h3>
+<ul><li>Never allow public registration to select the Admin role.</li><li>Seed initial Admin account securely through development configuration or a controlled setup process.</li><li>Enable account lockout after repeated failed login attempts.</li><li>Use HTTPS, antiforgery validation and secure cookies.</li><li>Keep connection strings and AI API keys out of source control; use User Secrets locally and environment variables in deployment.</li></ul>
+</section>
+
+<section id="ui">
+<h2>8. UI/UX Design Direction</h2>
+<p><b>Recommended style:</b> clean, professional education dashboard with a white and blue palette, clear hierarchy, consistent spacing and restrained shadows.</p>
+<div class="grid">
+ <div class="card"><h3>Primary palette</h3><p><span class="tag">Navy #17365D</span><span class="tag">Blue #2563EB</span><span class="tag">Light blue #EAF3FF</span><span class="tag">White #FFFFFF</span><span class="tag">Background #F4F7FB</span></p></div>
+ <div class="card"><h3>Components</h3><p>Sidebar, top navigation, KPI cards, data tables, search/filter toolbar, progress bars, badges, modal forms and clear empty states.</p></div>
+ <div class="card"><h3>Responsive behaviour</h3><p>Desktop sidebar collapses on smaller screens; tables become horizontally scrollable or card lists; exam controls remain easy to reach on mobile.</p></div>
+</div>
+<h3>Core pages to design</h3>
+<table><tr><th>Layout</th><th>Pages</th><th>Important UI elements</th></tr>
+<tr><td>Admin</td><td>Dashboard, Users, Modules, Topics, Questions, Exams, Reports</td><td>Sidebar, KPI cards, CRUD tables, filters, charts, confirmation dialogs.</td></tr>
+<tr><td>Instructor</td><td>Dashboard, Question Bank, Practical Exercises, Classes, Submissions, Analytics</td><td>Question editor, file attachment, checklist builder, grading panel and class charts.</td></tr>
+<tr><td>Learner</td><td>Dashboard, Module/Topic, Practice, Exam, Practical Tasks, Progress, Attempts</td><td>Topic cards, question navigation, countdown, upload area, result explanations and mastery chart.</td></tr>
+<tr><td>Auth/Public</td><td>Home, Login, Register, Profile</td><td>Simple forms, clear validation, accessible labels and helpful error messages.</td></tr></table>
+<div class="callout"><b>Exam screen UX:</b> Show remaining time, question number, answer status and submit confirmation. Warn before leaving the page, but explain that browser restrictions cannot guarantee prevention of cheating. Persist answers periodically so a temporary disconnect does not erase all work.</div>
+</section>
+
+<section id="security">
+<h2>9. Security and Examination Integrity</h2>
+<ul>
+<li><b>Authorization:</b> protect each controller/action by role and verify resource ownership (e.g. instructor can grade only permitted classes).</li>
+<li><b>Exam timing:</b> calculate expiry on the server from StartedAt and configured duration; do not trust a browser countdown.</li>
+<li><b>One active attempt:</b> enforce atomically in the database/service layer to avoid two simultaneous requests creating two active attempts.</li>
+<li><b>Answer integrity:</b> never send correct-answer flags to the learner before submission; grade on the server.</li>
+<li><b>File upload:</b> allowlist extensions, limit size, generate filenames, store outside executable web root where possible, scan files and prevent path traversal.</li>
+<li><b>AI endpoint:</b> server-side API key, authentication, rate limiting, input length limits, usage logging and safe error handling.</li>
+<li><b>Audit:</b> record exam start/submit, tab visibility events, reconnects and grading changes with timestamps. Treat tab-switch logs as signals, not proof of misconduct.</li>
+<li><b>Privacy:</b> restrict learner records to the learner and authorized instructors/admins; export only necessary data.</li>
+</ul>
+</section>
+
+<section id="roadmap">
+<h2>10. Development Roadmap</h2>
+<table><tr><th>Phase</th><th>Tasks</th><th>Expected result</th></tr>
+<tr><td>1. Foundation</td><td>Create solution, configure SQL Server/EF Core, Identity, roles, Git branches and shared UI.</td><td>Application runs; login and role redirection work.</td></tr>
+<tr><td>2. Content management</td><td>CRUD modules/topics, question bank, answer options and practical exercises.</td><td>Instructor/Admin can maintain content.</td></tr>
+<tr><td>3. Learner practice</td><td>Topic practice, immediate grading and explanation display.</td><td>Practice flow works end-to-end.</td></tr>
+<tr><td>4. Examinations</td><td>Exam matrix/basic question selection, timer, auto-submit, grading and attempt review.</td><td>Timed mock exam is stable.</td></tr>
+<tr><td>5. Practical workflow</td><td>Starter-file download, learner upload, checklist grading and feedback.</td><td>Practical submissions can be assessed.</td></tr>
+<tr><td>6. Progress and reports</td><td>Topic accuracy, attempt history, dashboards and exports.</td><td>Learner and instructor reporting works.</td></tr>
+<tr><td>7. Advanced features</td><td>Adaptive practice, AI helper, Office-file checks, gamification and integrity logs.</td><td>Selected advanced features integrated.</td></tr>
+<tr><td>8. Finalization</td><td>Responsive testing, security checks, seed demo data, bug fixes, report and presentation.</td><td>Stable live demo and submission package.</td></tr></table>
+<h3>Git workflow</h3>
+<pre>main
+└── develop
+    ├── feature/identity-admin
+    ├── feature/question-bank
+    ├── feature/practice-exam
+    ├── feature/practical-submission
+    └── feature/progress-ai-analytics</pre>
+<p>Use small commits with clear messages, pull requests into <code>develop</code>, and merge to <code>main</code> only after integration testing. Never commit passwords, connection secrets, API keys or real learner data.</p>
+</section>
+
+<section id="testing">
+<h2>11. Essential Test Cases</h2>
+<table><tr><th>ID</th><th>Scenario</th><th>Expected result</th></tr>
+<tr><td>TC-01</td><td>Register with valid details.</td><td>Account is created with the default Learner role.</td></tr>
+<tr><td>TC-02</td><td>Register using an existing email/username.</td><td>Registration is rejected with a clear validation message.</td></tr>
+<tr><td>TC-03</td><td>Learner opens an Admin URL directly.</td><td>Access is denied or redirected; no protected data is exposed.</td></tr>
+<tr><td>TC-04</td><td>Instructor creates a question with no correct option.</td><td>Validation prevents publishing.</td></tr>
+<tr><td>TC-05</td><td>Learner practises a multiple-answer question.</td><td>All selected options are evaluated correctly and explanation is shown.</td></tr>
+<tr><td>TC-06</td><td>Learner exam time expires.</td><td>Server submits the attempt and grades saved answers.</td></tr>
+<tr><td>TC-07</td><td>Two requests start an exam simultaneously.</td><td>Only one active attempt is created.</td></tr>
+<tr><td>TC-08</td><td>Learner tries to view correct answers before submission.</td><td>Correct-answer data is not exposed.</td></tr>
+<tr><td>TC-09</td><td>Learner uploads an unsupported or oversized file.</td><td>Upload is rejected safely with a helpful message.</td></tr>
+<tr><td>TC-10</td><td>Instructor grades a submission from an unauthorized class.</td><td>Access is denied.</td></tr>
+<tr><td>TC-11</td><td>Learner reviews a completed attempt after question bank edits.</td><td>Historical question/answer snapshot remains consistent.</td></tr>
+<tr><td>TC-12</td><td>AI provider is unavailable or rate limit is exceeded.</td><td>Application handles the error gracefully and records usage status.</td></tr>
+<tr><td>TC-13</td><td>Open the application on desktop and mobile widths.</td><td>Navigation, forms, tables and exam controls remain usable.</td></tr></table>
+</section>
+
+<section id="report">
+<h2>12. Suggested Report and Presentation Structure</h2>
+<h3>Written report</h3>
+<ol><li>Introduction: background, problem, objectives and scope.</li><li>Requirements Analysis: actors, functional and non-functional requirements, use cases.</li><li>System Design: architecture, database ERD, activity/sequence diagrams and UI wireframes.</li><li>Implementation: technologies, key modules, validation, security and screenshots.</li><li>Testing and Results: test cases, results, limitations and evaluation.</li><li>Conclusion and Future Development.</li><li>References and AI/tool usage declaration.</li><li>Appendices: detailed task division, Git contribution evidence and demo guide.</li></ol>
+<h3>Presentation/demo flow</h3>
+<ol><li>Introduce the real-world problem and project objectives.</li><li>Show roles and the three layouts.</li><li>Admin/Instructor: create a topic, question and practical exercise.</li><li>Learner: practise questions and review instant explanations.</li><li>Learner: take a timed examination and view the result.</li><li>Learner/Instructor: submit and grade a practical task.</li><li>Show progress analytics, database design and selected advanced features.</li><li>Explain team contribution, limitations and answer questions.</li></ol>
+<div class="callout"><b>Evaluation focus:</b> Project functionality (30%), UI/UX (20%), presentation (20%), report (20%) and teamwork (10%). Keep evidence of individual commits and make sure every member can explain their own module and the overall workflow.</div>
+</section>
+<footer>Project implementation blueprint · Applied Informatics Practical Skills Training System with Quizzes</footer>
+</div>
+</body>
+</html>

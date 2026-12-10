@@ -1,0 +1,150 @@
+@using System.Globalization
+@using AppliedInformaticsTraining.Web.ViewModels.Progress
+@model LearnerDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    string W(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+    var maxDay = Math.Max(1, Model.Last14Days.Max(d => d.Answers));
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Welcome back, @(string.IsNullOrEmpty(Model.FullName) ? User.Identity?.Name : Model.FullName)</h2>
+        <p>Your learning progress at a glance. Only you can see this page.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="Progress" asp-action="Recommended">Recommended practice</a>
+        <a class="btn btn-outline-primary" asp-controller="Progress" asp-action="Index">Topic mastery</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Topics completed</div>
+        <div class="kpi-value">@Model.CompletedTopics / @Model.TotalTopics</div>
+        <div class="kpi-note">@Model.StartedTopics started</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Overall accuracy</div>
+        <div class="kpi-value">@W(Model.OverallAccuracy)%</div>
+        <div class="kpi-note">@Model.QuestionsAnswered questions answered</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Study streak</div>
+        <div class="kpi-value">@Model.StudyStreakDays day@(Model.StudyStreakDays == 1 ? "" : "s")</div>
+        <div class="kpi-note">Active on @Model.ActiveDaysLast30 of the last 30 days</div>
+    </div>
+    <div class="kpi-card kpi-violet">
+        <div class="kpi-label">Reviews due</div>
+        <div class="kpi-value">@Model.DueReviews</div>
+        <div class="kpi-note"><a asp-controller="Progress" asp-action="Recommended">Review missed questions</a></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <h3 class="panel-title">Topic accuracy <a class="small fw-normal" asp-controller="Progress" asp-action="Index">All topics</a></h3>
+            @if (Model.Topics.Count == 0)
+            {
+                <div class="empty-state">You have not answered any questions yet. Start with <a href="/Practice">Practice</a>.</div>
+            }
+            else
+            {
+                <div class="topic-list">
+                    @foreach (var t in Model.Topics)
+                    {
+                        <div class="topic-row">
+                            <div>
+                                <div class="name">@t.TopicName</div>
+                                <div class="meta">@t.ModuleName · @t.CorrectCount/@t.AnsweredCount correct · recent @W(t.RecentAccuracy)%</div>
+                            </div>
+                            <div>
+                                <div class="progress-ait @(t.Status == TopicStatus.Completed ? "is-complete" : t.Status == TopicStatus.Weak ? "is-weak" : "")"
+                                     role="progressbar" aria-valuenow="@W(t.Accuracy)" aria-valuemin="0" aria-valuemax="100" aria-label="Accuracy in @t.TopicName">
+                                    <span style="width:@W(t.Accuracy)%"></span>
+                                </div>
+                                <div class="meta text-end">@W(t.Accuracy)%</div>
+                            </div>
+                            <partial name="_TopicStatus" model="t.Status" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h3 class="panel-title">Last 14 days</h3>
+            <div class="bar-chart" role="img" aria-label="Questions answered per day over the last 14 days">
+                @foreach (var d in Model.Last14Days)
+                {
+                    var h = d.Answers * 100.0 / maxDay;
+                    var c = d.Answers == 0 ? 0 : d.Correct * 100.0 / d.Answers;
+                    <div class="bar" title="@d.Day.ToString("dd MMM"): @d.Answers answered, @d.Correct correct">
+                        <div class="total" style="height:@W(h)%"><div class="correct" style="height:@W(c)%"></div></div>
+                    </div>
+                }
+            </div>
+            <div class="bar-chart-labels">
+                @foreach (var d in Model.Last14Days) { <span>@d.Day.Day</span> }
+            </div>
+            <div class="legend mt-2">
+                <span><i style="background:#2563eb"></i>Correct</span>
+                <span><i style="background:#c7d7f5"></i>Answered</span>
+            </div>
+        </div>
+        <div class="panel">
+            <h3 class="panel-title">Focus next</h3>
+            @if (Model.WeakTopics.Count == 0)
+            {
+                <div class="empty-state">Nothing to recommend yet.</div>
+            }
+            else
+            {
+                foreach (var w in Model.WeakTopics)
+                {
+                    <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                        <div>
+                            <div class="fw-semibold">@w.TopicName</div>
+                            <div class="small text-muted">@w.Reason</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary" href="/Practice?topicId=@w.TopicId">Practise</a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel flush">
+            <h3 class="panel-title">Recent activity <a class="small fw-normal" asp-controller="Progress" asp-action="Activity">View all</a></h3>
+            <partial name="~/Views/Progress/_ActivityTable.cshtml" model="Model.RecentActivity" />
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h3 class="panel-title">Practical tasks</h3>
+            <p class="small text-muted mb-2">
+                @Model.PracticalGraded graded@(Model.PracticalAverage is { } avg ? $" · average {W(avg)}%" : "")
+            </p>
+            @if (Model.RecentPracticals.Count == 0)
+            {
+                <div class="empty-state">No graded practical work yet. <a href="/PracticalTask">Open practical tasks</a></div>
+            }
+            else
+            {
+                foreach (var p in Model.RecentPracticals)
+                {
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <div><div class="fw-semibold">@p.TopicName</div><div class="small text-muted">@p.OccurredAt.ToLocalTime().ToString("dd MMM yyyy")</div></div>
+                        <div class="fw-bold">@p.Score?.ToString("0.##") / @p.MaxScore?.ToString("0.##")</div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

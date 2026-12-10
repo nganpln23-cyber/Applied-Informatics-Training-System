@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
 </head>
 <body class="auth">
     <main class="auth-card">
@@ -14,6 +15,7 @@
             <span class="brand-mark">AI</span>
             <span>Applied Informatics Training</span>
         </a>
+        <partial name="_Flash" />
         @RenderBody()
     </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

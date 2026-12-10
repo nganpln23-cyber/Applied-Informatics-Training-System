@@ -1,0 +1,77 @@
+﻿@model AuditIndexViewModel
+@{
+    ViewData["Title"] = "Audit log";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Logs, new Dictionary<string, string?>
+    {
+        ["Search"] = f.Search,
+        ["Action"] = f.Action,
+        ["From"] = f.From?.ToString("yyyy-MM-dd"),
+        ["To"] = f.To?.ToString("yyyy-MM-dd")
+    });
+}
+
+<div class="page-header">
+    <div><h2>Audit log</h2><p>Sign-ins, account changes and content changes. Entries cannot be edited.</p></div>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="Search">Search</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="User, target or details" />
+        </div>
+        <div>
+            <label for="Action">Action</label>
+            <select id="Action" name="Action" class="form-select">
+                <option value="">All actions</option>
+                @foreach (var option in Model.ActionOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == f.Action)">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="From">From</label>
+            <input id="From" name="From" type="date" value="@(f.From?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div>
+            <label for="To">To</label>
+            <input id="To" name="To" type="date" value="@(f.To?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Logs.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">📜</div>No log entries match your filters.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait">
+                <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+                <tbody>
+                @foreach (var log in Model.Logs.Items)
+                {
+                    var warn = log.Action.Contains("failed", StringComparison.OrdinalIgnoreCase) || log.Action.Contains("blocked", StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td class="text-nowrap">@log.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</td>
+                        <td>@(log.UserName ?? "—")</td>
+                        <td><span class="badge-soft @(warn ? "badge-warn" : "badge-instructor")">@log.Action</span></td>
+                        <td>@(log.Target ?? "—")</td>
+                        <td>@(log.Details ?? "—")</td>
+                        <td class="text-nowrap text-muted">@(log.IpAddress ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

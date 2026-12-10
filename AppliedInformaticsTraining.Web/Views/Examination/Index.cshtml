@@ -1,0 +1,56 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model IReadOnlyList<ExamCardViewModel>
+@{
+    ViewData["Title"] = "Examinations";
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Mock examinations</h2>
+        <p>Timed exams with automatic grading. The timer runs on the server: when the time is up your saved answers are submitted automatically.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="History">My attempts</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel"><div class="empty-state">No exams are available yet.</div></div>
+}
+
+<div class="exam-grid">
+@foreach (var e in Model)
+{
+    <div class="panel exam-card">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3 class="panel-title mb-1">@e.Title</h3>
+            @if (e.ActiveAttemptId is not null) { <span class="badge-soft badge-warn">In progress</span> }
+            else if (e.EverPassed) { <span class="badge-soft badge-active">Passed</span> }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(e.Description)) { <p class="small text-muted mb-2">@e.Description</p> }
+        <ul class="exam-facts">
+            <li><strong>@e.QuestionCount</strong> questions</li>
+            <li><strong>@e.DurationMinutes</strong> minutes</li>
+            <li>Pass mark <strong>@e.PassScore.ToString("0.#")%</strong></li>
+            <li>Attempts <strong>@e.AttemptsUsed@(e.MaxAttempts is { } m ? " / " + m : "")</strong></li>
+            @if (e.BestScore is { } best) { <li>Best <strong>@best.ToString("0.##")%</strong></li> }
+        </ul>
+        @if (e.Topics.Count > 0) { <div class="small text-muted mb-2">Topics: @string.Join(", ", e.Topics)</div> }
+        <div class="mt-auto d-flex gap-2">
+            @if (e.ActiveAttemptId is { } active)
+            {
+                <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Resume</a>
+            }
+            else if (e.AttemptsLeft)
+            {
+                <a class="btn btn-primary" asp-action="Details" asp-route-id="@e.ExamId">Start</a>
+            }
+            else
+            {
+                <button class="btn btn-secondary" disabled>No attempts left</button>
+            }
+            @if (e.AttemptsUsed > 0) { <a class="btn btn-outline-secondary" asp-action="History" asp-route-ExamId="@e.ExamId">Results</a> }
+        </div>
+    </div>
+}
+</div>

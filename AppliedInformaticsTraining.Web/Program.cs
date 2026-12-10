@@ -1,22 +1,119 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using AppliedInformaticsTraining.Web.Data;
+using AppliedInformaticsTraining.Web.Helpers;
+using AppliedInformaticsTraining.Web.Middleware;
+using AppliedInformaticsTraining.Web.Models;
+using AppliedInformaticsTraining.Web.Services.Implementations;
+using AppliedInformaticsTraining.Web.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ---------- Database ----------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+// ---------- Identity (accounts, password hashing, roles) ----------
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Password rules from the blueprint: >= 8 chars, upper + lower + digit + symbol.
+    options.Password.RequiredLength = ValidationRules.PasswordMin;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    // Account lockout after repeated failed logins.
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+    // Unique e-mail; user name = letters, digits, dot, underscore only.
+    options.User.RequireUniqueEmail = true;
+    options.User.AllowedUserNameCharacters = ValidationRules.AllowedUserNameCharacters;
+
+    // No SMTP server in the course project, so e-mail confirmation is not required to sign in.
+    options.SignIn.RequireConfirmedAccount = false;
+})
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddClaimsPrincipalFactory<AppUserClaimsPrincipalFactory>()
+    .AddDefaultTokenProviders();
+
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest   // the "http" launch profile must still work locally
+    : CookieSecurePolicy.Always;
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.Name = "AIT.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
+
+// Re-validate the security stamp on every request so that deactivating a user or changing a role
+// takes effect immediately instead of when the cookie expires.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.Zero);
+
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = cookieSecurePolicy);
+
+// ---------- Authorization ----------
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AppPolicies.AdminArea, policy => policy.RequireRole(AppRoles.Admin))
+    .AddPolicy(AppPolicies.InstructorArea, policy => policy.RequireRole(AppRoles.Instructor));
+
+// ---------- MVC ----------
+builder.Services.AddControllersWithViews(options =>
+{
+    // CSRF protection for every POST/PUT/DELETE action.
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Every controller in the Admin / Instructor Areas is protected automatically.
+    options.Conventions.Add(new AreaAuthorizationConvention());
+});
+
+// ---------- Application services ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.AddScoped<IModuleService, ModuleService>();
+builder.Services.AddScoped<ITopicService, TopicService>();
+builder.Services.AddSingleton<IAppEmailSender, LoggingEmailSender>();
+
+// ---------- Question Bank ----------
+builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();
+builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
+builder.Services.AddScoped<IQuestionImageService, QuestionImageService>();
+
+// ---------- Progress, analytics, adaptive practice and AI assistant (Member 5) ----------
+builder.Services.Configure<ProgressOptions>(builder.Configuration.GetSection(ProgressOptions.SectionName));
+builder.Services.Configure<AIOptions>(builder.Configuration.GetSection(AIOptions.SectionName));
+builder.Services.AddScoped<IAdaptivePracticeService, AdaptivePracticeService>();
+builder.Services.AddScoped<IProgressService, ProgressService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddSingleton<AIClientProvider>();
+builder.Services.AddScoped<IAssistantService, AIService>();
+
+// ---------- Practice mode, examinations and automatic grading (Member 3) ----------
+builder.Services.Configure<ExamOptions>(builder.Configuration.GetSection(ExamOptions.SectionName));
+builder.Services.AddScoped<IGradingService, GradingService>();
+builder.Services.AddScoped<IExamGenerationService, ExamGenerationService>();
+builder.Services.AddScoped<IExamManagementService, ExamManagementService>();
+builder.Services.AddScoped<IExaminationService, ExaminationService>();
+builder.Services.AddScoped<IPracticeService, PracticeService>();
+builder.Services.AddHostedService<ExamExpiryBackgroundService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ---------- HTTP pipeline ----------
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -28,6 +125,8 @@ else
     app.UseHsts();
 }
 
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseRouting();
 
@@ -47,7 +146,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-app.MapRazorPages()
-   .WithStaticAssets();
+// Migrate the database, seed roles + first Administrator (+ demo data in Development).
+await DbInitializer.InitializeAsync(app.Services);
 
 app.Run();

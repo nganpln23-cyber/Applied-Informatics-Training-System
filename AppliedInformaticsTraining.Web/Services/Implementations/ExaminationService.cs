@@ -1,0 +1,450 @@
+using AppliedInformaticsTraining.Web.Data;
+using AppliedInformaticsTraining.Web.Helpers;
+using AppliedInformaticsTraining.Web.Models;
+using AppliedInformaticsTraining.Web.Services.Interfaces;
+using AppliedInformaticsTraining.Web.ViewModels.Exams;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace AppliedInformaticsTraining.Web.Services.Implementations;
+
+/// <summary>
+/// Learner examinations (Member 3). Rules enforced on the server:
+/// <list type="bullet">
+/// <item>Expiry = StartedAt + duration, fixed at start. The browser countdown is only a display.</item>
+/// <item>Answers are accepted until ExpiresAt + grace; after that the attempt is graded with what was saved.</item>
+/// <item>One active attempt per learner and exam (filtered unique index + retry on conflict).</item>
+/// <item>A submit "claims" the attempt with a conditional UPDATE, so a double submit grades only once.</item>
+/// <item>Correct-answer flags never leave the server before the attempt is graded.</item>
+/// </list>
+/// </summary>
+public class ExaminationService(
+    ApplicationDbContext db,
+    IExamGenerationService generation,
+    IGradingService grading,
+    IProgressService progress,
+    IAuditService audit,
+    IOptions<ExamOptions> options,
+    ILogger<ExaminationService> logger) : IExaminationService
+{
+    private readonly ExamOptions _opt = options.Value;
+    private const int PageSize = 15;
+
+    private TimeSpan Grace => TimeSpan.FromSeconds(Math.Max(0, _opt.SubmitGraceSeconds));
+
+    // ------------------------------------------------------------------ exam list
+
+    public async Task<IReadOnlyList<ExamCardViewModel>> GetAvailableExamsAsync(string learnerId, CancellationToken ct = default)
+    {
+        var exams = await db.Exams.AsNoTracking()
+            .Where(e => e.IsPublished)
+            .OrderBy(e => e.Title)
+            .Select(e => new
+            {
+                e.ExamId, e.Title, e.Description, e.DurationMinutes, e.QuestionCount, e.PassScore, e.MaxAttempts,
+                Topics = e.Rules.Select(r => r.Topic!.Name).Distinct().ToList(),
+                Attempts = e.Attempts.Where(a => a.LearnerId == learnerId)
+                    .Select(a => new { a.AttemptId, a.Status, a.Score, a.IsPassed, a.ExpiresAt }).ToList()
+            })
+            .ToListAsync(ct);
+
+        return exams.Select(e =>
+        {
+            var active = e.Attempts.FirstOrDefault(a => a.Status == ExamAttemptStatus.InProgress);
+            var graded = e.Attempts.Where(a => a.Status != ExamAttemptStatus.InProgress).ToList();
+            return new ExamCardViewModel
+            {
+                ExamId = e.ExamId,
+                Title = e.Title,
+                Description = e.Description,
+                DurationMinutes = e.DurationMinutes,
+                QuestionCount = e.QuestionCount,
+                PassScore = e.PassScore,
+                MaxAttempts = e.MaxAttempts,
+                AttemptsUsed = e.Attempts.Count,
+                BestScore = graded.Count == 0 ? null : graded.Max(a => a.Score),
+                EverPassed = graded.Any(a => a.IsPassed == true),
+                ActiveAttemptId = active?.AttemptId,
+                ActiveExpiresAt = active?.ExpiresAt,
+                Topics = e.Topics
+            };
+        }).ToList();
+    }
+
+    public async Task<ExamCardViewModel?> GetExamAsync(int examId, string learnerId, CancellationToken ct = default) =>
+        (await GetAvailableExamsAsync(learnerId, ct)).FirstOrDefault(e => e.ExamId == examId);
+
+    // ------------------------------------------------------------------ start
+
+    public async Task<(OperationResult Result, int AttemptId)> StartAsync(int examId, string learnerId, CancellationToken ct = default)
+    {
+        var exam = await db.Exams.AsNoTracking().Include(e => e.Rules)
+            .FirstOrDefaultAsync(e => e.ExamId == examId && e.IsPublished, ct);
+        if (exam is null)
+        {
+            return (OperationResult.Fail("This exam is not available."), 0);
+        }
+
+        // Resume the active attempt instead of starting a second one. If its time is over, grade it first.
+        var active = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.ExamId == examId && a.LearnerId == learnerId && a.Status == ExamAttemptStatus.InProgress)
+            .Select(a => new { a.AttemptId, a.ExpiresAt })
+            .FirstOrDefaultAsync(ct);
+        if (active is not null)
+        {
+            if (DateTime.UtcNow <= active.ExpiresAt + Grace)
+            {
+                return (OperationResult.Ok(), active.AttemptId);
+            }
+            await GradeAsync(active.AttemptId, auto: true, ct);
+        }
+
+        if (exam.MaxAttempts is { } max)
+        {
+            var used = await db.ExamAttempts.CountAsync(a => a.ExamId == examId && a.LearnerId == learnerId, ct);
+            if (used >= max)
+            {
+                return (OperationResult.Fail($"You have used all {max} attempt(s) for this exam."), 0);
+            }
+        }
+
+        var (generated, questions) = await generation.GenerateAsync(exam, ct);
+        if (!generated.Succeeded)
+        {
+            return (generated, 0);
+        }
+
+        var now = DateTime.UtcNow;
+        var attempt = new ExamAttempt
+        {
+            ExamId = exam.ExamId,
+            LearnerId = learnerId,
+            StartedAt = now,
+            ExpiresAt = now.AddMinutes(exam.DurationMinutes),
+            DurationMinutes = exam.DurationMinutes,
+            PassScore = exam.PassScore,
+            TotalQuestions = questions.Count,
+            Status = ExamAttemptStatus.InProgress,
+            Questions = questions
+        };
+
+        // Attempt + its questions + options are written in one transaction (SaveChanges is atomic).
+        db.ExamAttempts.Add(attempt);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            // Another request started the same exam at the same moment: use the attempt it created.
+            db.ChangeTracker.Clear();
+            var existing = await db.ExamAttempts.AsNoTracking()
+                .Where(a => a.ExamId == examId && a.LearnerId == learnerId && a.Status == ExamAttemptStatus.InProgress)
+                .Select(a => a.AttemptId)
+                .FirstOrDefaultAsync(ct);
+            return existing > 0
+                ? (OperationResult.Ok(), existing)
+                : (OperationResult.Fail("The exam could not be started. Please try again."), 0);
+        }
+
+        await audit.LogAsync(ExamAuditActions.AttemptStarted, $"Attempt #{attempt.AttemptId}", exam.Title);
+        return (OperationResult.Ok(), attempt.AttemptId);
+    }
+
+    private static bool IsUniqueViolation(DbUpdateException ex) =>
+        ex.InnerException is SqlException { Number: 2601 or 2627 };
+
+    // ------------------------------------------------------------------ take
+
+    public async Task<ExamTakeViewModel?> GetTakeModelAsync(int attemptId, string learnerId, CancellationToken ct = default)
+    {
+        var head = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId)
+            .Select(a => new { a.AttemptId, a.ExamId, a.Exam!.Title, a.StartedAt, a.ExpiresAt, a.Status, a.PassScore })
+            .FirstOrDefaultAsync(ct);
+        if (head is null)
+        {
+            return null;
+        }
+
+        if (head.Status == ExamAttemptStatus.InProgress && DateTime.UtcNow > head.ExpiresAt + Grace)
+        {
+            await GradeAsync(attemptId, auto: true, ct);
+            return new ExamTakeViewModel { AttemptId = attemptId, ExamId = head.ExamId, IsFinished = true };
+        }
+        if (head.Status != ExamAttemptStatus.InProgress)
+        {
+            return new ExamTakeViewModel { AttemptId = attemptId, ExamId = head.ExamId, IsFinished = true };
+        }
+
+        // Note: AttemptQuestionOption.IsCorrect is NOT projected - the browser never receives it.
+        var questions = await db.AttemptQuestions.AsNoTracking()
+            .Where(q => q.AttemptId == attemptId)
+            .OrderBy(q => q.DisplayOrder)
+            .Select(q => new TakeQuestionViewModel(q.AttemptQuestionId, q.DisplayOrder, q.Content, q.ImagePath, q.QuestionType,
+                q.Options.OrderBy(o => o.DisplayOrder).Select(o => new TakeOptionViewModel(o.AttemptQuestionOptionId, o.Content)).ToList(),
+                q.Answers.Select(a => a.AttemptQuestionOptionId).ToList()))
+            .ToListAsync(ct);
+
+        return new ExamTakeViewModel
+        {
+            AttemptId = head.AttemptId,
+            ExamId = head.ExamId,
+            ExamTitle = head.Title,
+            StartedAt = head.StartedAt,
+            ExpiresAt = head.ExpiresAt,
+            RemainingSeconds = Remaining(head.ExpiresAt),
+            AutoSaveSeconds = Math.Clamp(_opt.AutoSaveSeconds, 5, 120),
+            PassScore = head.PassScore,
+            Questions = questions
+        };
+    }
+
+    private static int Remaining(DateTime expiresAt) => (int)Math.Max(0, Math.Ceiling((expiresAt - DateTime.UtcNow).TotalSeconds));
+
+    // ------------------------------------------------------------------ save answers
+
+    public async Task<SaveAnswerResult> SaveAnswersAsync(int attemptId, string learnerId, IReadOnlyDictionary<int, int[]> answers,
+        CancellationToken ct = default)
+    {
+        var head = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId)
+            .Select(a => new { a.Status, a.ExpiresAt })
+            .FirstOrDefaultAsync(ct);
+        if (head is null)
+        {
+            return new SaveAnswerResult(false, false, 0, "Attempt not found.");
+        }
+        if (head.Status != ExamAttemptStatus.InProgress)
+        {
+            return new SaveAnswerResult(false, true, 0, "This attempt has already been submitted.");
+        }
+        if (DateTime.UtcNow > head.ExpiresAt + Grace)
+        {
+            await GradeAsync(attemptId, auto: true, ct);
+            return new SaveAnswerResult(false, true, 0, "Time is up. Your saved answers have been submitted.");
+        }
+
+        var error = await WriteAnswersAsync(attemptId, answers, ct);
+        return error is null
+            ? new SaveAnswerResult(true, false, Remaining(head.ExpiresAt))
+            : new SaveAnswerResult(false, false, Remaining(head.ExpiresAt), error);
+    }
+
+    /// <summary>Replaces the selections of the given attempt questions. Returns an error message or null.</summary>
+    private async Task<string?> WriteAnswersAsync(int attemptId, IReadOnlyDictionary<int, int[]> answers, CancellationToken ct)
+    {
+        if (answers.Count == 0)
+        {
+            return null;
+        }
+
+        var questionIds = answers.Keys.ToList();
+        var questions = await db.AttemptQuestions
+            .Where(q => q.AttemptId == attemptId && questionIds.Contains(q.AttemptQuestionId))
+            .Include(q => q.Options)
+            .Include(q => q.Answers)
+            .ToListAsync(ct);
+
+        if (questions.Count != questionIds.Count)
+        {
+            return "One of the answers does not belong to this attempt.";
+        }
+
+        var now = DateTime.UtcNow;
+        foreach (var q in questions)
+        {
+            var selected = (answers[q.AttemptQuestionId] ?? []).Distinct().ToList();
+            var validIds = q.Options.Select(o => o.AttemptQuestionOptionId).ToHashSet();
+            if (selected.Any(id => !validIds.Contains(id)))
+            {
+                return $"Question {q.DisplayOrder}: invalid option.";
+            }
+            if (q.QuestionType == QuestionType.SingleChoice && selected.Count > 1)
+            {
+                return $"Question {q.DisplayOrder}: choose only one option.";
+            }
+
+            var current = q.Answers.Select(a => a.AttemptQuestionOptionId).ToHashSet();
+            if (current.SetEquals(selected))
+            {
+                continue;
+            }
+
+            db.AttemptAnswers.RemoveRange(q.Answers.Where(a => !selected.Contains(a.AttemptQuestionOptionId)));
+            foreach (var id in selected.Where(id => !current.Contains(id)))
+            {
+                db.AttemptAnswers.Add(new AttemptAnswer { AttemptQuestionId = q.AttemptQuestionId, AttemptQuestionOptionId = id, SelectedAt = now });
+            }
+            q.AnsweredAt = selected.Count > 0 ? now : null;
+        }
+
+        await db.SaveChangesAsync(ct);
+        return null;
+    }
+
+    // ------------------------------------------------------------------ submit + grade
+
+    public async Task<OperationResult> SubmitAsync(int attemptId, string learnerId, IReadOnlyDictionary<int, int[]>? answers,
+        CancellationToken ct = default)
+    {
+        var head = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId)
+            .Select(a => new { a.Status, a.ExpiresAt })
+            .FirstOrDefaultAsync(ct);
+        if (head is null)
+        {
+            return OperationResult.Fail("Attempt not found.");
+        }
+        if (head.Status != ExamAttemptStatus.InProgress)
+        {
+            return OperationResult.Ok(); // already graded (double submit) - just show the result
+        }
+
+        var late = DateTime.UtcNow > head.ExpiresAt + Grace;
+        if (!late && answers is { Count: > 0 })
+        {
+            var error = await WriteAnswersAsync(attemptId, answers, ct);
+            if (error is not null)
+            {
+                return OperationResult.Fail(error);
+            }
+        }
+
+        await GradeAsync(attemptId, auto: late, ct);
+        return OperationResult.Ok();
+    }
+
+    public async Task<int> AutoSubmitExpiredAsync(CancellationToken ct = default)
+    {
+        var limit = DateTime.UtcNow - Grace;
+        var expired = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.Status == ExamAttemptStatus.InProgress && a.ExpiresAt < limit)
+            .OrderBy(a => a.ExpiresAt)
+            .Select(a => a.AttemptId)
+            .Take(50)
+            .ToListAsync(ct);
+
+        var count = 0;
+        foreach (var id in expired)
+        {
+            try
+            {
+                if (await GradeAsync(id, auto: true, ct))
+                {
+                    count++;
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Auto-submit failed for exam attempt {AttemptId}", id);
+                db.ChangeTracker.Clear();
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Grades one attempt exactly once. The conditional UPDATE (Status = InProgress -> final status) is the lock:
+    /// when two requests submit together only one of them changes a row and goes on to grade.
+    /// </summary>
+    private async Task<bool> GradeAsync(int attemptId, bool auto, CancellationToken ct)
+    {
+        db.ChangeTracker.Clear();
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var now = DateTime.UtcNow;
+            var finalStatus = auto ? ExamAttemptStatus.AutoSubmitted : ExamAttemptStatus.Submitted;
+
+            var claimed = await db.ExamAttempts
+                .Where(a => a.AttemptId == attemptId && a.Status == ExamAttemptStatus.InProgress)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(a => a.Status, finalStatus)
+                    .SetProperty(a => a.SubmittedAt, a => (DateTime?)(a.ExpiresAt < now ? a.ExpiresAt : now)), ct);
+            if (claimed == 0)
+            {
+                await tx.RollbackAsync(ct);
+                return false;
+            }
+
+            var attempt = await db.ExamAttempts
+                .Include(a => a.Exam)
+                .Include(a => a.Questions).ThenInclude(q => q.Options)
+                .Include(a => a.Questions).ThenInclude(q => q.Answers)
+                .AsSplitQuery()
+                .FirstAsync(a => a.AttemptId == attemptId, ct);
+
+            var results = new List<QuestionResultInput>(attempt.Questions.Count);
+            foreach (var q in attempt.Questions)
+            {
+                var correct = q.Options.Where(o => o.IsCorrect).Select(o => o.AttemptQuestionOptionId).ToList();
+                var selected = q.Answers.Select(a => a.AttemptQuestionOptionId).ToList();
+                q.IsCorrect = grading.IsCorrect(q.QuestionType, correct, selected);
+                results.Add(new QuestionResultInput(q.QuestionId, q.IsCorrect.Value));
+            }
+
+            var score = grading.CalculateScore(results.Count(r => r.IsCorrect), attempt.Questions.Count, attempt.PassScore);
+            attempt.CorrectCount = score.CorrectCount;
+            attempt.Score = score.Score;
+            attempt.IsPassed = score.IsPassed;
+            await db.SaveChangesAsync(ct);
+
+            // Member 5 integration: one learning activity per question, linked to this attempt.
+            await progress.RecordQuestionResultsAsync(attempt.LearnerId, LearningActivitySource.Exam, results,
+                sourceRefId: attempt.AttemptId, ct: ct);
+
+            await tx.CommitAsync(ct);
+
+            await audit.LogAsync(auto ? ExamAuditActions.AttemptAutoSubmitted : ExamAuditActions.AttemptSubmitted,
+                $"Attempt #{attempt.AttemptId}",
+                $"{attempt.Exam!.Title}: {score.CorrectCount}/{score.TotalQuestions} ({score.Score}%)"
+                + (attempt.TabSwitchCount > 0 ? $", tab hidden {attempt.TabSwitchCount}x" : ""),
+                userId: auto ? attempt.LearnerId : null);
+            return true;
+        });
+    }
+
+    // ------------------------------------------------------------------ result + history
+
+    public async Task<AttemptReviewViewModel?> GetResultAsync(int attemptId, string learnerId, CancellationToken ct = default)
+    {
+        var owns = await db.ExamAttempts.AsNoTracking().AnyAsync(a => a.AttemptId == attemptId && a.LearnerId == learnerId, ct);
+        return owns ? await AttemptReviewBuilder.BuildAsync(db, attemptId, forStaff: false, ct) : null;
+    }
+
+    public async Task<AttemptHistoryViewModel> GetHistoryAsync(string learnerId, AttemptListFilter filter, CancellationToken ct = default)
+    {
+        var query = db.ExamAttempts.AsNoTracking().Where(a => a.LearnerId == learnerId);
+        if (filter.ExamId is { } examId)
+        {
+            query = query.Where(a => a.ExamId == examId);
+        }
+        if (filter.Status is { } status)
+        {
+            query = query.Where(a => a.Status == status);
+        }
+
+        var rows = query.OrderByDescending(a => a.StartedAt).Select(a => new AttemptRow(a.AttemptId, a.ExamId, a.Exam!.Title,
+            a.Learner!.FullName, a.StartedAt, a.SubmittedAt, a.Status, a.TotalQuestions, a.CorrectCount, a.Score, a.IsPassed,
+            a.TabSwitchCount));
+        var page = await PaginatedList<AttemptRow>.CreateAsync(rows, filter.Page, PageSize);
+
+        var exams = await db.ExamAttempts.AsNoTracking().Where(a => a.LearnerId == learnerId)
+            .Select(a => new { a.ExamId, a.Exam!.Title }).Distinct().OrderBy(e => e.Title).ToListAsync(ct);
+
+        return new AttemptHistoryViewModel
+        {
+            Filter = filter,
+            Items = page.Map(r => r.ToViewModel()),
+            Exams = exams.Select(e => (e.ExamId, e.Title)).ToList()
+        };
+    }
+
+    public async Task LogTabHiddenAsync(int attemptId, string learnerId, CancellationToken ct = default) =>
+        await db.ExamAttempts
+            .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId && a.Status == ExamAttemptStatus.InProgress)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.TabSwitchCount, a => a.TabSwitchCount + 1), ct);
+}

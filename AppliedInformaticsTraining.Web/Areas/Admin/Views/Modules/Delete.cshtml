@@ -1,0 +1,21 @@
+﻿@model ModuleDetailsViewModel
+@{
+    ViewData["Title"] = "Delete module";
+}
+
+<div class="page-header"><div><h2>Delete module</h2></div></div>
+
+<div class="panel form-card">
+    <div class="flash flash-error">⚠ <span>Are you sure you want to permanently delete <strong>@Model.Name</strong>? This cannot be undone.</span></div>
+    @if (Model.Topics.Count > 0)
+    {
+        <div class="flash flash-info">ℹ <span>This module still has @Model.Topics.Count topic(s) and cannot be deleted until they are removed. You can deactivate it instead.</span></div>
+    }
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.ModuleId" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger" disabled="@(Model.Topics.Count > 0)">Delete module</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

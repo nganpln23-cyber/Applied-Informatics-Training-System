@@ -1,8 +1,49 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using AppliedInformaticsTraining.Web.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppliedInformaticsTraining.Web.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+/// <summary>The single shared DbContext of the team. Add new DbSet properties here (do not create another context).</summary>
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
 {
+    public DbSet<Module> Modules => Set<Module>();
+    public DbSet<Topic> Topics => Set<Topic>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Question> Questions => Set<Question>();
+    public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
+
+    // Member 5: progress, adaptive practice and AI usage.
+    public DbSet<LearningActivity> LearningActivities => Set<LearningActivity>();
+    public DbSet<LearnerTopicProgress> LearnerTopicProgress => Set<LearnerTopicProgress>();
+    public DbSet<ReviewItem> ReviewItems => Set<ReviewItem>();
+    public DbSet<AIUsageLog> AIUsageLogs => Set<AIUsageLog>();
+
+    // Member 3: practice mode, exams, attempts and grading.
+    public DbSet<Exam> Exams => Set<Exam>();
+    public DbSet<ExamTopicRule> ExamTopicRules => Set<ExamTopicRule>();
+    public DbSet<ExamAttempt> ExamAttempts => Set<ExamAttempt>();
+    public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+    public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
+    public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Picks up every IEntityTypeConfiguration<T> in Data/Configurations (all members).
+        builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        // Safety rule for the whole team: deleting a Module or Topic must never silently cascade-delete
+        // questions, exercises or attempts that reference it. Referenced rows block the delete instead.
+        foreach (var foreignKey in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+        {
+            var principal = foreignKey.PrincipalEntityType.ClrType;
+            if (principal == typeof(Topic) || principal == typeof(Module))
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
+    }
 }

@@ -1,0 +1,70 @@
+﻿@model UserEditViewModel
+@{
+    ViewData["Title"] = "Edit user";
+}
+
+<div class="page-header">
+    <div><h2>Edit user</h2><p>@@@Model.UserName</p></div>
+    <div class="d-flex gap-2">
+        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Reset password</a>
+        @if (Model.IsLockedOut)
+        {
+            <form asp-action="Unlock" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@(Url.Action("Edit", new { id = Model.Id }))" />
+                <button type="submit" class="btn btn-outline-danger">Unlock account</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="panel form-card">
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Username</label>
+                <input class="form-control" value="@Model.UserName" disabled />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select" asp-items="@(AppRoles.All.Select(r => new SelectListItem(r, r)))"></select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+                <div class="form-hint">Changing the role signs the user out so it takes effect immediately.</div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                    <span asp-validation-for="IsActive" class="text-danger d-block"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

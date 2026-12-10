@@ -1,0 +1,61 @@
+@using System.Globalization
+@using AppliedInformaticsTraining.Web.ViewModels.Progress
+@model TopicMasteryViewModel
+@{
+    ViewData["Title"] = "My Progress";
+    string W(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Topic mastery</h2>
+        <p>
+            A topic is completed when you reach <strong>@W(Model.CompletionAccuracy)%</strong> accuracy over at least
+            <strong>@Model.MinAnswersForCompletion</strong> answers. A topic needs review when your recent accuracy drops below
+            <strong>@W(Model.WeakAccuracy)%</strong>.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Activity">Activity history</a>
+        <a class="btn btn-primary" asp-action="Recommended">Recommended practice</a>
+    </div>
+</div>
+
+@if (Model.Modules.Count == 0)
+{
+    <div class="panel"><div class="empty-state">No modules are available yet.</div></div>
+}
+@foreach (var m in Model.Modules)
+{
+    <div class="panel">
+        <h3 class="panel-title">@m.ModuleName <span class="small fw-normal text-muted">@m.CompletedTopics of @m.Topics.Count topics completed</span></h3>
+        <div class="table-responsive">
+            <table class="table table-ait mb-0">
+                <thead><tr><th>Topic</th><th style="width:220px">Progress to completion</th><th>Accuracy</th><th>Recent</th><th>Answers</th><th>Practical</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var t in m.Topics)
+                {
+                    <tr>
+                        <td class="fw-semibold">@t.TopicName
+                            @if (t.LastActivityAt is { } last) { <div class="small text-muted fw-normal">Last activity @last.ToLocalTime().ToString("dd MMM yyyy")</div> }
+                        </td>
+                        <td>
+                            <div class="progress-ait @(t.Status == TopicStatus.Completed ? "is-complete" : t.Status == TopicStatus.Weak ? "is-weak" : "")"
+                                 role="progressbar" aria-valuenow="@W(t.CompletionPercent)" aria-valuemin="0" aria-valuemax="100" aria-label="Progress in @t.TopicName">
+                                <span style="width:@W(t.CompletionPercent)%"></span>
+                            </div>
+                            <div class="small text-muted">@W(t.CompletionPercent)%</div>
+                        </td>
+                        <td>@(t.AnsweredCount == 0 ? "—" : W(t.Accuracy) + "%")</td>
+                        <td>@(t.AnsweredCount == 0 ? "—" : W(t.RecentAccuracy) + "%")</td>
+                        <td>@t.CorrectCount / @t.AnsweredCount</td>
+                        <td>@(t.PracticalAverage is { } pa ? $"{W(pa)}% ({t.PracticalCount})" : "—")</td>
+                        <td><partial name="_TopicStatus" model="t.Status" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

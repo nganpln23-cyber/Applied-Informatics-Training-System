@@ -1,0 +1,88 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model ExamTakeViewModel
+@{
+    ViewData["Title"] = Model.ExamTitle;
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+
+<div id="exam" class="exam-layout" data-attempt-id="@Model.AttemptId" data-remaining="@Model.RemainingSeconds"
+     data-autosave="@Model.AutoSaveSeconds" data-total="@Model.Questions.Count">
+
+    <div class="exam-main">
+        @foreach (var q in Model.Questions)
+        {
+            var multi = q.QuestionType == QuestionType.MultipleChoice;
+            <section class="panel exam-question" id="q@(q.Number)" data-aq="@q.AttemptQuestionId" data-number="@q.Number" hidden="@(q.Number != 1)">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="fw-semibold">Question @q.Number of @Model.Questions.Count</div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="badge-soft">@(multi ? "Choose all that apply" : "Choose one")</span>
+                        <label class="small"><input type="checkbox" class="flag-toggle" /> Flag for review</label>
+                    </div>
+                </div>
+                <div class="question-text">@q.Content</div>
+                @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Question image" class="question-image" /> }
+                <fieldset class="answer-options">
+                    <legend class="visually-hidden">Answer options for question @q.Number</legend>
+                    @foreach (var o in q.Options)
+                    {
+                        <label class="answer-option">
+                            <input type="@(multi ? "checkbox" : "radio")" name="aq-@q.AttemptQuestionId" value="@o.OptionId"
+                                   checked="@q.SelectedOptionIds.Contains(o.OptionId)" />
+                            <span>@o.Content</span>
+                        </label>
+                    }
+                </fieldset>
+                <div class="d-flex justify-content-between mt-3">
+                    <button type="button" class="btn btn-outline-secondary" data-go="@(q.Number - 1)" disabled="@(q.Number == 1)">Previous</button>
+                    @if (q.Number < Model.Questions.Count)
+                    {
+                        <button type="button" class="btn btn-primary" data-go="@(q.Number + 1)">Next</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primary" data-submit>Finish and submit</button>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <aside class="exam-side panel">
+        <div class="exam-timer" role="timer" aria-live="off">
+            <div class="small text-muted">Time remaining</div>
+            <div id="timer" class="timer-value">--:--</div>
+        </div>
+        <div class="small text-muted mb-1">Answered <strong id="answered-count">0</strong> / @Model.Questions.Count</div>
+        <div id="save-status" class="small text-muted mb-2" aria-live="polite">All answers saved</div>
+        <nav class="question-palette" aria-label="Questions">
+            @foreach (var q in Model.Questions)
+            {
+                <button type="button" class="palette-btn" data-go="@q.Number" aria-label="Go to question @q.Number">@q.Number</button>
+            }
+        </nav>
+        <div class="small text-muted my-2"><span class="legend-box answered"></span> answered <span class="legend-box flagged ms-2"></span> flagged</div>
+        <button type="button" class="btn btn-primary w-100" data-submit>Submit exam</button>
+
+        <form id="submit-form" asp-action="Submit" asp-route-id="@Model.AttemptId" method="post" hidden>
+            <input type="hidden" name="answersJson" id="answersJson" />
+        </form>
+    </aside>
+</div>
+
+<div class="modal fade" id="confirm-submit" tabindex="-1" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="confirm-title">Submit your exam?</h5></div>
+            <div class="modal-body"><p id="confirm-text" class="mb-0"></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep working</button>
+                <button type="button" class="btn btn-primary" id="confirm-yes">Submit now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/exam.js" asp-append-version="true"></script>
+}

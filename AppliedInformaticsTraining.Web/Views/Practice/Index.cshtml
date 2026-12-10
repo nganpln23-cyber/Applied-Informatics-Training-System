@@ -1,0 +1,65 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Practice
+@model PracticeCatalogViewModel
+@{
+    ViewData["Title"] = "Practice";
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Practice by module and topic</h2>
+        <p>Answer questions at your own pace. Each answer is checked immediately and the explanation is shown. Practice results count towards your topic progress.</p>
+    </div>
+    <a class="btn btn-primary" href="/Practice?mode=review">
+        Recommended set @if (Model.DueReviews > 0) { <span class="badge bg-light text-primary ms-1">@Model.DueReviews due</span> }
+    </a>
+</div>
+
+@if (Model.Modules.Count == 0)
+{
+    <div class="panel"><div class="empty-state">No modules are available yet.</div></div>
+}
+
+@foreach (var m in Model.Modules)
+{
+    <div class="panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <h3 class="panel-title mb-0">@m.Name</h3>
+                @if (!string.IsNullOrWhiteSpace(m.Description)) { <div class="small text-muted">@m.Description</div> }
+            </div>
+            @if (m.QuestionCount > 0)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="/Practice?moduleId=@m.ModuleId&count=@Model.DefaultSetSize">Mixed practice (@m.QuestionCount questions)</a>
+            }
+        </div>
+        <div class="topic-grid">
+            @foreach (var t in m.Topics)
+            {
+                <div class="topic-card @(t.QuestionCount == 0 ? "is-empty" : "")">
+                    <div class="fw-semibold">@t.Name</div>
+                    <div class="small text-muted">@t.QuestionCount question(s)
+                        @if (t.Accuracy is { } acc) { <text>· your accuracy @acc.ToString("0.#")% (@t.AnsweredCount answers)</text> }
+                    </div>
+                    @if (t.QuestionCount > 0)
+                    {
+                        <form method="get" action="/Practice" class="d-flex gap-2 mt-2">
+                            <input type="hidden" name="topicId" value="@t.TopicId" />
+                            <select name="count" class="form-select form-select-sm w-auto" aria-label="Number of questions">
+                                @foreach (var n in new[] { 5, 10, 20 }.Where(n => n <= Math.Max(5, t.QuestionCount)))
+                                {
+                                    <option value="@n" selected="@(n == Model.DefaultSetSize)">@n</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-primary" type="submit">Start</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="small text-muted mt-2">No published questions yet.</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -1,3 +1,9 @@
+@{
+    var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
+    string Active(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var onDashboard = path.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
+                      || path.StartsWith("/Admin/Dashboard", StringComparison.OrdinalIgnoreCase);
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +13,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="dashboard">
@@ -17,15 +24,17 @@
             <span>Applied Informatics<small>Administrator</small></span>
         </a>
         <nav class="sidebar-nav">
-            <a href="/Admin">Dashboard</a>
-            <a href="/Admin/Users">Users</a>
-            <a href="/Admin/Modules">Modules</a>
-            <a href="/Admin/Topics">Topics</a>
-            <a href="/Admin/QuestionBank">Question Bank</a>
-            <a href="/Admin/Exams">Exams</a>
-            <a href="/Admin/Classes">Classes</a>
-            <a href="/Admin/Reports">Reports</a>
-            <a href="/Admin/Settings">Settings</a>
+            <a class="@(onDashboard ? "active" : "")" href="/Admin">Dashboard</a>
+            <a class="@Active("/Admin/Users")" href="/Admin/Users">Users</a>
+            <a class="@Active("/Admin/Modules")" href="/Admin/Modules">Modules</a>
+            <a class="@Active("/Admin/Topics")" href="/Admin/Topics">Topics</a>
+            <a class="@Active("/Admin/QuestionBank")" href="/Admin/QuestionBank">Question Bank</a>
+            <a class="@Active("/Admin/Exams")" href="/Admin/Exams">Exams</a>
+            <a class="@Active("/Admin/Classes")" href="/Admin/Classes">Classes</a>
+            <a class="@Active("/Admin/Reports")" href="/Admin/Reports">Reports</a>
+            <a class="@Active("/Admin/AuditLogs")" href="/Admin/AuditLogs">Audit Log</a>
+            <a class="@Active("/Admin/AiUsage")" href="/Admin/AiUsage">AI Usage</a>
+            <a class="@Active("/Admin/Settings")" href="/Admin/Settings">Settings</a>
         </nav>
     </aside>
     <div class="main">
@@ -35,6 +44,7 @@
             <partial name="_LoginPartial" />
         </header>
         <main role="main" class="content">
+            <partial name="_Flash" />
             @RenderBody()
         </main>
     </div>
