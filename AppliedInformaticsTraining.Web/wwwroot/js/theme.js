@@ -1,4 +1,4 @@
-// AIT theme: dark mode, collapsible sidebar, page progress bar, scroll reveal, counters, parallax, tilt and tabs.
+// AIT theme: collapsible sidebar, page progress bar, scroll reveal, counters, parallax, tilt and tabs.
 // Progressive enhancement only: every page works the same without this file.
 (function () {
     'use strict';
@@ -6,16 +6,6 @@
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { } }
     function all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
-
-    // ---- Dark / light mode ----
-    document.addEventListener('click', function (e) {
-        var btn = e.target.closest && e.target.closest('[data-theme-toggle]');
-        if (!btn) return;
-        var dark = root.getAttribute('data-bs-theme') !== 'dark';
-        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
-        store('ait-theme', dark ? 'dark' : 'light');
-        btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
-    });
 
     // ---- Collapsible sidebar (desktop) ----
     document.addEventListener('click', function (e) {

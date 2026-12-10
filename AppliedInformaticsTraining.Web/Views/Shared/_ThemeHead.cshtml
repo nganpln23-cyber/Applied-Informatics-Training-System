@@ -1,9 +1,9 @@
-@* Shared <head> part of every layout: saved theme applied before first paint, fonts and the CSS stack. *@
+@* Shared <head> part of every layout: restores the sidebar state before first paint, fonts and the CSS stack.
+   The site uses a single light theme (white + Office blue). *@
 <script>
     (function () {
         try {
-            var t = localStorage.getItem('ait-theme');
-            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-bs-theme', 'dark');
+            localStorage.removeItem('ait-theme');
             if (localStorage.getItem('ait-sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed');
         } catch (e) { }
     })();
