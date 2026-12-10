@@ -20,19 +20,22 @@ Solution: `AppliedInformaticsTraining.sln`, single web project `AppliedInformati
 ## Start of every session
 
 1. `git fetch --all --prune`
-2. `git checkout feature/practice-exam`
-3. Merge any new work from teammates: `git merge origin/feature/identity-admin origin/feature/question-bank origin/feature/progress-ai-analytics`
+2. `git checkout integration/all-members` && `git pull`
+3. Merge any new work from teammates: `git merge origin/feature/identity-admin origin/feature/question-bank origin/feature/practice-exam origin/feature/practical-submission origin/feature/progress-ai-analytics` (resolve conflicts, keep the shared DbContext, regenerate migrations if needed)
    (M4's branch is based on old `main` and conflicts in migrations - integrate it on `develop`, see Member 5 doc).
 4. `dotnet build`, then continue from "Status / next steps" below and update that section when done.
 
 ## Git rules (mandatory)
 
-- Commit identity for this repo: `user.name = quocvinh10102005-debug`, `user.email = quocvinh10102005@gmail.com`
-  (set with `git config` in this repo, not global).
+- Commit identity for this repo (since 2026-12-10, requested by the user): `user.name = nganpln23-cyber`,
+  `user.email = nganpln23@uef.edu.vn` (set with `git config` in this repo, not global).
+  Earlier Member 3 commits were made as `quocvinh10102005-debug`; do not rewrite them.
+- **Every update is committed and pushed to `integration/all-members`** (work on that branch, then
+  `git push origin integration/all-members`). Fetch and merge teammates' feature branches into it first.
 - **Never add `Co-Authored-By: Claude ...`, "Generated with Claude Code" or any Claude/AI attribution** to commit
   messages or PR descriptions. Commits must look like normal commits by the author above.
 - Commit messages: `feat(practice-exam): ...`, `fix(practice-exam): ...`, `docs: ...`.
-- Push only `feature/practice-exam`; open PRs into `develop`. Never force-push shared branches without the team agreeing.
+- Do not push other branches unless the user asks. Never force-push shared branches without the user's explicit request.
 - Never commit secrets (connection strings with passwords, AI keys) - use User Secrets.
 
 ## Reports after every push / finished task (mandatory)
