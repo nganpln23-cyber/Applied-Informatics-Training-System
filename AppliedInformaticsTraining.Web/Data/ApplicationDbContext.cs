@@ -20,6 +20,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ReviewItem> ReviewItems => Set<ReviewItem>();
     public DbSet<AIUsageLog> AIUsageLogs => Set<AIUsageLog>();
 
+    // Member 3: practice mode, exams, attempts and grading.
+    public DbSet<Exam> Exams => Set<Exam>();
+    public DbSet<ExamTopicRule> ExamTopicRules => Set<ExamTopicRule>();
+    public DbSet<ExamAttempt> ExamAttempts => Set<ExamAttempt>();
+    public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+    public DbSet<AttemptQuestionOption> AttemptQuestionOptions => Set<AttemptQuestionOption>();
+    public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

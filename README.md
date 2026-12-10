@@ -153,6 +153,8 @@ main
 
 Member 5's module, its configuration and the calls Members 3 and 4 must make after grading are described in [docs/Member5-Progress-Analytics-AI.md](docs/Member5-Progress-Analytics-AI.md).
 
+Member 3's module (practice mode, exam matrix, timed exams, grading, attempt history) is described in [docs/Member3-Practice-Exam.md](docs/Member3-Practice-Exam.md).
+
 Branch renames from the previous project:
 
 | Old branch | New branch | Owner |

@@ -39,6 +39,7 @@ public static class DbInitializer
         if (config.GetValue<bool>("Seed:DemoData"))
         {
             await SeedDemoDataAsync(db, userManager, config, logger);
+            await ExamDemoSeeder.SeedAsync(db, userManager, logger); // Member 3: demo questions + mock exam
         }
     }
 

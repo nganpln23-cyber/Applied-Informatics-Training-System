@@ -186,6 +186,124 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptAnswer", b =>
+                {
+                    b.Property<int>("AttemptAnswerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttemptAnswerId"));
+
+                    b.Property<int>("AttemptQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttemptQuestionOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SelectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AttemptAnswerId");
+
+                    b.HasIndex("AttemptQuestionOptionId");
+
+                    b.HasIndex("AttemptQuestionId", "AttemptQuestionOptionId")
+                        .IsUnique();
+
+                    b.ToTable("AttemptAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptQuestion", b =>
+                {
+                    b.Property<int>("AttemptQuestionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttemptQuestionId"));
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("AttemptId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttemptQuestionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("AttemptId", "DisplayOrder")
+                        .IsUnique();
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("AttemptQuestions", (string)null);
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptQuestionOption", b =>
+                {
+                    b.Property<int>("AttemptQuestionOptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttemptQuestionOptionId"));
+
+                    b.Property<int>("AttemptQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SourceOptionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttemptQuestionOptionId");
+
+                    b.HasIndex("AttemptQuestionId", "DisplayOrder")
+                        .IsUnique();
+
+                    b.ToTable("AttemptQuestionOptions", (string)null);
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AuditLog", b =>
                 {
                     b.Property<long>("Id")
@@ -229,6 +347,179 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AuditLogs");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Exam", b =>
+                {
+                    b.Property<int>("ExamId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ExamId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MaxAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PassScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ShowAnswersAfterSubmit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ExamId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("IsPublished", "Title");
+
+                    b.ToTable("Exams", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Exams_Duration", "[DurationMinutes] BETWEEN 1 AND 240");
+
+                            t.HasCheckConstraint("CK_Exams_MaxAttempts", "[MaxAttempts] IS NULL OR [MaxAttempts] >= 1");
+
+                            t.HasCheckConstraint("CK_Exams_PassScore", "[PassScore] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Exams_QuestionCount", "[QuestionCount] BETWEEN 1 AND 200");
+                        });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ExamAttempt", b =>
+                {
+                    b.Property<int>("AttemptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttemptId"));
+
+                    b.Property<int?>("CorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsPassed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LearnerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("PassScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TabSwitchCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttemptId");
+
+                    b.HasIndex("ExamId", "LearnerId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamAttempts_OneActivePerLearner")
+                        .HasFilter("[Status] = 1");
+
+                    b.HasIndex("LearnerId", "StartedAt");
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.ToTable("ExamAttempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamAttempts_Expiry", "[ExpiresAt] > [StartedAt]");
+
+                            t.HasCheckConstraint("CK_ExamAttempts_Score", "[Score] IS NULL OR [Score] BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ExamTopicRule", b =>
+                {
+                    b.Property<int>("RuleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RuleId"));
+
+                    b.Property<int?>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RuleId");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("TopicId");
+
+                    b.ToTable("ExamTopicRules", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamTopicRules_Count", "[QuestionCount] BETWEEN 1 AND 200");
+                        });
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.LearnerTopicProgress", b =>
@@ -674,6 +965,104 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptAnswer", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.AttemptQuestion", "AttemptQuestion")
+                        .WithMany("Answers")
+                        .HasForeignKey("AttemptQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.AttemptQuestionOption", "Option")
+                        .WithMany()
+                        .HasForeignKey("AttemptQuestionOptionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("AttemptQuestion");
+
+                    b.Navigation("Option");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptQuestion", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ExamAttempt", "Attempt")
+                        .WithMany("Questions")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptQuestionOption", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.AttemptQuestion", "AttemptQuestion")
+                        .WithMany("Options")
+                        .HasForeignKey("AttemptQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AttemptQuestion");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Exam", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ExamAttempt", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Exam", "Exam")
+                        .WithMany("Attempts")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Learner");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ExamTopicRule", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Exam", "Exam")
+                        .WithMany("Rules")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Topic");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.LearnerTopicProgress", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
@@ -817,6 +1206,25 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.AttemptQuestion", b =>
+                {
+                    b.Navigation("Answers");
+
+                    b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Exam", b =>
+                {
+                    b.Navigation("Attempts");
+
+                    b.Navigation("Rules");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.ExamAttempt", b =>
+                {
+                    b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Module", b =>

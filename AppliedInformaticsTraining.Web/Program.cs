@@ -102,6 +102,15 @@ builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddSingleton<AIClientProvider>();
 builder.Services.AddScoped<IAssistantService, AIService>();
 
+// ---------- Practice mode, examinations and automatic grading (Member 3) ----------
+builder.Services.Configure<ExamOptions>(builder.Configuration.GetSection(ExamOptions.SectionName));
+builder.Services.AddScoped<IGradingService, GradingService>();
+builder.Services.AddScoped<IExamGenerationService, ExamGenerationService>();
+builder.Services.AddScoped<IExamManagementService, ExamManagementService>();
+builder.Services.AddScoped<IExaminationService, ExaminationService>();
+builder.Services.AddScoped<IPracticeService, PracticeService>();
+builder.Services.AddHostedService<ExamExpiryBackgroundService>();
+
 var app = builder.Build();
 
 // ---------- HTTP pipeline ----------

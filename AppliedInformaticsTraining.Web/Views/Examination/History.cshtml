@@ -1,0 +1,69 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model AttemptHistoryViewModel
+@{
+    ViewData["Title"] = "My attempts";
+}
+
+<div class="page-header">
+    <div><h2>My exam attempts</h2><p>Every attempt is kept with the exact questions you were given, so you can review it later.</p></div>
+    <a class="btn btn-primary" asp-action="Index">Take an exam</a>
+</div>
+
+<form method="get" class="filter-bar panel">
+    <div class="grow">
+        <label for="ExamId">Exam</label>
+        <select id="ExamId" name="ExamId" class="form-select">
+            <option value="">All exams</option>
+            @foreach (var e in Model.Exams) { <option value="@e.ExamId" selected="@(Model.Filter.ExamId == e.ExamId)">@e.Title</option> }
+        </select>
+    </div>
+    <div>
+        <label for="Status">Status</label>
+        <select id="Status" name="Status" class="form-select">
+            <option value="">All</option>
+            @foreach (var s in Enum.GetValues<ExamAttemptStatus>())
+            {
+                <option value="@s" selected="@(Model.Filter.Status == s)">@ExamDisplay.StatusText(s)</option>
+            }
+        </select>
+    </div>
+    <div class="d-flex align-items-end gap-2">
+        <button class="btn btn-outline-primary" type="submit">Filter</button>
+        <a asp-action="History" class="btn btn-link">Reset</a>
+    </div>
+</form>
+
+<div class="panel flush">
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle">
+            <thead><tr><th>Exam</th><th>Started</th><th>Time</th><th>Status</th><th>Correct</th><th>Score</th><th>Result</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Items.Items.Count == 0)
+            {
+                <tr><td colspan="8"><div class="empty-state">You have not taken any exams yet.</div></td></tr>
+            }
+            @foreach (var a in Model.Items.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@a.ExamTitle</td>
+                    <td>@a.StartedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                    <td>@ExamDisplay.Duration(a.DurationSeconds)</td>
+                    <td>@ExamDisplay.StatusText(a.Status)</td>
+                    <td>@(a.CorrectCount is { } c ? $"{c} / {a.TotalQuestions}" : "—")</td>
+                    <td>@(a.Score is { } sc ? sc.ToString("0.##") + "%" : "—")</td>
+                    <td>
+                        @if (a.IsPassed == true) { <span class="badge-soft badge-active">Passed</span> }
+                        else if (a.IsPassed == false) { <span class="badge-soft badge-inactive">Failed</span> }
+                    </td>
+                    <td>
+                        @if (a.Status == ExamAttemptStatus.InProgress) { <a asp-action="Take" asp-route-id="@a.AttemptId" class="btn btn-sm btn-primary">Resume</a> }
+                        else { <a asp-action="Result" asp-route-id="@a.AttemptId" class="btn btn-sm btn-outline-primary">Review</a> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pager" model='new PagerModel(Model.Items, new Dictionary<string, string?> { ["ExamId"] = Model.Filter.ExamId?.ToString(), ["Status"] = Model.Filter.Status?.ToString() })' />

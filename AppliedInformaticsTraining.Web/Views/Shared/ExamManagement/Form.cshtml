@@ -1,0 +1,153 @@
+@using System.Text.Json
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model ExamFormViewModel
+@{
+    var editing = Model.ExamId is not null;
+    ViewData["Title"] = editing ? "Edit exam" : "New exam";
+    var availability = Model.Topics.ToDictionary(t => t.TopicId.ToString(),
+        t => new { easy = t.Available.Easy, medium = t.Available.Medium, hard = t.Available.Hard, total = t.Available.Total });
+    var difficulties = Enum.GetValues<QuestionDifficulty>();
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p>Define the exam settings and the <strong>exam matrix</strong>: how many questions to draw from each topic and difficulty.
+           Every attempt gets its own random selection; questions and options can be shuffled.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to exams</a>
+</div>
+
+@if (Model.AttemptCount > 0)
+{
+    <div class="flash flash-info">ℹ <span>This exam already has @Model.AttemptCount attempt(s). Changes apply to new attempts only; existing results keep their original questions.</span></div>
+}
+
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.ExamId" method="post" class="exam-form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="panel">
+        <h3 class="panel-title">Settings</h3>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" maxlength="200" />
+                <span asp-validation-for="Title" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DurationMinutes" class="form-label"></label>
+                <input asp-for="DurationMinutes" class="form-control" type="number" min="1" max="240" />
+                <span asp-validation-for="DurationMinutes" class="field-validation-error"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2" maxlength="2000"></textarea>
+                <span asp-validation-for="Description" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PassScore" class="form-label"></label>
+                <input asp-for="PassScore" class="form-control" type="number" min="0" max="100" step="0.5" />
+                <span asp-validation-for="PassScore" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="MaxAttempts" class="form-label"></label>
+                <input asp-for="MaxAttempts" class="form-control" type="number" min="1" max="50" placeholder="Unlimited" />
+                <span asp-validation-for="MaxAttempts" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4 d-flex flex-column justify-content-end gap-1">
+                <div class="form-check"><input asp-for="ShuffleQuestions" class="form-check-input" /><label asp-for="ShuffleQuestions" class="form-check-label"></label></div>
+                <div class="form-check"><input asp-for="ShuffleOptions" class="form-check-input" /><label asp-for="ShuffleOptions" class="form-check-label"></label></div>
+                <div class="form-check"><input asp-for="ShowAnswersAfterSubmit" class="form-check-input" /><label asp-for="ShowAnswersAfterSubmit" class="form-check-label"></label></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="panel-title mb-0">Exam matrix</h3>
+            <div class="small text-muted">Total questions: <strong id="matrix-total">@Model.TotalQuestions</strong> / 200</div>
+        </div>
+        <p class="small text-muted mb-2">Numbers in brackets show how many <em>published</em> questions are available. Rules with a specific difficulty are filled first; “Any” rules use what is left in the topic.</p>
+        <span asp-validation-for="Rules" class="field-validation-error d-block mb-2"></span>
+
+        <div class="table-responsive">
+            <table class="table table-ait align-middle mb-2" id="rules-table">
+                <thead><tr><th>Topic</th><th style="width:180px">Difficulty</th><th style="width:130px">Questions</th><th style="width:140px">Available</th><th style="width:60px"></th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Rules.Count; i++)
+                {
+                    var rule = Model.Rules[i];
+                    <tr class="rule-row">
+                        <td>
+                            <select name="Rules[@i].TopicId" class="form-select rule-topic" required>
+                                <option value="">— choose a topic —</option>
+                                @foreach (var t in Model.Topics)
+                                {
+                                    <option value="@t.TopicId" selected="@(t.TopicId == rule.TopicId)">@t.Name (@t.Available.Total)</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <select name="Rules[@i].Difficulty" class="form-select rule-difficulty">
+                                <option value="">Any</option>
+                                @foreach (var d in difficulties)
+                                {
+                                    <option value="@d" selected="@(rule.Difficulty == d)">@d</option>
+                                }
+                            </select>
+                        </td>
+                        <td><input name="Rules[@i].QuestionCount" value="@rule.QuestionCount" type="number" min="1" max="200" class="form-control rule-count" required /></td>
+                        <td class="rule-available small text-muted">—</td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger rule-remove" aria-label="Remove rule">✕</button></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="rule-add">+ Add rule</button>
+        @if (Model.Topics.Count == 0)
+        {
+            <div class="empty-state mt-2">There are no active topics yet. An administrator must create modules and topics first.</div>
+        }
+    </div>
+
+    <div class="panel d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="form-check">
+            <input asp-for="IsPublished" class="form-check-input" />
+            <label asp-for="IsPublished" class="form-check-label">Publish now (learners can start it; the matrix must be fully available)</label>
+        </div>
+        <div class="form-actions d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">@(editing ? "Save changes" : "Create exam")</button>
+        </div>
+    </div>
+</form>
+
+<template id="rule-template">
+    <tr class="rule-row">
+        <td>
+            <select class="form-select rule-topic" data-field="TopicId" required>
+                <option value="">— choose a topic —</option>
+                @foreach (var t in Model.Topics)
+                {
+                    <option value="@t.TopicId">@t.Name (@t.Available.Total)</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select class="form-select rule-difficulty" data-field="Difficulty">
+                <option value="">Any</option>
+                @foreach (var d in difficulties) { <option value="@d">@d</option> }
+            </select>
+        </td>
+        <td><input data-field="QuestionCount" value="1" type="number" min="1" max="200" class="form-control rule-count" required /></td>
+        <td class="rule-available small text-muted">—</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger rule-remove" aria-label="Remove rule">✕</button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script>window.examAvailability = @Html.Raw(JsonSerializer.Serialize(availability));</script>
+    <script src="~/js/exam-form.js" asp-append-version="true"></script>
+}
