@@ -57,6 +57,12 @@ Also summarise the report to the user in the chat. Examples: `docs/reports/2026-
   (e.g. `AIT_Member3_Test`), `ASPNETCORE_ENVIRONMENT=Development`, then `dotnet run --no-launch-profile`.
   Demo users: `admin` / `Admin@12345`, `instructor1` / `learner1` / `Demo@12345`.
 
+## Integration branch
+
+`integration/all-members` = `main` + all 5 member branches + integration fixes (see `docs/reports/2026-12-10_04_integration-all-members.md`).
+Waiting for ngancyber (Member 5, integration lead) to review and merge it into `develop`. After that, new work branches from `develop`.
+To refresh it: checkout it, merge the updated feature branches, fix conflicts, build, test, write a report.
+
 ## Status / next steps (Member 3)
 
 Done (2026-12-10): practice mode (topic / module / adaptive review), exam configuration with topic-difficulty matrix
