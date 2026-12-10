@@ -1,10 +1,18 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 
 namespace AppliedInformaticsTraining.Web.Helpers
 {
+    /// <summary>
+    /// File storage for practical exercises (Member 4).
+    /// Starter files are learning material and live under wwwroot/uploads/starters (public).
+    /// Submissions and sample solutions live under App_Data/uploads (NOT web-accessible) and are only served by
+    /// authorized controller actions, so a learner cannot download someone else's work or the solution by URL.
+    /// </summary>
     public static class FileUploadHelper
     {
         private const long MaxFileSize = 20 * 1024 * 1024; // 20 MB
+
+        public static readonly string[] OfficeExtensions = [".docx", ".xlsx", ".pptx"];
 
         private static readonly Dictionary<string, byte[][]> FileSignatures = new()
         {
@@ -15,10 +23,14 @@ namespace AppliedInformaticsTraining.Web.Helpers
             { ".zip", new[] { new byte[] { 0x50, 0x4B, 0x03, 0x04 }, new byte[] { 0x50, 0x4B, 0x05, 0x06 } } }
         };
 
+        /// <summary>Root for files that must not be publicly downloadable.</summary>
+        public static string PrivateRoot(IWebHostEnvironment env) => Path.Combine(env.ContentRootPath, "App_Data");
+
         public static async Task<(bool IsSuccess, string ErrorMessage, string FilePath, string OriginalFileName)> SaveFileAsync(
             IFormFile? file,
             string subFolder,
-            string webRootPath)
+            string rootPath,
+            IReadOnlyCollection<string>? allowedExtensions = null)
         {
             if (file == null || file.Length == 0)
                 return (false, "Please select a file to upload.", string.Empty, string.Empty);
@@ -27,8 +39,9 @@ namespace AppliedInformaticsTraining.Web.Helpers
                 return (false, "File size exceeds the 20MB limit.", string.Empty, string.Empty);
 
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-            if (!FileSignatures.ContainsKey(ext))
-                return (false, "Only .docx, .xlsx, .pptx, .pdf, and .zip files are allowed.", string.Empty, string.Empty);
+            var allowed = allowedExtensions ?? FileSignatures.Keys;
+            if (!FileSignatures.ContainsKey(ext) || !allowed.Contains(ext))
+                return (false, $"Only {string.Join(", ", allowed)} files are allowed.", string.Empty, string.Empty);
 
             // Validate Magic Bytes
             using (var stream = file.OpenReadStream())
@@ -45,7 +58,7 @@ namespace AppliedInformaticsTraining.Web.Helpers
                     return (false, "File content does not match its declared extension.", string.Empty, string.Empty);
             }
 
-            var uploadDir = Path.Combine(webRootPath, "uploads", subFolder);
+            var uploadDir = Path.Combine(rootPath, "uploads", subFolder);
             Directory.CreateDirectory(uploadDir);
 
             var uniqueFileName = $"{Guid.NewGuid():N}{ext}";
@@ -57,20 +70,41 @@ namespace AppliedInformaticsTraining.Web.Helpers
             }
 
             var relativePath = $"/uploads/{subFolder}/{uniqueFileName}";
-            return (true, string.Empty, relativePath, Path.GetFileName(file.FileName));
+            // Keep only the file name part of the original name (no client path, no control characters).
+            var originalName = Path.GetFileName(file.FileName);
+            originalName = new string(originalName.Where(c => !char.IsControl(c)).ToArray());
+            if (originalName.Length > 255) originalName = originalName[^255..];
+            return (true, string.Empty, relativePath, originalName);
         }
 
-        public static void DeleteFile(string? relativePath, string webRootPath)
+        /// <summary>Maps a stored relative path to a full path under <paramref name="rootPath"/>; null if it escapes the root.</summary>
+        public static string? ResolvePath(string? relativePath, string rootPath)
         {
-            if (string.IsNullOrWhiteSpace(relativePath)) return;
+            if (string.IsNullOrWhiteSpace(relativePath)) return null;
 
+            var root = Path.GetFullPath(rootPath);
             var cleanPath = relativePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-            var fullPath = Path.Combine(webRootPath, cleanPath);
+            var fullPath = Path.GetFullPath(Path.Combine(root, cleanPath));
+            return fullPath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ? fullPath : null;
+        }
 
-            if (File.Exists(fullPath))
+        public static void DeleteFile(string? relativePath, string rootPath)
+        {
+            var fullPath = ResolvePath(relativePath, rootPath);
+            if (fullPath != null && File.Exists(fullPath))
             {
                 File.Delete(fullPath);
             }
         }
+
+        public static string ContentType(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            ".pdf" => "application/pdf",
+            ".zip" => "application/zip",
+            _ => "application/octet-stream"
+        };
     }
 }

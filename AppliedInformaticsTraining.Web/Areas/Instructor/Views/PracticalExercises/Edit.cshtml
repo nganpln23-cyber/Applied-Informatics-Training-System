@@ -26,7 +26,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label asp-for="TopicId" class="form-label fw-semibold"></label>
-                            <input asp-for="TopicId" type="number" class="form-control" />
+                            <select asp-for="TopicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">— choose a topic —</option></select>
                             <span asp-validation-for="TopicId" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
@@ -59,7 +59,7 @@
                         @if (!string.IsNullOrEmpty(Model.ExistingSampleResultFilePath))
                         {
                             <div class="mb-1 small">
-                                Current file: <a href="@Model.ExistingSampleResultFilePath" download="@Model.ExistingSampleResultFileName">@Model.ExistingSampleResultFileName</a>
+                                Current file: <a href="@Url.Action("SampleFile", new { id = Model.Id })">@Model.ExistingSampleResultFileName</a>
                             </div>
                         }
                         <input asp-for="SampleResultFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
@@ -82,6 +82,7 @@
                             <div class="checklist-row border rounded p-2 mb-2 bg-light">
                                 <div class="mb-2">
                                     <label class="form-label small mb-1">Criterion Description</label>
+                                    <input type="hidden" name="Checklists[@i].Id" value="@Model.Checklists[i].Id" />
                                     <input name="Checklists[@i].Criterion" value="@Model.Checklists[i].Criterion" class="form-control form-control-sm" required />
                                 </div>
                                 <div class="d-flex gap-2 align-items-center">
@@ -114,6 +115,8 @@
                 const pointsInput = row.querySelector('input[name*=".Points"]');
                 if (criterionInput) criterionInput.setAttribute('name', `Checklists[${idx}].Criterion`);
                 if (pointsInput) pointsInput.setAttribute('name', `Checklists[${idx}].Points`);
+                const idInput = row.querySelector('input[name*=".Id"]');
+                if (idInput) idInput.setAttribute('name', `Checklists[${idx}].Id`);
             });
         }
 

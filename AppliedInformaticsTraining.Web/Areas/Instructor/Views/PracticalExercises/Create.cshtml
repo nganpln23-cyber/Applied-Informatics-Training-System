@@ -25,7 +25,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label asp-for="TopicId" class="form-label fw-semibold"></label>
-                            <input asp-for="TopicId" type="number" class="form-control" value="1" />
+                            <select asp-for="TopicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">— choose a topic —</option></select>
                             <span asp-validation-for="TopicId" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">

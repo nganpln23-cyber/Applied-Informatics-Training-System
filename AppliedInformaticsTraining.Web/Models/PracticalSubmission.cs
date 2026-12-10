@@ -19,6 +19,8 @@ public class PracticalSubmission
     [Required, StringLength(450)]
     public string LearnerId { get; set; } = string.Empty;
 
+    public ApplicationUser? Learner { get; set; }
+
     [Required, StringLength(500)]
     public string FilePath { get; set; } = string.Empty;
 

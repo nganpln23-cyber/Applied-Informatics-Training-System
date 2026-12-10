@@ -15,6 +15,8 @@ public class PracticalExercise
 
     public int TopicId { get; set; }
 
+    public Topic? Topic { get; set; }
+
     [Column(TypeName = "decimal(5,2)")]
     public decimal MaxScore { get; set; } = 10.0m;
 

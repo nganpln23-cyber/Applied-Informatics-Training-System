@@ -14,13 +14,7 @@
     </a>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
+@* Messages are shown by the layout (_Flash). *@
 
 <form method="get" class="card card-body mb-4 shadow-sm">
     <div class="row g-2">
@@ -28,7 +22,7 @@
             <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by exercise title..." />
         </div>
         <div class="col-md-4">
-            <input type="number" name="topicId" value="@ViewBag.TopicId" class="form-control" placeholder="Filter by Topic ID..." />
+            <select name="topicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">All topics</option></select>
         </div>
         <div class="col-md-3 d-flex gap-2">
             <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
@@ -67,7 +61,7 @@
                                 <div class="fw-semibold">@item.Title</div>
                                 <small class="text-muted">Created: @item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
                             </td>
-                            <td><span class="badge bg-secondary">#@item.TopicId</span></td>
+                            <td><span class="badge bg-secondary">@(item.Topic?.Name ?? "#" + item.TopicId)</span></td>
                             <td>@item.MaxScore</td>
                             <td>@item.Checklists.Count items</td>
                             <td>

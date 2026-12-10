@@ -8,24 +8,11 @@
 <div class="mb-3">
     <a asp-action="Index" class="text-decoration-none">← Back to exercises</a>
     <h2 class="mt-2">@Model.Title</h2>
-    <span class="badge bg-secondary">Topic #@Model.TopicId</span>
+    <span class="badge bg-secondary">@(Model.Topic?.Name ?? "Topic")</span>
     <span class="badge bg-primary">Max Score: @Model.MaxScore</span>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show">
-        @TempData["ErrorMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
+@* Success / error messages are shown by the learner layout (_Flash). *@
 
 <div class="row g-4">
     <div class="col-lg-7">
@@ -76,7 +63,7 @@
                         </div>
                         <div class="small">Submitted at: @submission.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
                         <div class="small mt-1">
-                            Submitted file: <a href="@submission.FilePath" download="@submission.OriginalFileName">@submission.OriginalFileName</a>
+                            Submitted file: <a href="@Url.Action("MyFile", new { id = Model.Id })">@submission.OriginalFileName</a>
                         </div>
                     </div>
                 }
@@ -87,8 +74,8 @@
                         <input type="hidden" name="practicalExerciseId" value="@Model.Id" />
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Select Submission File</label>
-                            <input type="file" name="submissionFile" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" required />
-                            <div class="form-text">Accepted formats: .docx, .xlsx, .pptx, .pdf, .zip (max 20MB).</div>
+                            <input type="file" name="submissionFile" class="form-control" accept=".docx,.xlsx,.pptx" required />
+                            <div class="form-text">Accepted formats: .docx, .xlsx, .pptx (max 20MB).</div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">
                             @(submission == null ? "Submit Practical Work" : "Resubmit Work")
@@ -131,7 +118,7 @@
                     @if (!string.IsNullOrEmpty(Model.SampleResultFilePath))
                     {
                         <div class="mt-3 pt-2 border-top">
-                            <a href="@Model.SampleResultFilePath" download="@Model.SampleResultFileName" class="btn btn-outline-success btn-sm w-100">
+                            <a href="@Url.Action("Sample", new { id = Model.Id })" class="btn btn-outline-success btn-sm w-100">
                                 Download Sample Solution (@Model.SampleResultFileName)
                             </a>
                         </div>

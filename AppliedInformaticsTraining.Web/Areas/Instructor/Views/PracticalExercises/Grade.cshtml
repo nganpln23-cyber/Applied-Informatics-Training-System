@@ -16,7 +16,7 @@
                 <p class="mb-2"><strong>Learner:</strong> @Model.LearnerName</p>
                 <p class="mb-2"><strong>Submitted At:</strong> @Model.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
                 <p class="mb-3"><strong>Max Score:</strong> @Model.MaxScore</p>
-                <a href="@Model.SubmittedFilePath" download="@Model.SubmittedFileName" class="btn btn-outline-primary w-100">
+                <a href="@Url.Action("SubmissionFile", new { id = Model.SubmissionId })" class="btn btn-outline-primary w-100">
                     Download Submission (@Model.SubmittedFileName)
                 </a>
             </div>
@@ -30,7 +30,6 @@
             <input type="hidden" asp-for="ExerciseTitle" />
             <input type="hidden" asp-for="LearnerName" />
             <input type="hidden" asp-for="SubmittedFileName" />
-            <input type="hidden" asp-for="SubmittedFilePath" />
             <input type="hidden" asp-for="MaxScore" />
 
             <div class="card-header bg-white fw-bold">Checklist Evaluation</div>

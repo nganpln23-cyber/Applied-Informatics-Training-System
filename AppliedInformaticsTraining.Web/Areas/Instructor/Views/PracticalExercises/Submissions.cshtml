@@ -10,13 +10,7 @@
     <p class="text-muted">Max Score: <strong>@Model.MaxScore</strong> | Total Submissions: <strong>@Model.Submissions.Count</strong></p>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
+@* Messages are shown by the layout (_Flash). *@
 
 <div class="card shadow-sm">
     <div class="table-responsive">
@@ -43,10 +37,10 @@
                     foreach (var sub in Model.Submissions.OrderByDescending(s => s.SubmittedAt))
                     {
                         <tr>
-                            <td>@sub.LearnerId</td>
+                            <td>@(sub.Learner?.FullName ?? sub.LearnerId)</td>
                             <td>@sub.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                             <td>
-                                <a href="@sub.FilePath" download="@sub.OriginalFileName" class="text-decoration-none">
+                                <a href="@Url.Action("SubmissionFile", new { id = sub.Id })" class="text-decoration-none">
                                     @sub.OriginalFileName
                                 </a>
                             </td>

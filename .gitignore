@@ -521,3 +521,6 @@ TestResults/
 # ===== AppliedInformaticsTraining: user uploads (keep folder only) =====
 AppliedInformaticsTraining.Web/wwwroot/uploads/*
 !AppliedInformaticsTraining.Web/wwwroot/uploads/.gitkeep
+
+# Member 4 private uploads (submissions, sample solutions) - stored outside wwwroot
+AppliedInformaticsTraining.Web/App_Data/
