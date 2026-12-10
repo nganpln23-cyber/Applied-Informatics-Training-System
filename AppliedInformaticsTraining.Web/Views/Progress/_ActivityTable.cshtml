@@ -1,0 +1,31 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Progress
+@model IReadOnlyList<ActivityRowViewModel>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">No activity yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-ait mt-2 mb-0">
+            <thead><tr><th>When</th><th>Type</th><th>Topic</th><th>Item</th><th>Result</th></tr></thead>
+            <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@a.OccurredAt.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                    <td>@a.Source</td>
+                    <td>@a.TopicName</td>
+                    <td class="text-truncate" style="max-width:280px" title="@a.QuestionText">@(a.QuestionText ?? "Practical submission")</td>
+                    <td class="text-nowrap">
+                        @if (a.IsCorrect == true) { <span class="badge-soft badge-active">Correct</span> }
+                        else if (a.IsCorrect == false) { <span class="badge-soft badge-inactive">Wrong</span> }
+                        else if (a.Score is not null) { <strong>@a.Score?.ToString("0.##") / @a.MaxScore?.ToString("0.##")</strong> }
+                        @if (a.DurationSeconds is { } s) { <span class="small text-muted"> · @(s)s</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

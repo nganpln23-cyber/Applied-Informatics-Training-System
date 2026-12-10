@@ -1,0 +1,197 @@
+@using System.Globalization
+@using AppliedInformaticsTraining.Web.ViewModels.Analytics
+@model AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics";
+    var f = Model.Filter;
+    string W(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+    string Heat(double acc) => acc < 40 ? "heat-0" : acc < 60 ? "heat-1" : acc < 75 ? "heat-2" : acc < 90 ? "heat-3" : "heat-4";
+    var maxDay = Math.Max(1, Model.Daily.Count == 0 ? 1 : Model.Daily.Max(d => d.Answers));
+    var exportQuery = $"ModuleId={f.ModuleId}&TopicId={f.TopicId}&Source={f.Source}&From={Model.FromUtc:yyyy-MM-dd}&To={Model.ToUtc:yyyy-MM-dd}";
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Class analytics</h2>
+        <p>@Model.FromUtc.ToString("dd MMM yyyy") – @Model.ToUtc.ToString("dd MMM yyyy") · built from graded practice, exam and practical results.</p>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Export CSV</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/Instructor/Analytics/Export?report=topics&@exportQuery">Topic mastery</a></li>
+            <li><a class="dropdown-item" href="/Instructor/Analytics/Export?report=questions&@exportQuery">Question performance</a></li>
+            <li><a class="dropdown-item" href="/Instructor/Analytics/Export?report=learners&@exportQuery">Learners</a></li>
+        </ul>
+    </div>
+</div>
+
+<form method="get" class="panel filter-bar row g-2 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small" for="ModuleId">Module</label>
+        <select class="form-select" id="ModuleId" name="ModuleId" asp-items="Model.Modules" onchange="this.form.TopicId.value='';this.form.submit()">
+            <option value="">All modules</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small" for="TopicId">Topic</label>
+        <select class="form-select" id="TopicId" name="TopicId" asp-items="Model.TopicOptions">
+            <option value="">All topics</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small" for="Source">Source</label>
+        <select class="form-select" id="Source" name="Source" asp-items="Html.GetEnumSelectList<LearningActivitySource>()">
+            <option value="">All</option>
+        </select>
+    </div>
+    <div class="col-md-2"><label class="form-label small" for="From">From</label><input class="form-control" type="date" id="From" name="From" value="@Model.FromUtc.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-1"><label class="form-label small" for="To">To</label><input class="form-control" type="date" id="To" name="To" value="@Model.ToUtc.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Apply</button></div>
+</form>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Active learners</div>
+        <div class="kpi-value">@Model.Kpis.ActiveLearners</div>
+        <div class="kpi-note">@Model.Kpis.AnswersRecorded answers recorded</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Average accuracy</div>
+        <div class="kpi-value">@W(Model.Kpis.AverageAccuracy)%</div>
+        <div class="kpi-note">@(Model.Kpis.AverageSecondsPerQuestion is { } spq ? $"{W(spq)} s per question" : "No timing data")</div>
+    </div>
+    <div class="kpi-card kpi-violet">
+        <div class="kpi-label">Exam pass rate</div>
+        <div class="kpi-value">@(Model.Kpis.ExamPassRate is { } pr ? W(pr) + "%" : "—")</div>
+        <div class="kpi-note">@Model.Kpis.ExamAttempts attempt(s)@(Model.Kpis.AverageExamScore is { } avg ? $" · average {W(avg)}%" : "")</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Practical work</div>
+        <div class="kpi-value">@(Model.Kpis.PracticalAverage is { } pa ? W(pa) + "%" : "—")</div>
+        <div class="kpi-note">@Model.Kpis.PracticalsGraded graded submission(s)</div>
+    </div>
+</div>
+
+<div class="panel">
+    <h3 class="panel-title">Daily activity</h3>
+    @if (Model.Kpis.AnswersRecorded == 0)
+    {
+        <div class="empty-state">No answers in this period.</div>
+    }
+    else
+    {
+        <div class="bar-chart" role="img" aria-label="Answers per day">
+            @foreach (var d in Model.Daily)
+            {
+                var h = d.Answers * 100.0 / maxDay;
+                var c = d.Answers == 0 ? 0 : d.Correct * 100.0 / d.Answers;
+                <div class="bar" title="@d.Day.ToString("dd MMM"): @d.Answers answers, @(d.Answers == 0 ? 0 : Math.Round(c)) % correct">
+                    <div class="total" style="height:@W(h)%"><div class="correct" style="height:@W(c)%"></div></div>
+                </div>
+            }
+        </div>
+        <div class="legend mt-2"><span><i style="background:#2563eb"></i>Correct</span><span><i style="background:#c7d7f5"></i>Answered</span></div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-6">
+        <div class="panel flush h-100">
+            <h3 class="panel-title">Topic mastery (weakest first)</h3>
+            @if (Model.Topics.Count == 0)
+            {
+                <div class="empty-state">No data.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-ait mt-2 mb-0">
+                        <thead><tr><th>Topic</th><th>Learners</th><th>Answers</th><th>Accuracy</th><th>Completed</th><th>Avg time</th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.Topics)
+                        {
+                            <tr>
+                                <td><div class="fw-semibold">@t.TopicName</div><div class="small text-muted">@t.ModuleName</div></td>
+                                <td>@t.Learners</td>
+                                <td>@t.Answers</td>
+                                <td><span class="heat @Heat(t.Accuracy)">@W(t.Accuracy)%</span></td>
+                                <td>@t.CompletedLearners</td>
+                                <td>@(t.AverageSeconds is { } s ? W(s) + " s" : "—")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="panel flush h-100">
+            <h3 class="panel-title">Learners (at risk first)</h3>
+            @if (Model.Learners.Count == 0)
+            {
+                <div class="empty-state">No data.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-ait mt-2 mb-0">
+                        <thead><tr><th>Learner</th><th>Answers</th><th>Accuracy</th><th>Topics done</th><th>Last active</th></tr></thead>
+                        <tbody>
+                        @foreach (var l in Model.Learners.Take(50))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@l.FullName</div>
+                                    <div class="small text-muted">@@@l.UserName</div>
+                                    @if (l.AtRisk) { <span class="badge-soft badge-warn">Below @W(Model.WeakAccuracy)%</span> }
+                                </td>
+                                <td>@l.Answers</td>
+                                <td><span class="heat @Heat(l.Accuracy)">@W(l.Accuracy)%</span></td>
+                                <td>@l.CompletedTopics</td>
+                                <td class="text-nowrap">@l.LastActive.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="panel flush">
+    <h3 class="panel-title">Question performance</h3>
+    <p class="small text-muted px-3 mb-0">
+        <strong>p</strong> (difficulty index) = share of correct answers; low p means a hard question.
+        <strong>D</strong> (discrimination) = p of the top 27% learners minus p of the bottom 27%; D below 0.2 means the question does not separate strong and weak learners well, and a negative D usually means the key or wording needs checking.
+    </p>
+    @if (Model.Questions.Count == 0)
+    {
+        <div class="empty-state">No data.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mt-2 mb-0">
+                <thead><tr><th>Question</th><th>Topic</th><th>Level</th><th>Answers</th><th>p</th><th>D</th><th>Avg time</th><th>Flag</th></tr></thead>
+                <tbody>
+                @foreach (var q in Model.Questions.Take(100))
+                {
+                    <tr>
+                        <td class="text-truncate" style="max-width:320px" title="@q.Content"><a href="/Instructor/Questions/Edit/@q.QuestionId">@q.Content</a></td>
+                        <td>@q.TopicName</td>
+                        <td>@q.Difficulty</td>
+                        <td>@q.Attempts</td>
+                        <td>@q.DifficultyIndex.ToString("0.00", CultureInfo.InvariantCulture)</td>
+                        <td>@(q.Discrimination?.ToString("0.00", CultureInfo.InvariantCulture) ?? "—")</td>
+                        <td>@(q.AverageSeconds is { } s ? W(s) + " s" : "—")</td>
+                        <td><span class="badge-soft @(q.Flag == "OK" ? "badge-active" : "badge-warn")">@q.Flag</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

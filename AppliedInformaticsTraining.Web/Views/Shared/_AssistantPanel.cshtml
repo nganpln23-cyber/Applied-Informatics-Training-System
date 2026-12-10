@@ -1,0 +1,19 @@
+@model AppliedInformaticsTraining.Web.ViewModels.Assistant.AssistantPanelModel
+@* AI help for one question (Member 5). Needs wwwroot/js/assistant.js and an antiforgery token on the page. *@
+<div class="assistant-panel" data-question-id="@Model.QuestionId" data-selected="@string.Join(",", Model.SelectedOptionIds ?? [])">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <strong class="small text-primary">AI assistant</strong>
+        @if (Model.AllowHint)
+        {
+            <button type="button" class="btn btn-sm btn-outline-primary" data-assistant="Hint">Give me a hint</button>
+        }
+        @if (Model.AllowExplain)
+        {
+            <button type="button" class="btn btn-sm btn-outline-primary" data-assistant="Explain">Explain the answer</button>
+        }
+    </div>
+    <div class="assistant-output" aria-live="polite"></div>
+    <div class="assistant-error" role="alert"></div>
+    <div class="assistant-source"></div>
+</div>

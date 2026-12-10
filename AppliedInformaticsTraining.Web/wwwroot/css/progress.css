@@ -1,0 +1,48 @@
+/* Member 5 - progress, analytics and AI assistant components. Uses the shared palette from dashboard.css. */
+.progress-ait { height: 8px; background: var(--ait-sky); border-radius: 99px; overflow: hidden; }
+.progress-ait > span { display: block; height: 100%; background: var(--ait-blue); border-radius: 99px; }
+.progress-ait.is-complete > span { background: #0f766e; }
+.progress-ait.is-weak > span { background: #d97706; }
+
+.status-pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
+.status-notstarted { background: #f1f5f9; color: #64748b; }
+.status-inprogress { background: var(--ait-sky); color: #1d4ed8; }
+.status-weak { background: #fff7ed; color: #b45309; }
+.status-completed { background: #ecfdf5; color: #0f766e; }
+
+.topic-list { display: grid; gap: 12px; }
+.topic-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 14px; align-items: center; }
+.topic-row .name { font-weight: 600; color: var(--ait-navy); }
+.topic-row .meta { font-size: 12px; color: #64748b; }
+@media (max-width: 650px) { .topic-row { grid-template-columns: 1fr; gap: 6px; } }
+
+/* Vertical mini bar chart (daily activity). Bars are drawn with CSS heights, no chart library needed. */
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 8px; }
+.bar-chart .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 6px; position: relative; }
+.bar-chart .bar .total { background: #c7d7f5; border-radius: 4px 4px 0 0; position: relative; }
+.bar-chart .bar .correct { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ait-blue); border-radius: 4px 4px 0 0; }
+.bar-chart-labels { display: flex; gap: 4px; font-size: 10px; color: #94a3b8; }
+.bar-chart-labels span { flex: 1; text-align: center; min-width: 6px; overflow: hidden; }
+
+/* Heat cell for accuracy values (topic mastery heat map). */
+.heat { display: inline-block; min-width: 56px; text-align: center; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 13px; }
+.heat-0 { background: #fee2e2; color: #991b1b; }
+.heat-1 { background: #ffedd5; color: #9a3412; }
+.heat-2 { background: #fef9c3; color: #854d0e; }
+.heat-3 { background: #dcfce7; color: #166534; }
+.heat-4 { background: #bbf7d0; color: #14532d; }
+
+.rec-card { border: 1px solid var(--ait-line); border-radius: 12px; padding: 16px; background: #fff; }
+.rec-card + .rec-card { margin-top: 12px; }
+.rec-card h4 { font-size: 16px; margin: 0 0 4px; color: var(--ait-navy); }
+.rec-card .reason { font-size: 13px; color: #64748b; margin-bottom: 8px; }
+.rec-card ol { margin: 0; padding-left: 20px; font-size: 14px; }
+
+/* AI assistant panel */
+.assistant-panel { border: 1px dashed #93c5fd; background: #f8fbff; border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+.assistant-panel .assistant-output { white-space: pre-wrap; font-size: 14px; margin-top: 8px; }
+.assistant-panel .assistant-source { font-size: 11px; color: #64748b; margin-top: 6px; }
+.assistant-panel .assistant-error { color: #b91c1c; font-size: 13px; margin-top: 8px; }
+
+.draft-card { border: 1px solid var(--ait-line); border-radius: 12px; padding: 16px; background: #fff; margin-bottom: 14px; }
+.draft-card .option-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
