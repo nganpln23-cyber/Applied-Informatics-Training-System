@@ -1,0 +1,13 @@
+﻿@* Shows one-time messages set with TempData["Success"], TempData["Error"] or TempData["Info"]. *@
+@if (TempData["Success"] is string success)
+{
+    <div class="flash flash-success" role="status">✔ <span>@success</span></div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="flash flash-error" role="alert">⚠ <span>@error</span></div>
+}
+@if (TempData["Info"] is string info)
+{
+    <div class="flash flash-info" role="status">ℹ <span>@info</span></div>
+}

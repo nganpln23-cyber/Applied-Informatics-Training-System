@@ -1,0 +1,18 @@
+﻿@model TopicFormViewModel
+@{
+    ViewData["Title"] = "Delete topic";
+    var moduleName = Model.ModuleOptions.FirstOrDefault(o => o.Value == Model.ModuleId.ToString())?.Text;
+}
+
+<div class="page-header"><div><h2>Delete topic</h2></div></div>
+
+<div class="panel form-card">
+    <div class="flash flash-error">⚠ <span>Permanently delete the topic <strong>@Model.Name</strong> (module: @moduleName)? A topic that is still used by questions or exercises cannot be deleted; deactivate it instead.</span></div>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.TopicId" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Delete topic</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

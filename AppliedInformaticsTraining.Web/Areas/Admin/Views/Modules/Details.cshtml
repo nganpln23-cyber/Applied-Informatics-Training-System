@@ -1,0 +1,43 @@
+﻿@model ModuleDetailsViewModel
+@{
+    ViewData["Title"] = "Module details";
+}
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Name <span class="badge-soft @(Model.IsActive ? "badge-active" : "badge-inactive") align-middle fs-6">@(Model.IsActive ? "Active" : "Inactive")</span></h2>
+        <p>@(string.IsNullOrEmpty(Model.Description) ? "No description." : Model.Description)</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Topics" asp-action="Create" asp-route-moduleId="@Model.ModuleId" class="btn btn-primary">+ Add topic</a>
+        <a asp-action="Edit" asp-route-id="@Model.ModuleId" class="btn btn-outline-primary">Edit module</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="panel flush">
+    <h3 class="panel-title">Topics (@Model.Topics.Count)</h3>
+    @if (Model.Topics.Count == 0)
+    {
+        <div class="empty-state">This module has no topics yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mt-2">
+                <thead><tr><th>#</th><th>Topic</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var t in Model.Topics)
+                {
+                    <tr>
+                        <td>@t.DisplayOrder</td>
+                        <td>@t.Name</td>
+                        <td><span class="badge-soft @(t.IsActive ? "badge-active" : "badge-inactive")">@(t.IsActive ? "Active" : "Inactive")</span></td>
+                        <td><div class="row-actions"><a class="btn btn-sm btn-outline-primary" asp-controller="Topics" asp-action="Edit" asp-route-id="@t.TopicId">Edit</a></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
