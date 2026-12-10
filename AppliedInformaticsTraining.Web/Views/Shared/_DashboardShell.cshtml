@@ -1,0 +1,72 @@
+@* Shared dashboard shell for the Admin / Instructor / Learner layouts (theme: green + orange, dark mode, motion).
+   Usage from a role layout:  ViewData["ShellRole"] = AppRoles.X;  Layout = "~/Views/Shared/_DashboardShell.cshtml";  *@
+@{
+    var role = ViewData["ShellRole"] as string ?? AppRoles.Learner;
+    var roleLabel = role == AppRoles.Admin ? "Administrator" : role;
+    var items = AppNavigation.For(role);
+    var active = AppNavigation.Active(items, Context.Request.Path.Value);
+    string? lastSection = null;
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @roleLabel · Applied Informatics Training</title>
+    <partial name="_ThemeHead" />
+    @RenderSection("Styles", required: false)
+</head>
+<body class="dashboard role-@role.ToLowerInvariant()">
+    <div class="page-progress" aria-hidden="true"></div>
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="sidebar-brand" href="/">
+            <span class="brand-mark">AI</span>
+            <span class="brand-text">Applied Informatics<small>@roleLabel</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            @foreach (var item in items)
+            {
+                if (item.Section is not null && item.Section != lastSection)
+                {
+                    lastSection = item.Section;
+                    <div class="sidebar-section">@item.Section</div>
+                }
+                var isActive = ReferenceEquals(item, active);
+                <a href="@item.Href" class="@(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)" title="@item.Label">
+                    @UiIcons.Get(item.Icon)
+                    <span class="nav-label">@item.Label</span>
+                </a>
+            }
+        </nav>
+        <div class="sidebar-foot">
+            <span class="nav-label">Applied Informatics · 2026</span>
+        </div>
+    </aside>
+    <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+    <div class="main">
+        <header class="topbar">
+            <label for="sidebar-toggle" class="icon-btn d-lg-none" aria-label="Open menu">@UiIcons.Get("menu")</label>
+            <button type="button" class="icon-btn d-none d-lg-inline-grid" data-sidebar-collapse aria-label="Collapse menu">@UiIcons.Get("collapse")</button>
+            <div class="topbar-heading">
+                <div class="topbar-crumb">@roleLabel @(active is null ? "" : "· " + active.Label)</div>
+                <h1 class="topbar-title">@ViewData["Title"]</h1>
+            </div>
+            <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">
+                <span class="theme-icon-light">@UiIcons.Get("moon")</span>
+                <span class="theme-icon-dark">@UiIcons.Get("sun")</span>
+            </button>
+            <partial name="_LoginPartial" />
+        </header>
+        <main role="main" class="content">
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

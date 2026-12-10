@@ -1,40 +1,183 @@
-﻿@{
+﻿@model AppliedInformaticsTraining.Web.ViewModels.HomeStatsViewModel
+@{
     ViewData["Title"] = "Home";
+    ViewData["TransparentHeader"] = true;
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<section class="landing-hero">
-    <h1>Practise IT skills, take mock exams and master Office tasks.</h1>
-    <p>Applied Informatics Practical Skills Training System: quizzes by topic, timed examinations, practical Word / Excel / PowerPoint tasks with instructor feedback, and progress tracking.</p>
-    <div class="d-flex flex-wrap gap-2 mt-4">
-        @if (User.Identity?.IsAuthenticated == true)
+<section class="hero">
+    <span class="hero-blob b1" aria-hidden="true"></span>
+    <span class="hero-blob b2" aria-hidden="true"></span>
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow">Applied Informatics · Practical skills</span>
+                <h1 data-split-words>Practise IT skills, <em>ace</em> the exam.</h1>
+                <p class="lead reveal" style="--reveal-delay:.6s">Quizzes by topic with instant feedback, timed mock examinations, real Word / Excel / PowerPoint tasks graded by instructors, and progress tracking that tells you what to practise next.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4 reveal" style="--reveal-delay:.75s">
+                    @if (signedIn)
+                    {
+                        <a class="btn btn-accent btn-lg" asp-controller="Account" asp-action="Dashboard">Go to my dashboard @UiIcons.Get("arrow-right")</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-accent btn-lg" asp-controller="Account" asp-action="Register">Start learning free @UiIcons.Get("arrow-right")</a>
+                        <a class="btn btn-ghost btn-lg" asp-controller="Account" asp-action="Login">Sign in</a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-md-block">
+                <div class="hero-visual reveal reveal-zoom" style="--reveal-delay:.4s">
+                    <div class="hero-card" data-tilt>
+                        <div class="mini-kpi">
+                            <div><strong data-count="@Model.Questions">@Model.Questions</strong><span>Questions</span></div>
+                            <div><strong data-count="@Model.Topics">@Model.Topics</strong><span>Topics</span></div>
+                            <div><strong data-count="@Model.Exams">@Model.Exams</strong><span>Exams</span></div>
+                        </div>
+                        <div class="card-cap">Weekly practice</div>
+                        <div class="hero-bars" aria-hidden="true">
+                            @{ var heights = new[] { 45, 70, 55, 88, 62, 95, 78 }; }
+                            @for (var i = 0; i < heights.Length; i++)
+                            {
+                                <i style="--h:@(heights[i])%; animation-delay:@(0.6 + i * 0.08)s"></i>
+                            }
+                        </div>
+                    </div>
+                    <div class="hero-float f1"><span class="dot">@UiIcons.Get("check")</span><div><strong>Exam submitted</strong><br /><small>Graded automatically</small></div></div>
+                    <div class="hero-float f2"><span class="dot">@UiIcons.Get("trending")</span><div><strong>Accuracy +12%</strong><br /><small>This week</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="#features" class="scroll-cue" aria-label="Scroll down"></a>
+</section>
+
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        @for (var k = 0; k < 2; k++)
         {
-            <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Dashboard">Go to my dashboard</a>
+            <span>Microsoft Word</span><span>Excel formulas</span><span>PowerPoint</span><span>Computer basics</span><span>Internet &amp; e-mail</span><span>Timed exams</span><span>Instant feedback</span>
         }
-        else
-        {
-            <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Login">Sign in</a>
-            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Create a learner account</a>
-        }
+    </div>
+</div>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="section-eyebrow">What you can do</div>
+            <h2 class="section-title">Everything to <em>master</em> applied informatics</h2>
+            <p class="section-lead mx-auto">One place to practise, test yourself and get feedback on real Office work.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <a class="feature-card" asp-controller="Practice" asp-action="Index">
+                    <div class="feature-icon">@UiIcons.Get("target")</div>
+                    <h3>Practice</h3>
+                    <p>Pick a module and topic, answer questions and see the correct answer and explanation right away.</p>
+                    <span class="more">Start practising @UiIcons.Get("arrow-right")</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="feature-card" asp-controller="Examination" asp-action="Index">
+                    <div class="feature-icon">@UiIcons.Get("clock")</div>
+                    <h3>Mock exams</h3>
+                    <p>Timed exams built from a topic and difficulty matrix, saved as you go and submitted automatically.</p>
+                    <span class="more">See exams @UiIcons.Get("arrow-right")</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="feature-card" asp-controller="PracticalTask" asp-action="Index">
+                    <div class="feature-icon">@UiIcons.Get("file")</div>
+                    <h3>Practical tasks</h3>
+                    <p>Download a Word, Excel or PowerPoint task, upload your file and get a checklist score from your instructor.</p>
+                    <span class="more">Open tasks @UiIcons.Get("arrow-right")</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="feature-card" asp-controller="Progress" asp-action="Index">
+                    <div class="feature-icon">@UiIcons.Get("trending")</div>
+                    <h3>Progress</h3>
+                    <p>Accuracy by topic, weak areas, review items and recommendations on what to practise next.</p>
+                    <span class="more">View progress @UiIcons.Get("arrow-right")</span>
+                </a>
+            </div>
+        </div>
     </div>
 </section>
 
-<div class="row g-3 mt-2 mb-4">
-    <div class="col-md-4">
-        <div class="landing-feature">
-            <h3>Learners</h3>
-            <p class="mb-0 text-muted">Practise by module and topic, take timed exams, submit practical work and review your progress.</p>
+<section class="section pt-0">
+    <div class="container">
+        <div class="stat-strip">
+            <div class="stat"><strong data-count="@Model.Modules">@Model.Modules</strong><span>Modules</span></div>
+            <div class="stat"><strong data-count="@Model.Topics">@Model.Topics</strong><span>Topics</span></div>
+            <div class="stat"><strong data-count="@Model.Questions">@Model.Questions</strong><span>Published questions</span></div>
+            <div class="stat"><strong data-count="@Model.PracticalTasks">@Model.PracticalTasks</strong><span>Practical tasks</span></div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="landing-feature">
-            <h3>Instructors</h3>
-            <p class="mb-0 text-muted">Maintain the question bank, create practical exercises and grade submissions with checklists.</p>
+</section>
+
+<section class="section pt-0" id="roles">
+    <div class="container">
+        <div class="mb-4 reveal">
+            <div class="section-eyebrow">Built for every role</div>
+            <h2 class="section-title">Discover <em>your</em> workspace</h2>
+        </div>
+        <div class="role-tabs reveal" data-tabs role="tablist">
+            <button type="button" class="active" data-tab="learner" role="tab" aria-selected="true">Learners</button>
+            <button type="button" data-tab="instructor" role="tab" aria-selected="false">Instructors</button>
+            <button type="button" data-tab="admin" role="tab" aria-selected="false">Administrators</button>
+        </div>
+        <div class="role-panel active" data-tab-panel="learner">
+            <div>
+                <ul class="check-list">
+                    <li>@UiIcons.Get("check") Practise by module and topic with instant feedback</li>
+                    <li>@UiIcons.Get("check") Take timed exams and review every answer afterwards</li>
+                    <li>@UiIcons.Get("check") Submit practical Office files and read instructor feedback</li>
+                    <li>@UiIcons.Get("check") Track accuracy and get recommended practice</li>
+                </ul>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="@(signedIn ? "Dashboard" : "Register")">@(signedIn ? "Open dashboard" : "Create a learner account")</a>
+            </div>
+            <div class="role-visual"><span class="big-icon">@UiIcons.Get("target")</span><h4>Learner</h4><p>Learn, practise, improve.</p></div>
+        </div>
+        <div class="role-panel" data-tab-panel="instructor">
+            <div>
+                <ul class="check-list">
+                    <li>@UiIcons.Get("check") Maintain the question bank, with AI-assisted drafts</li>
+                    <li>@UiIcons.Get("check") Build exams from a topic / difficulty matrix</li>
+                    <li>@UiIcons.Get("check") Create practical exercises and grade with checklists</li>
+                    <li>@UiIcons.Get("check") See which topics learners struggle with</li>
+                </ul>
+            </div>
+            <div class="role-visual orange"><span class="big-icon">@UiIcons.Get("clipboard")</span><h4>Instructor</h4><p>Create content, assess, give feedback.</p></div>
+        </div>
+        <div class="role-panel" data-tab-panel="admin">
+            <div>
+                <ul class="check-list">
+                    <li>@UiIcons.Get("check") Manage accounts, roles and lockouts</li>
+                    <li>@UiIcons.Get("check") Organise modules and topics</li>
+                    <li>@UiIcons.Get("check") Oversee exams and the question bank</li>
+                    <li>@UiIcons.Get("check") Review the audit log and AI usage</li>
+                </ul>
+            </div>
+            <div class="role-visual dark"><span class="big-icon">@UiIcons.Get("shield")</span><h4>Administrator</h4><p>Keep the system organised and safe.</p></div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="landing-feature">
-            <h3>Administrators</h3>
-            <p class="mb-0 text-muted">Manage accounts, roles, modules and topics, and review the audit trail.</p>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta-band reveal reveal-zoom">
+            <h2>Ready for your next exam?</h2>
+            <p class="mb-4" style="max-width:560px">Start with a short practice session on a topic you find hard, then try a mock exam.</p>
+            @if (signedIn)
+            {
+                <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Dashboard">Go to my dashboard</a>
+            }
+            else
+            {
+                <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Create an account</a>
+                <a class="btn btn-ghost btn-lg ms-2" asp-controller="Account" asp-action="Login">Sign in</a>
+            }
         </div>
     </div>
-</div>
+</section>

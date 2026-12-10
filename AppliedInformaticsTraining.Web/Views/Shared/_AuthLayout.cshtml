@@ -1,26 +1,50 @@
+@* Sign-in / register / password pages: animated brand panel on the left, form card on the right. *@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Applied Informatics Training</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <partial name="_ThemeHead" />
 </head>
 <body class="auth">
-    <main class="auth-card">
-        <a class="sidebar-brand auth-brand" href="/">
+    <div class="page-progress" aria-hidden="true"></div>
+    <aside class="auth-side">
+        <span class="hero-blob b1" aria-hidden="true"></span>
+        <span class="hero-blob b2" aria-hidden="true"></span>
+        <a class="sidebar-brand" href="/">
             <span class="brand-mark">AI</span>
-            <span>Applied Informatics Training</span>
+            <span class="brand-text">Applied Informatics<small>Training System</small></span>
         </a>
-        <partial name="_Flash" />
-        @RenderBody()
-    </main>
+        <div>
+            <h2>Practise smarter, <em>pass</em> with confidence.</h2>
+            <p>Topic quizzes with instant feedback, timed mock exams and real Word, Excel and PowerPoint tasks graded by your instructor.</p>
+            <ul class="check-list mt-4">
+                <li>@UiIcons.Get("check") Practice by module and topic</li>
+                <li>@UiIcons.Get("check") Timed exams with automatic grading</li>
+                <li>@UiIcons.Get("check") Progress tracking and recommendations</li>
+            </ul>
+        </div>
+        <small style="opacity:.6">&copy; 2026 Applied Informatics Training</small>
+    </aside>
+    <div class="auth-pane">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">
+            <span class="theme-icon-light">@UiIcons.Get("moon")</span>
+            <span class="theme-icon-dark">@UiIcons.Get("sun")</span>
+        </button>
+        <main class="auth-card">
+            <a class="sidebar-brand auth-brand d-lg-none" href="/">
+                <span class="brand-mark">AI</span>
+                <span>Applied Informatics Training</span>
+            </a>
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

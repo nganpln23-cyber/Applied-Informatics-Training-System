@@ -1,14 +1,30 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using AppliedInformaticsTraining.Web.Data;
 using AppliedInformaticsTraining.Web.Models;
+using AppliedInformaticsTraining.Web.ViewModels;
 
 namespace AppliedInformaticsTraining.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly ApplicationDbContext _db;
+
+    public HomeController(ApplicationDbContext db) => _db = db;
+
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View();
+        // Only content a learner can actually use is counted (active modules/topics, published questions/exams).
+        var model = new HomeStatsViewModel
+        {
+            Modules = await _db.Modules.CountAsync(m => m.IsActive, ct),
+            Topics = await _db.Topics.CountAsync(t => t.IsActive && t.Module!.IsActive, ct),
+            Questions = await _db.Questions.CountAsync(q => q.IsPublished, ct),
+            Exams = await _db.Exams.CountAsync(e => e.IsPublished, ct),
+            PracticalTasks = await _db.PracticalExercises.CountAsync(p => p.Topic!.IsActive, ct),
+        };
+        return View(model);
     }
 
     public IActionResult Privacy()

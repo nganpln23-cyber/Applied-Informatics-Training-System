@@ -1,45 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Instructor · Applied Informatics Training</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
-    @await RenderSectionAsync("Styles", required: false)
-</head>
-<body class="dashboard">
-    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
-    <aside class="sidebar">
-        <a class="sidebar-brand" href="/">
-            <span class="brand-mark">AI</span>
-            <span>Applied Informatics<small>Instructor</small></span>
-        </a>
-        <nav class="sidebar-nav">
-            <a href="/Instructor">Dashboard</a>
-            <a href="/Instructor/Questions">Question Bank</a>
-            <a href="/Instructor/AiQuestionDrafts">AI Question Drafts</a>
-            <a href="/Instructor/PracticalExercises">Practical Exercises</a>
-            <a href="/Instructor/Exams">Exam Assignments</a>
-            <a href="/Instructor/Analytics">Analytics</a>
-        </nav>
-    </aside>
-    <div class="main">
-        <header class="topbar">
-            <label for="sidebar-toggle" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Toggle menu">☰</label>
-            <h1 class="topbar-title">@ViewData["Title"]</h1>
-            <partial name="_LoginPartial" />
-        </header>
-        <main role="main" class="content">
-            <partial name="_Flash" />
-            @RenderBody()
-        </main>
-    </div>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+@* Instructor layout: the shared dashboard shell with the Instructor menu (menu items are in Helpers/UiIcons.cs -> AppNavigation). *@
+@{
+    ViewData["ShellRole"] = AppRoles.Instructor;
+    Layout = "~/Views/Shared/_DashboardShell.cshtml";
+}
+@section Styles { @await RenderSectionAsync("Styles", required: false) }
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }
+@RenderBody()
