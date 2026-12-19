@@ -1,0 +1,40 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model StaffLeaderboardViewModel
+@{
+    ViewData["Title"] = "Xếp hạng thi nhanh";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Trò chơi ôn tập");
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>Xếp hạng thi nhanh</h2>
+        <p>Mỗi học viên được xếp theo lượt thi nhanh tốt nhất: điểm cao hơn trước, bằng điểm thì ai nhanh hơn đứng trên. Điểm = 100 × số câu đúng + thưởng thời gian.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="classId">Lớp</label>
+            <select id="classId" name="classId" asp-items="Model.Classes" class="form-select" onchange="this.form.topicId.value='';this.form.submit()"></select>
+        </div>
+        <div class="grow">
+            <label for="topicId">Chủ đề</label>
+            <select id="topicId" name="topicId" asp-items="Model.Topics" class="form-select" onchange="this.form.submit()"></select>
+        </div>
+        <div><button class="btn btn-primary" type="submit">Xem</button></div>
+    </form>
+</div>
+
+@if (Model.Board is null)
+{
+    <div class="panel"><div class="empty-state"><div class="icon">🏆</div>Chưa có lớp hoặc chủ đề nào để xếp hạng.</div></div>
+}
+else
+{
+    <div class="panel flush">
+        <div class="p-3 pb-0"><strong>@Model.Board.Scope</strong> · @Model.Board.TopicName · @Model.Board.Participants học viên đã thi</div>
+        <partial name="~/Views/Shared/StudyGames/_LeaderboardTable.cshtml" model="Model.Board" />
+    </div>
+}

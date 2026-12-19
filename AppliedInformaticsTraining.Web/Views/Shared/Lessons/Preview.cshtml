@@ -1,0 +1,11 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Lessons
+@model LessonReaderViewModel
+@{
+    ViewData["Title"] = "Xem trước: " + Model.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách bài học");
+}
+<partial name="_NavButtons" model="nav" />
+<div class="flash flash-info mb-3">Đây là bản xem trước – học viên thấy bài giống hệt như vậy. <a asp-action="Edit" asp-route-id="@Model.LessonId">Sửa bài học</a></div>
+<partial name="~/Views/Shared/Lessons/_LessonReader.cshtml" model="Model" />
+
+@section Scripts { <partial name="_OnlineAnswerAssets" /> }

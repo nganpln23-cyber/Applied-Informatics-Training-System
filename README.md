@@ -38,6 +38,20 @@ dotnet run --project AppliedInformaticsTraining.Web
 
 In Visual Studio, open **`AppliedInformaticsTraining.sln`** and set **AppliedInformaticsTraining.Web** as the startup project.
 
+### Demo accounts (Development only)
+
+The first run in the Development environment creates the database, the demo data and these accounts:
+
+| Role | User name | Password |
+|---|---|---|
+| Admin | `admin` | `Admin@123` |
+| Instructor | `instructor1` | `Demo@123` |
+| Learner | `learner1` | `Demo@123` |
+
+The passwords come from `appsettings.Development.json` and are for local testing only; never use them on a deployed site.
+Accounts that already exist keep their old password. If login fails, your local database or `dotnet user-secrets` may
+still hold other values: remove those secrets and recreate your local demo database.
+
 ## 4. Solution Structure
 
 ```

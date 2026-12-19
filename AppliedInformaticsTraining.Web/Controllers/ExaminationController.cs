@@ -85,6 +85,15 @@ public class ExaminationController(
         return Json(new { ok = true });
     }
 
+    /// <summary>Sent by exam.js when the browser is back online after losing the connection.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Reconnected([FromBody] ExamReconnectRequest request, CancellationToken ct)
+    {
+        if (request is null) return BadRequest();
+        await exams.LogReconnectedAsync(request.AttemptId, LearnerId, request.OfflineSeconds, ct);
+        return Json(new { ok = true });
+    }
+
     public async Task<IActionResult> Result(int id, CancellationToken ct)
     {
         var model = await exams.GetResultAsync(id, LearnerId, ct);
@@ -100,6 +109,12 @@ public class ExaminationController(
 
     public async Task<IActionResult> History([FromQuery] AttemptListFilter filter, CancellationToken ct) =>
         View(await exams.GetHistoryAsync(LearnerId, filter, ct));
+}
+
+public class ExamReconnectRequest
+{
+    public int AttemptId { get; set; }
+    public int OfflineSeconds { get; set; }
 }
 
 public class ExamAnswersRequest

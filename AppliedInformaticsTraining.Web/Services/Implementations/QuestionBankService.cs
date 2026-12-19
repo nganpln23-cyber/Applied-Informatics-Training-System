@@ -357,6 +357,15 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
             return "Câu hỏi phải có ít nhất 2 đáp án hợp lệ.";
         }
 
+        var duplicate = validOptions
+            .GroupBy(o => string.Join(' ', o.Content.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)),
+                StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(g => g.Count() > 1);
+        if (duplicate is not null)
+        {
+            return $"Hai đáp án trùng nội dung: \"{duplicate.Key}\". Mỗi đáp án phải khác nhau.";
+        }
+
         var correctCount = validOptions.Count(o => o.IsCorrect);
 
         if (questionType == QuestionType.SingleChoice && correctCount != 1)

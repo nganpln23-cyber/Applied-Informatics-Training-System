@@ -10,6 +10,9 @@ namespace AppliedInformaticsTraining.Web.Services.Interfaces;
 /// </summary>
 public interface IAssistantService
 {
+    /// <summary>True while the learner has an exam attempt in progress: no AI help at all then (exam integrity).</summary>
+    Task<bool> IsInActiveExamAsync(string userId, CancellationToken ct = default);
+
     /// <summary>A hint for a question the learner is working on. Never reveals the correct option.</summary>
     Task<AssistantReply> GetHintAsync(string userId, int questionId, CancellationToken ct = default);
 

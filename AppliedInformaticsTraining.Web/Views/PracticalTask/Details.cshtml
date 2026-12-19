@@ -1,4 +1,4 @@
-﻿@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.Models
 @model PracticalExercise
 @{
     ViewData["Title"] = Model.Title;
@@ -34,7 +34,7 @@
                             <div class="fw-semibold">File đề bài</div>
                             <small class="text-muted">@Model.StarterFileName</small>
                         </div>
-                        <a href="@Model.StarterFilePath" download="@Model.StarterFileName" class="btn btn-outline-primary btn-sm">
+                        <a href="@Url.Action("Starter", new { id = Model.Id })" download="@Model.StarterFileName" class="btn btn-outline-primary btn-sm">
                             Tải file đề
                         </a>
                     </div>
@@ -86,7 +86,7 @@
                 }
                 else if (submission == null || submission.Status != SubmissionStatus.Graded)
                 {
-                    <p class="small mb-2">Bạn có thể <strong>tải tệp bài làm</strong> (Word, Excel, PowerPoint hoặc PDF) và/hoặc <strong>làm bài trực tiếp</strong> trên trang (gõ chữ, định dạng, chèn ảnh chụp màn hình).</p>
+                    <p class="small mb-2">Bạn có thể <strong>tải tệp bài làm</strong> (@Model.OfficeApp: tệp @string.Join(", ", AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.SubmissionExtensionsFor(Model.OfficeApp))) và/hoặc <strong>làm bài trực tiếp</strong> trên trang (gõ chữ, định dạng, chèn ảnh chụp màn hình).</p>
                     <a href="#submit-panel" class="btn btn-primary w-100">@(submission == null ? "Nộp bài thực hành ↓" : "Sửa và nộp lại ↓")</a>
                 }
             </div>
@@ -167,7 +167,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-7">
                         <label class="form-label fw-semibold" for="submissionFile">1. Tệp bài làm <span class="text-muted fw-normal">(không bắt buộc nếu làm trực tiếp)</span></label>
-                        <input type="file" id="submissionFile" name="submissionFile" class="form-control" accept=".docx,.xlsx,.pptx,.pdf" />
+                        <input type="file" id="submissionFile" name="submissionFile" class="form-control" accept="@string.Join(",", AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.SubmissionExtensionsFor(Model.OfficeApp))" />
                         <div class="form-text">Cho phép .docx, .xlsx, .pptx, .pdf (tối đa 20MB). Nộp lại mà không chọn tệp thì giữ tệp cũ.</div>
                     </div>
                     @if (submission?.FilePath != null)

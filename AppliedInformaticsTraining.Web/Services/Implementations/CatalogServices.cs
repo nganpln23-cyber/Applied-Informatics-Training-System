@@ -77,8 +77,23 @@ public class ModuleService(ApplicationDbContext db, IAuditService audit) : IModu
             })
             .ToListAsync();
 
+        var today = DateTime.Today;
+        var classes = (await db.Classes.AsNoTracking()
+                .Where(c => c.ModuleId == id)
+                .OrderByDescending(c => c.StartDate).ThenBy(c => c.Code)
+                .Select(c => new
+                {
+                    c.ClassId, c.Code, c.Name, Instructor = c.Instructor != null ? c.Instructor.FullName : "",
+                    c.StartDate, c.EndDate, c.LockMode, Learners = c.Enrollments.Count
+                })
+                .ToListAsync())
+            .Select(c => new ModuleClassRow(c.ClassId, c.Code, c.Name, c.Instructor, c.StartDate, c.EndDate, c.Learners,
+                ClassLockRules.IsLocked(c.LockMode, c.EndDate, today)))
+            .ToList();
+
         return new ModuleDetailsViewModel
         {
+            Classes = classes,
             ModuleId = module.ModuleId,
             Name = module.Name,
             Description = module.Description,

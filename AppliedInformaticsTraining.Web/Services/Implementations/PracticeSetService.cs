@@ -18,7 +18,7 @@ public static class PracticeAuditActions
 }
 
 /// <summary>Practical bank browsing and practice sets ("Đề luyện tập") assigned to classes (B3, B4, B6).</summary>
-public class PracticeSetService(ApplicationDbContext db, IAuditService audit) : IPracticeSetService
+public class PracticeSetService(ApplicationDbContext db, IAuditService audit, TimeProvider clock) : IPracticeSetService
 {
     private const int PageSize = 15;
 
@@ -150,7 +150,7 @@ public class PracticeSetService(ApplicationDbContext db, IAuditService audit) : 
         db.PracticeSetItems.RemoveRange(set.Items);
         set.Items.Clear();
         ApplyItems(set, form);
-        set.UpdatedAt = DateTime.UtcNow;
+        set.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);
         await audit.LogAsync(PracticeAuditActions.SetUpdated, $"PracticeSet #{set.Id}", set.Title);
         return OperationResult.Ok();
@@ -176,7 +176,7 @@ public class PracticeSetService(ApplicationDbContext db, IAuditService audit) : 
         var items = await ProjectBank(db.PracticeSetItems.AsNoTracking().Where(i => i.PracticeSetId == id)
             .OrderBy(i => i.DisplayOrder).Select(i => i.PracticalExercise!)).ToListAsync(ct);
         var exerciseIds = items.Select(i => i.Id).ToList();
-        var today = DateTime.Today;
+        var today = clock.GetLocalNow().Date;
 
         var rows = await db.PracticeAssignments.AsNoTracking().Where(a => a.PracticeSetId == id)
             .OrderBy(a => a.OpenAt)
@@ -232,7 +232,7 @@ public class PracticeSetService(ApplicationDbContext db, IAuditService audit) : 
         var cls = await db.Classes.AsNoTracking().FirstOrDefaultAsync(c => c.ClassId == input.ClassId, ct);
         if (cls is null || (!isAdmin && cls.InstructorId != userId))
             return OperationResult.Fail(nameof(input.ClassId), "Bạn chỉ giao đề cho lớp mình phụ trách.");
-        if (cls.IsLockedOn(DateTime.Today))
+        if (cls.IsLockedOn(clock.GetLocalNow().Date))
             return OperationResult.Fail(nameof(input.ClassId), $"Lớp {cls.Code} đã khoá, không giao đề mới.");
         if (input.DueAt is { } due && due <= input.OpenAt)
             return OperationResult.Fail(nameof(input.DueAt), "Hạn nộp phải sau thời điểm mở đề.");
@@ -306,7 +306,7 @@ public class PracticeSetService(ApplicationDbContext db, IAuditService audit) : 
 }
 
 /// <summary>Learner side of practice sets: what is visible, what can be submitted, when the solution opens.</summary>
-public class PracticalAccessService(ApplicationDbContext db) : IPracticalAccessService
+public class PracticalAccessService(ApplicationDbContext db, TimeProvider clock) : IPracticalAccessService
 {
     private record AccessRow(DateTime OpenAt, DateTime? DueAt, SolutionOpenMode SolutionMode, DateTime? SolutionOpenAt,
         ClassLockMode LockMode, DateTime EndDate, bool EnrollmentLocked);
@@ -336,8 +336,8 @@ public class PracticalAccessService(ApplicationDbContext db) : IPracticalAccessS
         var subs = await db.PracticalSubmissions.AsNoTracking()
             .Where(s => s.LearnerId == learnerId && exerciseIds.Contains(s.PracticalExerciseId))
             .ToDictionaryAsync(s => s.PracticalExerciseId, ct);
-        var now = DateTime.Now;
-        var today = DateTime.Today;
+        var now = clock.GetLocalNow().DateTime;
+        var today = clock.GetLocalNow().Date;
 
         return rows.Select(r =>
         {
@@ -374,8 +374,8 @@ public class PracticalAccessService(ApplicationDbContext db) : IPracticalAccessS
             .ToListAsync(ct);
         if (rows.Count == 0) return ExerciseAccess.None;
 
-        var now = DateTime.Now;
-        var today = DateTime.Today;
+        var now = clock.GetLocalNow().DateTime;
+        var today = clock.GetLocalNow().Date;
         var open = rows.Where(r => r.OpenAt <= now).ToList();
         if (open.Count == 0)
         {

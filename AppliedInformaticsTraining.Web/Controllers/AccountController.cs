@@ -96,6 +96,12 @@ public class AccountController(
     public async Task<IActionResult> Logout()
     {
         await audit.LogAsync(AuditActions.Logout, User.Identity?.Name);
+        // A new security stamp makes every auth cookie issued before now invalid (the validator runs on each request),
+        // so a copied or cached cookie cannot be replayed after logout.
+        if (await userManager.GetUserAsync(User) is { } user)
+        {
+            await userManager.UpdateSecurityStampAsync(user);
+        }
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }

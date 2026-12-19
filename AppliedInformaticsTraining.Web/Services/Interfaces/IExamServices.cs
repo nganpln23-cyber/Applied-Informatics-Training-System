@@ -51,7 +51,9 @@ public interface IExamManagementService
 
     Task<OperationResult> RejectAsync(int examId, string? reason, string userId, bool isAdmin, CancellationToken ct = default);
 
-    Task<OperationResult> PublishAsync(int examId, IReadOnlyCollection<int> classIds, string adminId, CancellationToken ct = default);
+    /// <summary>Admin: any class. Instructor (isAdmin = false): only an approved exam they prepared, only to classes they teach;
+    /// classes of other instructors already on the exam are kept.</summary>
+    Task<OperationResult> PublishAsync(int examId, IReadOnlyCollection<int> classIds, string userId, bool isAdmin, CancellationToken ct = default);
 
     Task<OperationResult> UnpublishAsync(int examId, string adminId, CancellationToken ct = default);
 
@@ -101,4 +103,7 @@ public interface IExaminationService
     Task<AttemptHistoryViewModel> GetHistoryAsync(string learnerId, AttemptListFilter filter, CancellationToken ct = default);
 
     Task LogTabHiddenAsync(int attemptId, string learnerId, CancellationToken ct = default);
+
+    /// <summary>Exam integrity log: the browser lost the connection during the attempt and is back (offline time in seconds, measured by the browser).</summary>
+    Task LogReconnectedAsync(int attemptId, string learnerId, int offlineSeconds, CancellationToken ct = default);
 }

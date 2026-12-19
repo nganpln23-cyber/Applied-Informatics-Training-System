@@ -1,0 +1,128 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GamePlayViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách trò chơi", WarnUnsaved: true);
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Title</h2>
+        <p><span class="badge-soft game-type game-type-@((int)Model.Type)">@Model.Type.ToDisplay()</span> @Model.ModuleName / @Model.TopicName</p>
+        @if (!string.IsNullOrEmpty(Model.Description)) { <p class="text-muted mb-0">@Model.Description</p> }
+    </div>
+    <div class="text-end"><div class="small text-muted">Thời gian</div><div class="kpi-value" id="game-clock">0:00</div></div>
+</div>
+
+<form asp-action="Play" asp-route-id="@Model.GameId" method="post" id="game-form" data-type="@((int)Model.Type)">
+    <input type="hidden" name="Seconds" id="game-seconds" value="0" />
+
+    @switch (Model.Type)
+    {
+        case StudyGameType.Flashcard:
+            <div class="panel flashcard-stage">
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Thẻ <strong id="fc-index">1</strong> / @Model.Items.Count</span>
+                    <span>Đã nhớ <strong id="fc-known">0</strong> · Chưa nhớ <strong id="fc-unknown">0</strong></span>
+                </div>
+                <div class="lesson-progress mb-3"><span id="fc-bar" style="width:0%"></span></div>
+                @for (var i = 0; i < Model.Items.Count; i++)
+                {
+                    var c = Model.Items[i];
+                    <div class="flashcard" data-id="@c.Id" hidden="@(i != 0)">
+                        <button type="button" class="flashcard-inner" aria-label="Lật thẻ">
+                            <span class="flashcard-face flashcard-front">@c.Text</span>
+                            <span class="flashcard-face flashcard-back">@c.Back</span>
+                        </button>
+                    </div>
+                }
+                <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                    <button type="button" class="btn btn-outline-secondary" data-fc="flip">Lật thẻ (Space)</button>
+                    <button type="button" class="btn btn-outline-danger" data-fc="no">Chưa nhớ (←)</button>
+                    <button type="button" class="btn btn-success" data-fc="yes">Đã nhớ (→)</button>
+                </div>
+                <div id="fc-known-inputs"></div>
+            </div>
+            break;
+
+        case StudyGameType.Matching:
+            <div class="panel">
+                <p class="small text-muted">Bấm một ô bên trái rồi bấm ô tương ứng bên phải để ghép. Bấm lại vào ô đã ghép để gỡ.</p>
+                <div class="match-board">
+                    <div class="match-col">
+                        @foreach (var l in Model.Items)
+                        {
+                            <button type="button" class="match-item match-left" data-id="@l.Id">@l.Text</button>
+                        }
+                    </div>
+                    <div class="match-col">
+                        @foreach (var r in Model.Options)
+                        {
+                            <button type="button" class="match-item match-right" data-text="@r">@r</button>
+                        }
+                    </div>
+                </div>
+                <div id="match-inputs"></div>
+            </div>
+            break;
+
+        case StudyGameType.FillBlank:
+            <div class="panel">
+                <ol class="game-list">
+                    @foreach (var s in Model.Items)
+                    {
+                        <li class="fill-line">
+                            @s.Before<input name="Answers[@s.Id]" class="form-control form-control-sm fill-input" autocomplete="off" maxlength="200" aria-label="Chỗ trống" />@s.After
+                        </li>
+                    }
+                </ol>
+            </div>
+            break;
+
+        case StudyGameType.TrueFalse:
+            <div class="panel">
+                <ol class="game-list">
+                    @foreach (var s in Model.Items)
+                    {
+                        <li class="tf-line">
+                            <span class="tf-text">@s.Text</span>
+                            <span class="tf-choices" role="radiogroup">
+                                <label class="tf-choice tf-true"><input type="radio" name="Answers[@s.Id]" value="true" /> Đúng</label>
+                                <label class="tf-choice tf-false"><input type="radio" name="Answers[@s.Id]" value="false" /> Sai</label>
+                            </span>
+                        </li>
+                    }
+                </ol>
+            </div>
+            break;
+
+        case StudyGameType.Ordering:
+            <div class="panel">
+                <p class="small text-muted">Kéo thả hoặc dùng nút ↑ ↓ để xếp các bước theo đúng thứ tự.</p>
+                <ol class="order-list" id="order-list">
+                    @for (var i = 0; i < Model.Options.Count; i++)
+                    {
+                        <li class="order-item" draggable="true">
+                            <span class="order-no">@(i + 1)</span>
+                            <span class="order-text">@Model.Options[i]</span>
+                            <input type="hidden" name="Order[@i]" value="@Model.Options[i]" />
+                            <span class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary" data-order-move="-1" aria-label="Lên trên">↑</button>
+                                <button type="button" class="btn btn-outline-secondary" data-order-move="1" aria-label="Xuống dưới">↓</button>
+                            </span>
+                        </li>
+                    }
+                </ol>
+            </div>
+            break;
+    }
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="game-submit" hidden="@(Model.Type == StudyGameType.Flashcard)">Nộp bài và xem kết quả</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/study-game.js" asp-append-version="true"></script>
+}

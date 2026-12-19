@@ -1,0 +1,72 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GameFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Trò chơi mới" : "Sửa trò chơi";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách trò chơi", WarnUnsaved: true);
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@(isNew ? "Tạo trò chơi ôn tập" : "Sửa trò chơi: " + Model.Title)</h2>
+        <p>Chọn dạng trò chơi rồi nhập các mục. Dòng để trống sẽ bị bỏ qua. Đáp án chỉ được dùng để chấm trên máy chủ, không gửi cho học viên trước khi nộp.</p>
+    </div>
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" id="game-form">
+    <div asp-validation-summary="All" class="flash flash-error"></div>
+
+    <div class="panel">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" placeholder="ví dụ: Phím tắt định dạng trong Word" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TopicId" class="form-label fw-semibold"></label>
+                <select asp-for="TopicId" asp-items="Model.Topics" class="form-select"><option value="">-- Chọn chủ đề --</option></select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Type" class="form-label fw-semibold"></label>
+                <select asp-for="Type" asp-items="Html.GetEnumSelectList<StudyGameType>()" class="form-select" id="game-type"></select>
+            </div>
+            <div class="col-md-10">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <input asp-for="Description" class="form-control" placeholder="Một câu hướng dẫn học viên (không bắt buộc)" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input asp-for="IsPublished" class="form-check-input" />
+                    <label asp-for="IsPublished" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="flash flash-info mb-3" id="type-hint"></div>
+        <div class="game-item-head">
+            <span>#</span><span id="head-prompt">Nội dung</span><span id="head-answer">Đáp án</span><span id="head-truth">Nhận định</span><span></span>
+        </div>
+        <div id="game-items" data-type="@((int)Model.Type)">
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                <partial name="~/Views/Shared/StudyGames/_ItemRow.cshtml" model="(i, Model.Items[i])" />
+            }
+        </div>
+        <template id="item-template">
+            <partial name="~/Views/Shared/StudyGames/_ItemRow.cshtml" model="(-1, new GameItemInput())" />
+        </template>
+        <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-item">+ Thêm dòng</button>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Lưu trò chơi</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/study-game-editor.js" asp-append-version="true"></script>
+}

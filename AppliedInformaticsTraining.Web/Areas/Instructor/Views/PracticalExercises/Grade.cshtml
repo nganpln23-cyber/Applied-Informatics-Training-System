@@ -1,4 +1,4 @@
-﻿@model AppliedInformaticsTraining.Web.ViewModels.GradeSubmissionViewModel
+@model AppliedInformaticsTraining.Web.ViewModels.GradeSubmissionViewModel
 @{
     // Coming from a practice set progress page (another instructor's exercise): go back there, not to the exercise.
     var backUrl = Context.Request.Query["returnUrl"].ToString();
@@ -9,8 +9,8 @@
 }
 
 <div class="mb-3">
-    @if (backUrl.Length > 0) { <a href="@backUrl" class="text-decoration-none">← Quay lại tiến độ lớp</a> }
-    else { <a asp-action="Submissions" asp-route-id="@Model.PracticalExerciseId" class="text-decoration-none">← Quay lại danh sách bài nộp</a> }
+    @if (backUrl.Length > 0) { <a href="@backUrl" class="text-decoration-none" title="Quay lại tiến độ lớp">@UiIcons.Get("arrow-left") Quay lại tiến độ lớp</a> }
+    else { <a asp-action="Submissions" asp-route-id="@Model.PracticalExerciseId" class="text-decoration-none" title="Quay lại danh sách bài nộp">@UiIcons.Get("arrow-left") Quay lại danh sách bài nộp</a> }
     <h2 class="mt-2">Chấm bài: @Model.ExerciseTitle</h2>
 </div>
 

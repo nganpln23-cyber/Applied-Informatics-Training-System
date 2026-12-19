@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using AppliedInformaticsTraining.Web.Data;
+using AppliedInformaticsTraining.Web.Helpers;
 using AppliedInformaticsTraining.Web.Services.Interfaces;
 using AppliedInformaticsTraining.Web.ViewModels.Questions;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,86 @@ public class QuestionBankController(
         ViewBag.Topics = new SelectList(topics, "TopicId", "Name", filter.TopicId);
         ViewData["Filter"] = filter;
         return View(paged);
+    }
+
+    // Admin may edit any question, whoever created it (the form is the instructor's, shared).
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var vm = await questionBankService.GetForEditAsync(id, userId, isAdmin: true, cancellationToken);
+        if (vm is null)
+        {
+            return NotFound();
+        }
+
+        await PopulateFormTopicsAsync(vm.TopicId, cancellationToken);
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, QuestionFormVm model, CancellationToken cancellationToken)
+    {
+        if (id != model.QuestionId)
+        {
+            return BadRequest();
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var currentVm = await questionBankService.GetForEditAsync(id, userId, isAdmin: true, cancellationToken);
+        if (currentVm is null)
+        {
+            return NotFound();
+        }
+
+        string? newUploadedPath = null;
+        if (model.ImageFile is not null)
+        {
+            var upload = await imageService.SaveQuestionImageAsync(model.ImageFile, cancellationToken);
+            if (!upload.Succeeded)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Ảnh không hợp lệ.");
+            }
+            else
+            {
+                newUploadedPath = upload.RelativePath;
+                model.ExistingImagePath = newUploadedPath;
+                model.RemoveImage = false;
+            }
+        }
+        else
+        {
+            model.ExistingImagePath = model.RemoveImage ? null : currentVm.ExistingImagePath;
+        }
+
+        if (ModelState.IsValid)
+        {
+            var result = await questionBankService.UpdateAsync(model, userId, isAdmin: true, cancellationToken);
+            if (result.Succeeded)
+            {
+                if (currentVm.ExistingImagePath != model.ExistingImagePath)
+                {
+                    imageService.DeleteQuestionImage(currentVm.ExistingImagePath);
+                }
+                TempData["SuccessMessage"] = "Đã cập nhật câu hỏi.";
+                return RedirectToAction(nameof(Index));
+            }
+            result.AddTo(ModelState, nameof(model.TopicId), nameof(model.Content), nameof(model.IsPublished));
+        }
+
+        imageService.DeleteQuestionImage(newUploadedPath);
+        await PopulateFormTopicsAsync(model.TopicId, cancellationToken);
+        return View(model);
+    }
+
+    private async Task PopulateFormTopicsAsync(int? selectedTopicId, CancellationToken cancellationToken)
+    {
+        var topics = await dbContext.Topics.AsNoTracking()
+            .OrderBy(t => t.Module!.Name).ThenBy(t => t.DisplayOrder)
+            .Select(t => new { t.TopicId, Label = (t.Module != null ? t.Module.Name + " - " : "") + t.Name })
+            .ToListAsync(cancellationToken);
+        ViewBag.Topics = new SelectList(topics, "TopicId", "Label", selectedTopicId);
     }
 
     [HttpPost]

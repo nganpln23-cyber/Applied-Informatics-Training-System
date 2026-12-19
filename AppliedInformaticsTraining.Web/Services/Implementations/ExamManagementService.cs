@@ -28,6 +28,8 @@ public static class ExamAuditActions
     public const string AttemptStarted = "Exam attempt started";
     public const string AttemptSubmitted = "Exam attempt submitted";
     public const string AttemptAutoSubmitted = "Exam attempt auto-submitted";
+    public const string AttemptTabHidden = "Exam tab hidden";
+    public const string AttemptReconnected = "Exam attempt reconnected";
 }
 
 /// <summary>
@@ -39,7 +41,8 @@ public class ExamManagementService(
     IExamGenerationService generation,
     IAuditService audit,
     UserManager<ApplicationUser> users,
-    IWebHostEnvironment env) : IExamManagementService
+    IWebHostEnvironment env,
+    TimeProvider clock) : IExamManagementService
 {
     private const int PageSize = 15;
     private static readonly string[] AttachmentExtensions = [".pdf", ".docx"];
@@ -85,7 +88,7 @@ public class ExamManagementService(
             ActorId = actorId,
             TargetUserId = targetUserId,
             Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
-            At = DateTime.UtcNow
+            At = clock.GetUtcNow().UtcDateTime
         });
 
     private static OperationResult NotFoundResult() => OperationResult.Fail("Không tìm thấy đề thi hoặc bạn không có quyền thực hiện thao tác này.");
@@ -278,7 +281,7 @@ public class ExamManagementService(
             return (valid, 0);
         }
 
-        var exam = new Exam { CreatedById = userId, CreatedAt = DateTime.UtcNow, Status = ExamStatus.Draft };
+        var exam = new Exam { CreatedById = userId, CreatedAt = clock.GetUtcNow().UtcDateTime, Status = ExamStatus.Draft };
         var file = await ApplyAttachmentAsync(exam, form);
         if (!file.Succeeded)
         {
@@ -324,7 +327,7 @@ public class ExamManagementService(
         db.ExamQuestions.RemoveRange(exam.Questions);
         exam.Questions.Clear();
         Apply(exam, form);
-        exam.UpdatedAt = DateTime.UtcNow;
+        exam.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         Log(exam, ExamReviewAction.Edited, exam.Status, userId);
         await db.SaveChangesAsync(ct);
         await audit.LogAsync(ExamAuditActions.ExamUpdated, $"Exam #{exam.ExamId}", exam.Title);
@@ -365,7 +368,7 @@ public class ExamManagementService(
 
     public async Task<ExamAssignViewModel> NewAssignFormAsync(CancellationToken ct = default)
     {
-        var form = new ExamAssignViewModel { DueDate = DateTime.Today.AddDays(7) };
+        var form = new ExamAssignViewModel { DueDate = clock.GetLocalNow().Date.AddDays(7) };
         await FillAssignLookupsAsync(form, ct);
         return form;
     }
@@ -380,7 +383,7 @@ public class ExamManagementService(
         {
             return (OperationResult.Fail(nameof(form.AssignedToId), "Giảng viên được chọn không hợp lệ hoặc đang bị khoá."), 0);
         }
-        if (form.DueDate is { } due && due.Date < DateTime.Today)
+        if (form.DueDate is { } due && due.Date < clock.GetLocalNow().Date)
         {
             return (OperationResult.Fail(nameof(form.DueDate), "Hạn nộp đề không được ở trong quá khứ."), 0);
         }
@@ -432,16 +435,16 @@ public class ExamManagementService(
             CanWithdraw: manage && exam.Status == ExamStatus.PendingReview,
             CanReview: reviewBlocked is null,
             CanAssignReviewer: isAdmin && exam.Status is ExamStatus.Draft or ExamStatus.PendingReview or ExamStatus.Rejected,
-            CanPublish: isAdmin && exam.Status is ExamStatus.Approved or ExamStatus.Published,
+            CanPublish: (isAdmin || manage) && exam.Status is ExamStatus.Approved or ExamStatus.Published,
             CanUnpublish: isAdmin && exam.Status == ExamStatus.Published,
             CanReopen: manage && exam.Status == ExamStatus.Approved,
             CanDelete: manage && editable && attempts == 0,
             ReviewBlockedReason: exam.Status == ExamStatus.PendingReview ? reviewBlocked : null);
 
-        var today = DateTime.Today;
+        var today = clock.GetLocalNow().Date;
         var selected = exam.Classes.Select(c => c.ClassId).ToHashSet();
-        var classOptions = isAdmin
-            ? (await db.Classes.AsNoTracking().OrderByDescending(c => c.StartDate)
+        var classOptions = can.CanPublish
+            ? (await db.Classes.AsNoTracking().Where(c => isAdmin || c.InstructorId == userId).OrderByDescending(c => c.StartDate)
                 .Select(c => new { c.ClassId, c.Code, c.Name, c.LockMode, c.EndDate }).ToListAsync(ct))
                 .Select(c => new ExamClassOption(c.ClassId, c.Code, c.Name, ClassLockRules.IsLocked(c.LockMode, c.EndDate, today),
                     selected.Contains(c.ClassId)))
@@ -517,7 +520,7 @@ public class ExamManagementService(
 
         var from = exam.Status;
         exam.Status = ExamStatus.PendingReview;
-        exam.SubmittedAt = DateTime.UtcNow;
+        exam.SubmittedAt = clock.GetUtcNow().UtcDateTime;
         exam.ReviewedById = null;
         exam.ReviewedAt = null;
         exam.RejectReason = null;
@@ -598,10 +601,13 @@ public class ExamManagementService(
 
         exam.Status = ExamStatus.Approved;
         exam.ReviewedById = userId;
-        exam.ReviewedAt = DateTime.UtcNow;
+        exam.ReviewedAt = clock.GetUtcNow().UtcDateTime;
         exam.RejectReason = null;
         Log(exam, ExamReviewAction.Approved, ExamStatus.PendingReview, userId, note: note);
-        await db.SaveChangesAsync(ct);
+        if (!await SaveReviewDecisionAsync(exam, ExamStatus.Approved, ct))
+        {
+            return OperationResult.Fail(AlreadyReviewedMessage);
+        }
         await audit.LogAsync(ExamAuditActions.ExamApproved, $"Exam #{exam.ExamId}", exam.Title);
         return OperationResult.Ok();
     }
@@ -629,20 +635,55 @@ public class ExamManagementService(
 
         exam.Status = ExamStatus.Rejected;
         exam.ReviewedById = userId;
-        exam.ReviewedAt = DateTime.UtcNow;
+        exam.ReviewedAt = clock.GetUtcNow().UtcDateTime;
         exam.RejectReason = reason;
         Log(exam, ExamReviewAction.Rejected, ExamStatus.PendingReview, userId, note: reason);
-        await db.SaveChangesAsync(ct);
+        if (!await SaveReviewDecisionAsync(exam, ExamStatus.Rejected, ct))
+        {
+            return OperationResult.Fail(AlreadyReviewedMessage);
+        }
         await audit.LogAsync(ExamAuditActions.ExamRejected, $"Exam #{exam.ExamId}", reason);
         return OperationResult.Ok();
     }
 
-    public async Task<OperationResult> PublishAsync(int examId, IReadOnlyCollection<int> classIds, string adminId,
+    private const string AlreadyReviewedMessage = "Đề này vừa được người khác duyệt hoặc từ chối. Hãy tải lại trang để xem trạng thái mới.";
+
+    /// <summary>
+    /// Saves a review decision only if the exam is still pending review. The status is claimed with a conditional
+    /// UPDATE inside a transaction, so when two reviewers act at the same time only the first one is recorded.
+    /// </summary>
+    private async Task<bool> SaveReviewDecisionAsync(Exam exam, ExamStatus newStatus, CancellationToken ct)
+    {
+        var strategy = db.Database.CreateExecutionStrategy();
+        var saved = await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var claimed = await db.Exams
+                .Where(e => e.ExamId == exam.ExamId && e.Status == ExamStatus.PendingReview)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.Status, newStatus), ct);
+            if (claimed == 0)
+            {
+                await tx.RollbackAsync(ct);
+                return false;
+            }
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return true;
+        });
+        if (!saved)
+        {
+            db.ChangeTracker.Clear();
+        }
+        return saved;
+    }
+
+    public async Task<OperationResult> PublishAsync(int examId, IReadOnlyCollection<int> classIds, string userId, bool isAdmin,
         CancellationToken ct = default)
     {
-        var exam = await db.Exams.Include(e => e.Rules).Include(e => e.Questions).Include(e => e.Classes)
+        var adminId = userId;
+        var exam = await db.Exams.Include(e => e.Rules).Include(e => e.Questions).Include(e => e.Classes).ThenInclude(c => c.Class)
             .AsSplitQuery().FirstOrDefaultAsync(e => e.ExamId == examId, ct);
-        if (exam is null)
+        if (exam is null || !CanManage(exam, userId, isAdmin))
         {
             return NotFoundResult();
         }
@@ -657,12 +698,16 @@ public class ExamManagementService(
             return OperationResult.Fail("Hãy chọn ít nhất một lớp để phát hành đề.");
         }
         var classes = await db.Classes.AsNoTracking().Where(c => ids.Contains(c.ClassId))
-            .Select(c => new { c.ClassId, c.Code, c.LockMode, c.EndDate }).ToListAsync(ct);
+            .Select(c => new { c.ClassId, c.Code, c.LockMode, c.EndDate, c.InstructorId }).ToListAsync(ct);
         if (classes.Count != ids.Count)
         {
             return OperationResult.Fail("Một số lớp đã chọn không tồn tại.");
         }
-        var today = DateTime.Today;
+        if (!isAdmin && classes.FirstOrDefault(c => c.InstructorId != userId) is { } foreign)
+        {
+            return OperationResult.Fail($"Bạn chỉ phát hành được đề cho lớp mình phụ trách (lớp {foreign.Code} không phải lớp của bạn).");
+        }
+        var today = clock.GetLocalNow().Date;
         var locked = classes.FirstOrDefault(c => ClassLockRules.IsLocked(c.LockMode, c.EndDate, today)
                                                  && exam.Classes.All(ec => ec.ClassId != c.ClassId));
         if (locked is not null)
@@ -676,20 +721,21 @@ public class ExamManagementService(
             return OperationResult.Fail("Không thể phát hành: " + check.Errors[0].Message);
         }
 
-        foreach (var old in exam.Classes.Where(c => !ids.Contains(c.ClassId)).ToList())
+        // An instructor only changes their own classes; classes of other instructors stay on the exam.
+        foreach (var old in exam.Classes.Where(c => !ids.Contains(c.ClassId) && (isAdmin || c.Class?.InstructorId == userId)).ToList())
         {
             exam.Classes.Remove(old);
         }
         foreach (var id in ids.Where(id => exam.Classes.All(c => c.ClassId != id)))
         {
-            exam.Classes.Add(new ExamClass { ClassId = id, AssignedById = adminId, AssignedAt = DateTime.UtcNow });
+            exam.Classes.Add(new ExamClass { ClassId = id, AssignedById = adminId, AssignedAt = clock.GetUtcNow().UtcDateTime });
         }
 
         var from = exam.Status;
         exam.Status = ExamStatus.Published;
         exam.IsPublished = true;
         exam.PublishedById = adminId;
-        exam.PublishedAt = DateTime.UtcNow;
+        exam.PublishedAt = clock.GetUtcNow().UtcDateTime;
         var codes = string.Join(", ", classes.Select(c => c.Code).OrderBy(c => c));
         Log(exam, ExamReviewAction.Published, from, adminId, note: "Lớp: " + codes);
         await db.SaveChangesAsync(ct);

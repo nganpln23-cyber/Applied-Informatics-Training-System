@@ -1,4 +1,4 @@
-﻿@model ModuleDetailsViewModel
+@model ModuleDetailsViewModel
 @{
     ViewData["Title"] = "Chi tiết môn học";
 }
@@ -11,7 +11,7 @@
     <div class="d-flex gap-2">
         <a asp-controller="Topics" asp-action="Create" asp-route-moduleId="@Model.ModuleId" class="btn btn-primary">+ Thêm chủ đề</a>
         <a asp-action="Edit" asp-route-id="@Model.ModuleId" class="btn btn-outline-primary">Sửa môn học</a>
-        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Quay lại">@UiIcons.Get("arrow-left") Quay lại</a>
     </div>
 </div>
 
@@ -34,6 +34,35 @@
                         <td>@t.Name</td>
                         <td><span class="badge-soft @(t.IsActive ? "badge-active" : "badge-inactive")">@(t.IsActive ? "Hoạt động" : "Ngừng hoạt động")</span></td>
                         <td><div class="row-actions"><a class="btn btn-sm btn-outline-primary" asp-controller="Topics" asp-action="Edit" asp-route-id="@t.TopicId">Sửa</a></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<div class="panel flush">
+    <h3 class="panel-title">Lớp học của môn (@Model.Classes.Count)</h3>
+    @if (Model.Classes.Count == 0)
+    {
+        <div class="empty-state">Chưa có lớp nào học môn này.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mt-2">
+                <thead><tr><th>Mã lớp</th><th>Tên lớp</th><th>Giảng viên</th><th>Thời gian</th><th>Học viên</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Classes)
+                {
+                    <tr>
+                        <td>@c.Code</td>
+                        <td>@c.Name</td>
+                        <td>@c.Instructor</td>
+                        <td>@c.StartDate.ToString("dd/MM/yyyy") – @c.EndDate.ToString("dd/MM/yyyy")</td>
+                        <td>@c.LearnerCount</td>
+                        <td><span class="badge-soft @(c.IsLocked ? "badge-locked" : "badge-active")">@(c.IsLocked ? "Đã khoá" : "Đang mở")</span></td>
+                        <td><div class="row-actions"><a class="btn btn-sm btn-outline-primary" asp-controller="Classes" asp-action="Details" asp-route-id="@c.ClassId">Xem</a></div></td>
                     </tr>
                 }
                 </tbody>

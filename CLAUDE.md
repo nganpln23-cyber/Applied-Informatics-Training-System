@@ -57,7 +57,9 @@ Also summarise the report to the user in the chat. Examples: `docs/reports/2026-
 - New migration: `cd AppliedInformaticsTraining.Web && dotnet ef migrations add <Name>`; check it only touches your tables.
 - Local test run without touching the dev DB: set env `ConnectionStrings__DefaultConnection` to a separate LocalDB database
   (e.g. `AIT_Member3_Test`), `ASPNETCORE_ENVIRONMENT=Development`, then `dotnet run --no-launch-profile`.
-  Demo users: `admin` / `Admin@12345`, `instructor1` / `learner1` / `Demo@12345`.
+  Demo users: `admin`, `instructor1`, `learner1`. Their demo passwords are in `appsettings.Development.json` and README section 3
+  (since 2026-12-21, requested by the user so everyone can run the app; TC-SEC-007 fails because of this).
+  Override them per machine with `dotnet user-secrets` (`Seed:Admin:Password`, `Seed:DemoPassword`).
 
 ## Integration branch
 

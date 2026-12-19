@@ -70,6 +70,19 @@
             Một đáp án: đúng <strong>1</strong> đáp án đúng. Nhiều đáp án: ít nhất <strong>2</strong> đáp án đúng.
         </div>
 
+        @{
+            var optionErrors = ViewData.ModelState
+                .Where(e => e.Key.StartsWith("Options", StringComparison.Ordinal))
+                .SelectMany(e => e.Value!.Errors.Select(x => x.ErrorMessage))
+                .Where(m => !string.IsNullOrEmpty(m)).Distinct().ToList();
+        }
+        @if (optionErrors.Count > 0)
+        {
+            <div class="alert alert-danger py-2 small" role="alert">
+                @foreach (var m in optionErrors) { <div>@m</div> }
+            </div>
+        }
+
         @for (var i = 0; i < Model.Options.Count; i++)
         {
             <div class="row g-2 align-items-center mb-2 option-row">

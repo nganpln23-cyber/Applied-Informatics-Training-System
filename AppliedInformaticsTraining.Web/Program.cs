@@ -106,6 +106,9 @@ builder.Services.AddScoped<IClassAccessService, ClassAccessService>();
 builder.Services.AddScoped<IPracticeSetService, PracticeSetService>();
 builder.Services.AddScoped<IPracticalAccessService, PracticalAccessService>();
 builder.Services.AddScoped<IInstructorDashboardService, InstructorDashboardService>();
+builder.Services.AddScoped<ILessonService, LessonService>();
+builder.Services.AddScoped<IStudyGameService, StudyGameService>();
+builder.Services.AddScoped<IQuickQuizService, QuickQuizService>();
 
 // ---------- Question Bank ----------
 builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();
@@ -133,6 +136,8 @@ builder.Services.Configure<ExamOptions>(builder.Configuration.GetSection(ExamOpt
 builder.Services.AddScoped<IGradingService, GradingService>();
 builder.Services.AddScoped<IExamGenerationService, ExamGenerationService>();
 builder.Services.AddScoped<IExamManagementService, ExamManagementService>();
+// One clock for every time-based rule (exam deadline, submission deadline, class lock), so tests can move time (TC-EXM-004/005, TC-PB-015, TC-LOCK-002).
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IExaminationService, ExaminationService>();
 builder.Services.AddScoped<IPracticeService, PracticeService>();
 builder.Services.AddHostedService<ExamExpiryBackgroundService>();
@@ -174,5 +179,8 @@ app.MapControllerRoute(
 
 // Migrate the database, seed roles + first Administrator (+ demo data in Development).
 await DbInitializer.InitializeAsync(app.Services);
+
+// Starter files are no longer public static files: move any left in wwwroot from older versions.
+AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.MoveLegacyStartersToPrivate(app.Environment);
 
 app.Run();

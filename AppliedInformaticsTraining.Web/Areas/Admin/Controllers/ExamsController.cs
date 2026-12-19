@@ -45,7 +45,7 @@ public class ExamsController(IExamManagementService service, IWebHostEnvironment
 
     [HttpPost]
     public async Task<IActionResult> Publish(int id, List<int> classIds, CancellationToken ct) =>
-        Back(id, await Service.PublishAsync(id, classIds, UserId, ct), "Đã phát hành đề thi cho các lớp đã chọn.");
+        Back(id, await Service.PublishAsync(id, classIds, UserId, isAdmin: true, ct), "Đã phát hành đề thi cho các lớp đã chọn.");
 
     [HttpPost]
     public async Task<IActionResult> Unpublish(int id, CancellationToken ct) =>

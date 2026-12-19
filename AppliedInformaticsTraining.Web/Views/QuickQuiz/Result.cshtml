@@ -1,0 +1,57 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model QuickQuizResultViewModel
+@{
+    ViewData["Title"] = "Kết quả thi nhanh: " + Model.TopicName;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Thi nhanh", Url.Action("Leaderboard", new { topicId = Model.TopicId }), "Bảng xếp hạng");
+    var me = Model.Leaderboard.Rows.Concat(Model.Leaderboard.Me is null ? [] : [Model.Leaderboard.Me]).FirstOrDefault(r => r.IsMe);
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>Kết quả thi nhanh: @Model.TopicName</h2>
+        @if (Model.Late) { <div class="flash flash-error mt-2 mb-0">Bài được nộp sau khi hết giờ nên không được tính điểm.</div> }
+        else if (Model.IsPersonalBest) { <p class="mb-0">🎉 Kỷ lục mới của bạn ở chủ đề này!</p> }
+    </div>
+    <form asp-action="Start" method="post"><input type="hidden" name="topicId" value="@Model.TopicId" />
+        <button class="btn btn-primary" type="submit">@UiIcons.Get("zap") Thi lại</button></form>
+</div>
+
+<div class="kpi-grid mb-3">
+    <div class="panel"><div class="small text-muted">Điểm</div><div class="kpi-value">@Model.Score</div>
+        <div class="small text-muted">@(Model.Correct * 100) + @Model.TimeBonus thưởng thời gian</div></div>
+    <div class="panel"><div class="small text-muted">Số câu đúng</div><div class="kpi-value">@Model.Correct/@Model.Total</div></div>
+    <div class="panel"><div class="small text-muted">Thời gian</div><div class="kpi-value">@Model.DurationSeconds/@Model.TimeLimitSeconds giây</div></div>
+    <div class="panel"><div class="small text-muted">Hạng của bạn</div><div class="kpi-value">@(me is null ? "–" : me.Rank + "/" + Model.Leaderboard.Participants)</div>
+        <div class="small text-muted">theo lượt tốt nhất</div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel flush">
+            <div class="p-3 pb-0 fw-semibold">Xem lại đáp án</div>
+            <table class="table table-ait mb-0 align-middle">
+                <tbody>
+                @foreach (var l in Model.Lines)
+                {
+                    <tr>
+                        <td style="width:2.5rem">@if (l.IsCorrect) { <span class="text-success fw-bold">✓</span> } else { <span class="text-danger fw-bold">✗</span> }</td>
+                        <td>
+                            <div class="fw-semibold">@l.Number. @l.Content</div>
+                            <div class="small">Bạn chọn: @(l.Chosen ?? "(bỏ qua)")</div>
+                            @if (!l.IsCorrect) { <div class="small text-success">Đáp án đúng: @l.CorrectAnswer</div> }
+                            @if (!string.IsNullOrEmpty(l.Explanation)) { <div class="small text-muted">@l.Explanation</div> }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel flush">
+            <div class="p-3 pb-0 fw-semibold">🏆 Bảng xếp hạng · @Model.Leaderboard.Scope</div>
+            <partial name="~/Views/Shared/StudyGames/_LeaderboardTable.cshtml" model="Model.Leaderboard" />
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@* One slide in the lesson form. Index -1 = template (wwwroot/js/lesson-editor.js numbers it when added). *@
+@model (int Index, AppliedInformaticsTraining.Web.ViewModels.Lessons.SlideInput Slide)
+@{ var i = Model.Index < 0 ? "__i__" : Model.Index.ToString(); }
+<div class="panel slide-card" data-online-scope>
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge-soft badge-active slide-number">Slide @(Model.Index < 0 ? "" : (Model.Index + 1).ToString())</span>
+        <input name="Slides[@i].Title" value="@Model.Slide.Title" class="form-control form-control-sm slide-title" placeholder="Tiêu đề slide" maxlength="200" required />
+        <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-outline-secondary" data-slide-move="-1" title="Lên trên">↑</button>
+            <button type="button" class="btn btn-outline-secondary" data-slide-move="1" title="Xuống dưới">↓</button>
+            <button type="button" class="btn btn-outline-danger" data-slide-remove title="Xoá slide">Xoá</button>
+        </div>
+    </div>
+    <input type="hidden" name="Slides[@i].Content" value="" />
+    <div class="online-answer-editor slide-editor" data-target="Slides[@i].Content" data-content="@Model.Slide.Content"
+         data-placeholder="Nội dung slide: ý chính, ví dụ, ảnh minh hoạ..." @(Model.Index < 0 ? "data-template" : "data-online-editor")></div>
+    <small class="text-muted" data-online-size></small>
+</div>

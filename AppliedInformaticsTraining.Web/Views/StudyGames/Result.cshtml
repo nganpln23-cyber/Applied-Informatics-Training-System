@@ -1,0 +1,53 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GameResultViewModel
+@{
+    ViewData["Title"] = "Kết quả: " + Model.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách trò chơi", Url.Action("Play", new { id = Model.GameId }), "Chơi lại");
+    var flash = Model.Type == StudyGameType.Flashcard;
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Title</h2>
+        <p><span class="badge-soft game-type game-type-@((int)Model.Type)">@Model.Type.ToDisplay()</span> @Model.TopicName · @Model.PlayedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+</div>
+
+<div class="kpi-grid mb-3">
+    <div class="panel"><div class="small text-muted">@(flash ? "Thẻ đã nhớ" : "Số câu đúng")</div><div class="kpi-value">@Model.Correct/@Model.Total</div></div>
+    <div class="panel"><div class="small text-muted">Tỉ lệ</div><div class="kpi-value @(Model.Percent >= 80 ? "text-success" : Model.Percent >= 50 ? "text-warning" : "text-danger")">@Model.Percent%</div></div>
+    <div class="panel"><div class="small text-muted">Thời gian</div><div class="kpi-value">@(Model.DurationSeconds / 60):@((Model.DurationSeconds % 60).ToString("00"))</div></div>
+    <div class="panel"><div class="small text-muted">Tốt nhất (@Model.PlayCount lượt)</div><div class="kpi-value">@Model.BestPercent%</div></div>
+</div>
+
+<div class="panel">
+    <p class="mb-0">
+        @if (Model.Percent == 100) { <text>🎉 Xuất sắc! Bạn đã làm đúng tất cả.</text> }
+        else if (Model.Percent >= 80) { <text>👍 Rất tốt! Xem lại vài mục sai bên dưới rồi chơi lại để đạt 100%.</text> }
+        else if (Model.Percent >= 50) { <text>Khá ổn. Hãy đọc lại các mục sai, rồi chơi lại nhé.</text> }
+        else { <text>Bạn nên đọc lại bài học của chủ đề này trước khi chơi lại.</text> }
+    </p>
+    <div class="d-flex gap-2 mt-3 flex-wrap">
+        <a asp-action="Play" asp-route-id="@Model.GameId" class="btn btn-primary">Chơi lại</a>
+        <a asp-controller="QuickQuiz" asp-action="Leaderboard" asp-route-topicId="@Model.TopicId" class="btn btn-outline-primary">@UiIcons.Get("zap") Thi nhanh chủ đề này</a>
+        <a asp-controller="Lessons" asp-action="Index" class="btn btn-outline-secondary">Bài học lý thuyết</a>
+    </div>
+</div>
+
+<div class="panel flush">
+    <table class="table table-ait mb-0 align-middle">
+        <thead><tr><th style="width:3rem"></th><th>@(flash ? "Mặt trước" : Model.Type == StudyGameType.Ordering ? "Vị trí" : "Câu / mục")</th><th>@(flash ? "Bạn đánh dấu" : "Bạn trả lời")</th><th>@(flash ? "Mặt sau" : "Đáp án đúng")</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr class="@(l.IsCorrect ? null : "table-row-wrong")">
+                <td>@if (l.IsCorrect) { <span class="text-success fw-bold" title="Đúng">✓</span> } else { <span class="text-danger fw-bold" title="Sai">✗</span> }</td>
+                <td>@l.Prompt</td>
+                <td>@(string.IsNullOrWhiteSpace(l.Given) ? "(bỏ trống)" : l.Given)</td>
+                <td>@l.Expected</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

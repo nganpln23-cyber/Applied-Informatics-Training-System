@@ -1,10 +1,10 @@
-﻿@model AppliedInformaticsTraining.Web.ViewModels.PracticalExerciseFormViewModel
+@model AppliedInformaticsTraining.Web.ViewModels.PracticalExerciseFormViewModel
 @{
     ViewData["Title"] = "Sửa bài thực hành";
 }
 
 <div class="mb-3">
-    <a asp-action="Index" class="text-decoration-none">← Quay lại danh sách</a>
+    <a asp-action="Index" class="text-decoration-none" title="Quay lại danh sách">@UiIcons.Get("arrow-left") Quay lại danh sách</a>
     <h2 class="mt-2">Sửa bài thực hành</h2>
 </div>
 
@@ -68,7 +68,7 @@
                         @if (!string.IsNullOrEmpty(Model.ExistingStarterFilePath))
                         {
                             <div class="mb-1 small">
-                                File hiện tại: <a href="@Model.ExistingStarterFilePath" download="@Model.ExistingStarterFileName">@Model.ExistingStarterFileName</a>
+                                File hiện tại: <a href="@Url.Action("StarterFile", new { id = Model.Id })">@Model.ExistingStarterFileName</a>
                             </div>
                         }
                         <input asp-for="StarterFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />

@@ -95,6 +95,7 @@
                         </td>
                         <td>
                             <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.QuestionId" class="btn btn-sm btn-outline-primary">Sửa</a>
                                 <form asp-action="TogglePublish" asp-route-id="@item.QuestionId" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-warning">

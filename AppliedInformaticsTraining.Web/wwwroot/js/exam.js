@@ -160,7 +160,19 @@
         }).catch(function () { });
     });
 
-    window.addEventListener('online', save);
+    // Integrity signal: when the connection comes back, report it (with the offline time) and save at once.
+    var offlineSince = null;
+    window.addEventListener('offline', function () { offlineSince = Date.now(); });
+    window.addEventListener('online', function () {
+        var seconds = offlineSince ? Math.round((Date.now() - offlineSince) / 1000) : 0;
+        offlineSince = null;
+        fetch('/Examination/Reconnected', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+            body: JSON.stringify({ attemptId: attemptId, offlineSeconds: seconds })
+        }).catch(function () { });
+        save();
+    });
     setInterval(save, autosaveMs);
     refreshPalette();
     tick();

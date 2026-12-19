@@ -11,7 +11,7 @@
         <p>@Model.LearnerName @(Model.LearnerEmail is null ? "" : $"({Model.LearnerEmail})") · bắt đầu @Model.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
            @if (Model.SubmittedAt is { } s) { <text>· nộp lúc @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
     </div>
-    <a asp-action="Attempts" asp-route-id="@Model.ExamId" class="btn btn-outline-secondary">Quay lại kết quả</a>
+    <a asp-action="Attempts" asp-route-id="@Model.ExamId" class="btn btn-outline-secondary btn-nav btn-nav-back" title="Quay lại kết quả">@UiIcons.Get("arrow-left")<span>Quay lại kết quả</span></a>
 </div>
 
 <partial name="_AttemptReview" model="Model" />

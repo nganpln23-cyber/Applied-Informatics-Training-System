@@ -1,0 +1,47 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Lessons
+@model LessonCatalogViewModel
+@{
+    ViewData["Title"] = "Bài học lý thuyết";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Bài học lý thuyết</h2>
+        <p>Bài giảng dạng slide của các môn trong lớp bạn đang học. Đọc xong bài, hãy luyện câu hỏi hoặc chơi ôn tập để nhớ lâu hơn.</p>
+    </div>
+    @if (Model.Total > 0) { <div class="text-end"><div class="kpi-value">@Model.Completed/@Model.Total</div><div class="small text-muted">bài đã hoàn thành</div></div> }
+</div>
+
+@if (Model.Modules.Count == 0)
+{
+    <div class="panel"><div class="empty-state"><div class="icon">📖</div>Chưa có bài học nào cho các lớp của bạn.</div></div>
+}
+@foreach (var m in Model.Modules)
+{
+    <div class="panel">
+        <h3 class="panel-title">@m.Name</h3>
+        @foreach (var t in m.Topics)
+        {
+            <div class="lesson-topic">
+                <div class="fw-semibold mb-2">@t.Name</div>
+                <div class="lesson-cards">
+                    @foreach (var l in t.Lessons)
+                    {
+                        var pct = l.Slides == 0 ? 0 : (int)Math.Round(l.LastSlide * 100.0 / l.Slides);
+                        <a class="lesson-card" asp-action="Read" asp-route-id="@l.Id" asp-route-slide="@(l.Completed || l.LastSlide == 0 ? 1 : l.LastSlide)">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <span class="fw-semibold">@l.Title</span>
+                                @if (l.Completed) { <span class="badge-soft badge-active">Xong</span> }
+                                else if (l.LastSlide > 0) { <span class="badge-soft badge-warn">Đang học</span> }
+                                else { <span class="badge-soft badge-inactive">Mới</span> }
+                            </div>
+                            @if (!string.IsNullOrEmpty(l.Summary)) { <div class="small text-muted mt-1">@l.Summary</div> }
+                            <div class="lesson-progress mt-2"><span style="width:@(l.Completed ? 100 : pct)%"></span></div>
+                            <div class="small text-muted mt-1">@l.Slides slide</div>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

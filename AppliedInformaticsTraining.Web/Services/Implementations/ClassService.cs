@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AppliedInformaticsTraining.Web.Services.Implementations;
 
-public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> users, IAuditService audit) : IClassService
+public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> users, IAuditService audit, TimeProvider clock) : IClassService
 {
-    private static DateTime Today => DateTime.Today;
+    private DateTime Today => clock.GetLocalNow().Date;
 
     // ------------------------------------------------------------------ list / form
 
@@ -159,7 +159,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
         entity.EndDate = form.EndDate.Date;
         entity.SessionCount = form.SessionCount;
         entity.StudyDays = FormatDays(form.StudyDays);
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);
         await audit.LogAsync(ClassAuditActions.ClassUpdated, $"Class #{entity.ClassId} {entity.Code}",
             form.RegenerateSessions ? "Timetable regenerated" : null);
@@ -383,7 +383,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
 
         c.LockMode = mode;
         c.LockReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()[..Math.Min(500, reason.Trim().Length)];
-        c.LockChangedAt = DateTime.UtcNow;
+        c.LockChangedAt = clock.GetUtcNow().UtcDateTime;
         c.LockChangedById = adminId;
         await db.SaveChangesAsync(ct);
         await audit.LogAsync(ClassAuditActions.ClassLockChanged, $"Class #{c.ClassId} {c.Code}", $"{mode}: {c.LockReason}");
@@ -398,7 +398,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
 
         e.IsLocked = locked;
         e.LockReason = locked && !string.IsNullOrWhiteSpace(reason) ? reason.Trim()[..Math.Min(500, reason.Trim().Length)] : null;
-        e.LockedAt = locked ? DateTime.UtcNow : null;
+        e.LockedAt = locked ? clock.GetUtcNow().UtcDateTime : null;
         await db.SaveChangesAsync(ct);
         await audit.LogAsync(ClassAuditActions.EnrollmentLockChanged, $"Class #{e.ClassId} learner {e.Learner?.UserName}",
             locked ? $"Locked: {e.LockReason}" : "Unlocked");
@@ -423,7 +423,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
         {
             r.Status = RequestStatus.Approved;
             r.ReviewedById = adminId;
-            r.ReviewedAt = DateTime.UtcNow;
+            r.ReviewedAt = clock.GetUtcNow().UtcDateTime;
             r.ReviewNote = "Quản trị viên đã xoá học viên khỏi lớp.";
         }
         await db.SaveChangesAsync(ct);
@@ -431,10 +431,10 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
         return OperationResult.Ok();
     }
 
-    private static void SoftDelete(ClassEnrollment e, string reason, string adminId)
+    private void SoftDelete(ClassEnrollment e, string reason, string adminId)
     {
         e.IsDeleted = true;
-        e.DeletedAt = DateTime.UtcNow;
+        e.DeletedAt = clock.GetUtcNow().UtcDateTime;
         e.DeletedById = adminId;
         e.DeleteReason = reason.Trim()[..Math.Min(500, reason.Trim().Length)];
     }
@@ -500,7 +500,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
 
         r.Status = approve ? RequestStatus.Approved : RequestStatus.Rejected;
         r.ReviewedById = adminId;
-        r.ReviewedAt = DateTime.UtcNow;
+        r.ReviewedAt = clock.GetUtcNow().UtcDateTime;
         r.ReviewNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(500, note.Trim().Length)];
         if (approve && r.Enrollment is { IsDeleted: false } enrollment)
         {
@@ -559,7 +559,7 @@ public class ClassService(ApplicationDbContext db, UserManager<ApplicationUser> 
     }
 }
 
-public class ClassAccessService(ApplicationDbContext db) : IClassAccessService
+public class ClassAccessService(ApplicationDbContext db, TimeProvider clock) : IClassAccessService
 {
     public async Task<LearnerClassAccess> GetLearnerAccessAsync(string learnerId, int classId, CancellationToken ct = default)
     {
@@ -568,7 +568,7 @@ public class ClassAccessService(ApplicationDbContext db) : IClassAccessService
             .Select(e => new { e.IsLocked, e.Class!.LockMode, e.Class.EndDate })
             .FirstOrDefaultAsync(ct);
         if (row is null) return LearnerClassAccess.None;
-        if (ClassLockRules.IsLocked(row.LockMode, row.EndDate, DateTime.Today))
+        if (ClassLockRules.IsLocked(row.LockMode, row.EndDate, clock.GetLocalNow().Date))
             return new LearnerClassAccess(true, true,
                 row.LockMode == ClassLockMode.Locked ? "Lớp đã bị khoá. Bạn chỉ xem được, không nộp bài mới." : "Khoá học đã kết thúc. Bạn chỉ xem được, không nộp bài mới.");
         if (row.IsLocked)
@@ -581,7 +581,7 @@ public class ClassAccessService(ApplicationDbContext db) : IClassAccessService
 
     public IQueryable<int> WritableClassIds(string learnerId)
     {
-        var today = DateTime.Today;
+        var today = clock.GetLocalNow().Date;
         return db.ClassEnrollments
             .Where(e => e.LearnerId == learnerId && !e.IsDeleted && !e.IsLocked
                         && !(e.Class!.LockMode == ClassLockMode.Locked || (e.Class.LockMode == ClassLockMode.Auto && e.Class.EndDate < today)))

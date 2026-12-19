@@ -24,6 +24,10 @@ public static partial class OnlineAnswerHelper
     [GeneratedRegex(@"^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$")]
     private static partial Regex ImageDataUrl();
 
+    // Illustrations shipped with the site (wwwroot/images/lessons), usable in theory lessons.
+    [GeneratedRegex(@"^/images/lessons/[a-z0-9-]+\.(png|jpg|jpeg|webp)$")]
+    private static partial Regex LocalLessonImage();
+
     [GeneratedRegex(@"^(https?://|mailto:)", RegexOptions.IgnoreCase)]
     private static partial Regex SafeLink();
 
@@ -34,17 +38,17 @@ public static partial class OnlineAnswerHelper
     /// Returns (true, normalized JSON or null when the document is empty, plain-text length, null)
     /// or (false, null, 0, error message).
     /// </summary>
-    public static (bool Ok, string? Json, int TextLength, string? Error) Validate(string? raw)
+    public static (bool Ok, string? Json, int TextLength, string? Error) Validate(string? raw, bool allowLessonImages = false)
     {
         if (string.IsNullOrWhiteSpace(raw)) return (true, null, 0, null);
         if (raw.Length > MaxLength)
-            return (false, null, 0, "Bài làm trực tuyến quá lớn (tối đa khoảng 4 MB, kể cả ảnh). Hãy bớt ảnh hoặc dùng ảnh nhỏ hơn.");
+            return (false, null, 0, "Nội dung quá lớn (tối đa khoảng 4 MB, kể cả ảnh). Hãy bớt ảnh hoặc dùng ảnh nhỏ hơn.");
 
         JsonNode? root;
         try { root = JsonNode.Parse(raw); }
-        catch (JsonException) { return (false, null, 0, "Nội dung bài làm trực tuyến không hợp lệ."); }
+        catch (JsonException) { return (false, null, 0, "Nội dung soạn thảo không hợp lệ."); }
 
-        if (root?["ops"] is not JsonArray ops) return (false, null, 0, "Nội dung bài làm trực tuyến không hợp lệ.");
+        if (root?["ops"] is not JsonArray ops) return (false, null, 0, "Nội dung soạn thảo không hợp lệ.");
 
         var text = 0;
         var images = 0;
@@ -52,7 +56,7 @@ public static partial class OnlineAnswerHelper
         foreach (var node in ops)
         {
             if (node is not JsonObject op || op["insert"] is not { } insert)
-                return (false, null, 0, "Nội dung bài làm trực tuyến không hợp lệ.");
+                return (false, null, 0, "Nội dung soạn thảo không hợp lệ.");
 
             var outOp = new JsonObject();
             if (insert is JsonValue v && v.TryGetValue<string>(out var s))
@@ -61,14 +65,14 @@ public static partial class OnlineAnswerHelper
                 outOp["insert"] = s;
             }
             else if (insert is JsonObject embed && embed.Count == 1 && embed["image"] is JsonValue iv
-                     && iv.TryGetValue<string>(out var src) && ImageDataUrl().IsMatch(src))
+                     && iv.TryGetValue<string>(out var src) && (ImageDataUrl().IsMatch(src) || (allowLessonImages && LocalLessonImage().IsMatch(src))))
             {
                 if (++images > MaxImages) return (false, null, 0, $"Chỉ được chèn tối đa {MaxImages} ảnh.");
                 outOp["insert"] = new JsonObject { ["image"] = src };
             }
             else
             {
-                return (false, null, 0, "Bài làm chỉ được chứa chữ và ảnh (PNG, JPEG, GIF, WEBP).");
+                return (false, null, 0, "Nội dung chỉ được chứa chữ và ảnh (PNG, JPEG, GIF, WEBP).");
             }
 
             if (op["attributes"] is JsonObject attrs)

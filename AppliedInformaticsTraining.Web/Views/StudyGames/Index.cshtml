@@ -1,0 +1,69 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GameCatalogViewModel
+@{
+    ViewData["Title"] = "Trò chơi ôn tập";
+    var icons = new Dictionary<StudyGameType, string>
+    {
+        [StudyGameType.Flashcard] = "🃏", [StudyGameType.Matching] = "🔗", [StudyGameType.FillBlank] = "✏️",
+        [StudyGameType.TrueFalse] = "✅", [StudyGameType.Ordering] = "🔢"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h2>Trò chơi ôn tập</h2>
+        <p>Ôn lại kiến thức bằng flashcard, ghép cặp, điền khuyết, đúng / sai và sắp xếp. Muốn thử sức với bạn cùng lớp? Chọn <strong>Thi nhanh</strong> để lên bảng xếp hạng.</p>
+    </div>
+    <a asp-controller="QuickQuiz" asp-action="Index" class="btn btn-primary">@UiIcons.Get("zap") Thi nhanh & xếp hạng</a>
+</div>
+
+@if (Model.Modules.Count == 0)
+{
+    <div class="panel"><div class="empty-state"><div class="icon">🧩</div>Chưa có trò chơi nào cho các lớp đang mở của bạn.</div></div>
+}
+@foreach (var m in Model.Modules)
+{
+    <div class="panel">
+        <h3 class="panel-title">@m.Name</h3>
+        @foreach (var t in m.Topics)
+        {
+            <div class="lesson-topic">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+                    <span class="fw-semibold">@t.Name</span>
+                    @if (t.QuizQuestions >= Model.QuizMinQuestions)
+                    {
+                        <span class="d-flex gap-2 align-items-center">
+                            @if (t.QuizBestScore is { } best) { <span class="small text-muted">Thi nhanh tốt nhất: <strong>@best</strong> điểm</span> }
+                            <a asp-controller="QuickQuiz" asp-action="Leaderboard" asp-route-topicId="@t.TopicId" class="btn btn-sm btn-outline-primary">@UiIcons.Get("trophy") Xếp hạng</a>
+                        </span>
+                    }
+                </div>
+                @if (t.Games.Count == 0)
+                {
+                    <div class="small text-muted">Chưa có trò chơi cho chủ đề này – bạn vẫn có thể thi nhanh.</div>
+                }
+                else
+                {
+                    <div class="lesson-cards">
+                        @foreach (var g in t.Games)
+                        {
+                            <a class="lesson-card game-card" asp-action="Play" asp-route-id="@g.Id">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold"><span aria-hidden="true">@icons[g.Type]</span> @g.Title</span>
+                                    @if (g.BestPercent is { } p)
+                                    {
+                                        <span class="badge-soft @(p >= 80 ? "badge-active" : "badge-warn")">@p%</span>
+                                    }
+                                    else { <span class="badge-soft badge-inactive">Mới</span> }
+                                </div>
+                                <div class="small mt-1"><span class="badge-soft game-type game-type-@((int)g.Type)">@g.Type.ToDisplay()</span> · @g.Items mục</div>
+                                @if (!string.IsNullOrEmpty(g.Description)) { <div class="small text-muted mt-1">@g.Description</div> }
+                                @if (g.Plays > 0) { <div class="small text-muted mt-1">Đã chơi @g.Plays lần</div> }
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

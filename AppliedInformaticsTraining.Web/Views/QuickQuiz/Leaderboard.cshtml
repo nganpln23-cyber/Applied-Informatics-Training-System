@@ -1,0 +1,23 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model LeaderboardViewModel
+@{
+    ViewData["Title"] = "Xếp hạng: " + Model.TopicName;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Thi nhanh");
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>🏆 Bảng xếp hạng thi nhanh</h2>
+        <p>@Model.ModuleName / <strong>@Model.TopicName</strong> · @Model.Scope · @Model.Participants bạn đã thi. Xếp theo điểm cao nhất, bằng điểm thì ai nhanh hơn đứng trên.</p>
+    </div>
+    @if (Model.CanPlay)
+    {
+        <form asp-action="Start" method="post"><input type="hidden" name="topicId" value="@Model.TopicId" />
+            <button class="btn btn-primary" type="submit">@UiIcons.Get("zap") Thi nhanh ngay</button></form>
+    }
+</div>
+
+<div class="panel flush">
+    <partial name="~/Views/Shared/StudyGames/_LeaderboardTable.cshtml" model="Model" />
+</div>

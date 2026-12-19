@@ -159,7 +159,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             if (ModelState.IsValid && model.StarterFile != null)
             {
-                var upload = await FileUploadHelper.SaveFileAsync(model.StarterFile, "starters", _env.WebRootPath);
+                var upload = await FileUploadHelper.SaveFileAsync(model.StarterFile, "starters", PrivateRoot);
                 if (!upload.IsSuccess)
                     ModelState.AddModelError(nameof(model.StarterFile), upload.ErrorMessage);
                 else
@@ -183,7 +183,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             if (!ModelState.IsValid)
             {
-                FileUploadHelper.DeleteFile(starterPath, _env.WebRootPath);
+                FileUploadHelper.DeleteFile(starterPath, PrivateRoot);
                 FileUploadHelper.DeleteFile(samplePath, PrivateRoot);
                 await LoadTopicsAsync(model.TopicId);
                 return View(model);
@@ -284,12 +284,12 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             if (ModelState.IsValid && model.StarterFile != null)
             {
-                var upload = await FileUploadHelper.SaveFileAsync(model.StarterFile, "starters", _env.WebRootPath);
+                var upload = await FileUploadHelper.SaveFileAsync(model.StarterFile, "starters", PrivateRoot);
                 if (!upload.IsSuccess)
                     ModelState.AddModelError(nameof(model.StarterFile), upload.ErrorMessage);
                 else
                 {
-                    FileUploadHelper.DeleteFile(exercise.StarterFilePath, _env.WebRootPath);
+                    FileUploadHelper.DeleteFile(exercise.StarterFilePath, PrivateRoot);
                     exercise.StarterFilePath = upload.FilePath;
                     exercise.StarterFileName = upload.OriginalFileName;
                 }
@@ -384,7 +384,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             _context.PracticalExercises.Remove(exercise);
             await _context.SaveChangesAsync();
-            FileUploadHelper.DeleteFile(exercise.StarterFilePath, _env.WebRootPath);
+            FileUploadHelper.DeleteFile(exercise.StarterFilePath, PrivateRoot);
             FileUploadHelper.DeleteFile(exercise.SampleResultFilePath, PrivateRoot);
             await _audit.LogAsync("Practical exercise deleted", $"Exercise #{id}", exercise.Title);
             TempData["Success"] = "Đã xoá bài thực hành.";
@@ -466,6 +466,15 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             if (submission != null && !IsAdmin && !await _access.CanGradeAsync(submission.PracticalExerciseId, submission.LearnerId, userId))
                 submission = null;
             return submission?.FilePath == null ? NotFound() : SendPrivateFile(submission.FilePath, submission.OriginalFileName ?? "bai-lam");
+        }
+
+        // GET: /Instructor/PracticalExercises/StarterFile/5
+        public async Task<IActionResult> StarterFile(int id)
+        {
+            var exercise = await Mine().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            return exercise?.StarterFilePath == null
+                ? NotFound()
+                : SendPrivateFile(exercise.StarterFilePath, exercise.StarterFileName ?? "de-bai");
         }
 
         // GET: /Instructor/PracticalExercises/SampleFile/5
@@ -580,6 +589,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             }
 
             var wasGraded = submission.Status == SubmissionStatus.Graded;
+            var oldScore = submission.TotalScore;
             _context.SubmissionChecklistScores.RemoveRange(submission.ChecklistScores);
             await _context.SaveChangesAsync();
 
@@ -603,7 +613,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             await _progress.RecordPracticalResultAsync(submission.LearnerId, submission.PracticalExercise.TopicId,
                 totalScore, submission.PracticalExercise.MaxScore, submissionId: submission.Id);
             await _audit.LogAsync(wasGraded ? "Practical submission re-graded" : "Practical submission graded",
-                $"Submission #{submission.Id}", $"{submission.PracticalExercise.Title}: {totalScore}/{submission.PracticalExercise.MaxScore}");
+                $"Submission #{submission.Id}", wasGraded
+                    ? $"{submission.PracticalExercise.Title}: điểm cũ {oldScore:0.##}/{submission.PracticalExercise.MaxScore} → điểm mới {totalScore:0.##}/{submission.PracticalExercise.MaxScore}"
+                    : $"{submission.PracticalExercise.Title}: {totalScore}/{submission.PracticalExercise.MaxScore}");
 
             TempData["Success"] = "Đã lưu kết quả chấm!";
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);

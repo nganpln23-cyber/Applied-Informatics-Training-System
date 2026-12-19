@@ -94,10 +94,10 @@
     </div>
 }
 
-@if (Model.IsAdmin && (can.CanAssignReviewer || can.CanPublish || can.CanUnpublish))
+@if ((Model.IsAdmin && (can.CanAssignReviewer || can.CanUnpublish)) || can.CanPublish)
 {
     <div class="panel">
-        <div class="panel-title">Quản trị viên</div>
+        <div class="panel-title">@(Model.IsAdmin ? "Quản trị viên" : "Phát hành cho lớp của bạn")</div>
         <div class="row g-4">
             @if (can.CanAssignReviewer)
             {
@@ -123,7 +123,7 @@
                         <label class="form-label">@(Model.Status == ExamStatus.Published ? "Lớp được phát hành (có thể đổi)" : "Phát hành cho lớp")</label>
                         @if (Model.ClassOptions.Count == 0)
                         {
-                            <div class="text-muted small mb-2">Chưa có lớp học nào. Hãy tạo lớp trước.</div>
+                            <div class="text-muted small mb-2">@(Model.IsAdmin ? "Chưa có lớp học nào. Hãy tạo lớp trước." : "Bạn chưa phụ trách lớp nào.")</div>
                         }
                         <div class="d-flex flex-wrap gap-3 mb-2">
                             @foreach (var c in Model.ClassOptions)

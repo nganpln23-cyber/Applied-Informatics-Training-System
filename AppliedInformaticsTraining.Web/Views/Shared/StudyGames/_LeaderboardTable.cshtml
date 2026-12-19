@@ -1,0 +1,31 @@
+@* Ranking table, used by learners (Views/QuickQuiz) and staff (Leaderboard.cshtml). *@
+@model AppliedInformaticsTraining.Web.ViewModels.StudyGames.LeaderboardViewModel
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty-state"><div class="icon">🏆</div>Chưa có ai thi nhanh chủ đề này. Hãy là người đầu tiên!</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle leaderboard">
+            <thead><tr><th style="width:4.5rem">Hạng</th><th>Học viên</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Ngày</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Me is null ? Model.Rows : Model.Rows.Append(Model.Me))
+            {
+                if (Model.Me != null && ReferenceEquals(r, Model.Me))
+                {
+                    <tr class="leader-gap"><td colspan="6">…</td></tr>
+                }
+                <tr class="@(r.IsMe ? "leader-me" : null)">
+                    <td><span class="rank rank-@(r.Rank <= 3 ? r.Rank : 0)">@r.Rank</span></td>
+                    <td class="fw-semibold">@r.Name @if (r.IsMe) { <span class="badge-soft badge-active ms-1">Bạn</span> }</td>
+                    <td class="fw-semibold">@r.Score</td>
+                    <td>@r.Correct/@r.Total</td>
+                    <td>@r.Seconds giây</td>
+                    <td class="small text-muted">@r.At.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

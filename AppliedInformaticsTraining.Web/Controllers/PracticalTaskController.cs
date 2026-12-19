@@ -19,10 +19,12 @@ namespace AppliedInformaticsTraining.Web.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly Services.Interfaces.IPracticalAccessService _access;
+        private readonly TimeProvider _clock;
 
         public PracticalTaskController(ApplicationDbContext context, IWebHostEnvironment env,
-            Services.Interfaces.IPracticalAccessService access)
+            Services.Interfaces.IPracticalAccessService access, TimeProvider clock)
         {
+            _clock = clock;
             _access = access;
             _context = context;
             _env = env;
@@ -112,7 +114,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
             var keepsOldFile = existingSubmission?.FilePath != null && !hasFile && !removeFile;
             if (!hasFile && !keepsOldFile && online.Json == null && sheet.Json == null)
             {
-                TempData["Error"] = "Hãy tải lên tệp bài làm (Word, Excel, PowerPoint, PDF), làm bảng tính hoặc viết bài làm trực tuyến trước khi nộp.";
+                TempData["Error"] = $"Hãy tải lên tệp bài làm ({string.Join(", ", FileUploadHelper.SubmissionExtensionsFor(exercise.OfficeApp))}), làm bảng tính hoặc viết bài làm trực tuyến trước khi nộp.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
@@ -122,7 +124,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
             if (hasFile)
             {
                 upload = await FileUploadHelper.SaveFileAsync(submissionFile, "submissions", privateRoot,
-                    FileUploadHelper.SubmissionExtensions);
+                    FileUploadHelper.SubmissionExtensionsFor(exercise.OfficeApp));
                 if (!upload.IsSuccess)
                 {
                     TempData["Error"] = upload.ErrorMessage;
@@ -142,7 +144,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
                     OnlineContent = online.Json,
                     OnlineTextLength = online.TextLength,
                     SheetContent = sheet.Json,
-                    SubmittedAt = DateTime.UtcNow,
+                    SubmittedAt = _clock.GetUtcNow().UtcDateTime,
                     Status = SubmissionStatus.Submitted
                 });
             }
@@ -154,7 +156,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
                 existingSubmission.OnlineContent = online.Json;
                 existingSubmission.OnlineTextLength = online.TextLength;
                 existingSubmission.SheetContent = sheet.Json;
-                existingSubmission.SubmittedAt = DateTime.UtcNow;
+                existingSubmission.SubmittedAt = _clock.GetUtcNow().UtcDateTime;
                 existingSubmission.Status = SubmissionStatus.Submitted;
             }
 
@@ -223,10 +225,22 @@ namespace AppliedInformaticsTraining.Web.Controllers
         private string? TemplateFromStarter(PracticalExercise exercise)
         {
             if (exercise.StarterFilePath == null || !exercise.StarterFilePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase)) return null;
-            var path = FileUploadHelper.ResolvePath(exercise.StarterFilePath, _env.WebRootPath);
+            var path = FileUploadHelper.ResolvePath(exercise.StarterFilePath, FileUploadHelper.PrivateRoot(_env));
             if (path == null || !System.IO.File.Exists(path)) return null;
             using var wb = ExcelChecker.FromFile(path);
             return wb == null ? null : ExcelChecker.ToSheetJson(wb);
+        }
+
+        // GET: /PracticalTask/Starter/5  (starter file: only for learners who can open the exercise)
+        public async Task<IActionResult> Starter(int id)
+        {
+            var access = await _access.GetExerciseAccessAsync(id, UserId);
+            if (!access.CanView) return NotFound();
+
+            var exercise = await Available().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            return exercise?.StarterFilePath == null
+                ? NotFound()
+                : SendPrivateFile(exercise.StarterFilePath, exercise.StarterFileName ?? "de-bai");
         }
 
         // GET: /PracticalTask/Sample/5  (reference solution: only for learners of a class whose assignment opened it)

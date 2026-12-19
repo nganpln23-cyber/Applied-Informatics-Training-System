@@ -57,6 +57,14 @@ public class AIService : IAssistantService
         _ => "Trợ lý AI gặp lỗi, vui lòng thử lại sau."
     };
 
+    internal const string ExamLockedMessage = "Trợ lý AI tạm khóa trong lúc bạn đang làm bài thi.";
+
+    /// <summary>Exam integrity: no AI help at all while the learner has an exam attempt in progress.</summary>
+    public Task<bool> IsInActiveExamAsync(string userId, CancellationToken ct = default) => InActiveExamAsync(userId, ct);
+
+    private Task<bool> InActiveExamAsync(string userId, CancellationToken ct) =>
+        _db.ExamAttempts.AnyAsync(a => a.LearnerId == userId && a.Status == ExamAttemptStatus.InProgress, ct);
+
     // ------------------------------------------------------------------ learner: hint
 
     public async Task<AssistantReply> GetHintAsync(string userId, int questionId, CancellationToken ct = default)
@@ -65,6 +73,12 @@ public class AIService : IAssistantService
         if (question is null)
         {
             return AssistantReply.Error("Không tìm thấy câu hỏi.");
+        }
+
+        if (await InActiveExamAsync(userId, ct))
+        {
+            await LogAsync(userId, AIFeatures.Hint, AIRequestStatus.Rejected, question, error: "Active exam attempt");
+            return AssistantReply.Error(ExamLockedMessage);
         }
 
         var limit = await CheckRateLimitAsync(userId, AIFeatures.Hint, questionId, question.TopicId, ct);
@@ -91,6 +105,12 @@ public class AIService : IAssistantService
         if (question is null)
         {
             return AssistantReply.Error("Không tìm thấy câu hỏi.");
+        }
+
+        if (await InActiveExamAsync(userId, ct))
+        {
+            await LogAsync(userId, AIFeatures.Explain, AIRequestStatus.Rejected, question, error: "Active exam attempt");
+            return AssistantReply.Error(ExamLockedMessage);
         }
 
         // Integrity rule: the correct answer is only explained after the learner has submitted an answer.

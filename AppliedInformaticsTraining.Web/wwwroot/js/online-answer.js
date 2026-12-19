@@ -50,10 +50,13 @@
         if (content) q.setContents(content);
     });
 
-    document.querySelectorAll('[data-online-editor]').forEach(function (el) {
+    function initEditor(el) {
+        if (el.aitQuill) return el.aitQuill;
         var form = el.closest('form');
-        var hidden = form.querySelector('input[name="' + el.getAttribute('data-target') + '"]');
-        var counter = form.querySelector('[data-online-size]');
+        var scope = el.closest('[data-online-scope]') || form;
+        // Resolved once: the lesson editor renumbers input names (Slides[i].Content) when slides move.
+        var hidden = scope.querySelector('input[name="' + el.getAttribute('data-target') + '"]');
+        var counter = scope.querySelector('[data-online-size]');
 
         var quill = new Quill(el, {
             theme: 'snow',
@@ -129,5 +132,10 @@
             }
             hidden.value = json;
         });
-    });
+        el.aitQuill = quill;
+        return quill;
+    }
+
+    window.aitInitOnlineEditor = initEditor;
+    document.querySelectorAll('[data-online-editor]').forEach(initEditor);
 })();

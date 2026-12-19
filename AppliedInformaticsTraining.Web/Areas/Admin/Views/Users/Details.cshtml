@@ -1,4 +1,4 @@
-﻿@model UserEditViewModel
+@model UserEditViewModel
 @{
     ViewData["Title"] = "Thông tin người dùng";
     var returnUrl = Url.Action("Details", new { id = Model.Id });
@@ -43,5 +43,5 @@
         <dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
         <dt>Đăng nhập gần nhất</dt><dd>@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "Chưa bao giờ")</dd>
     </dl>
-    <div class="form-actions"><a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a></div>
+    <div class="form-actions"><a asp-action="Index" class="btn btn-outline-secondary" title="Quay lại danh sách">@UiIcons.Get("arrow-left") Quay lại danh sách</a></div>
 </div>

@@ -1,0 +1,16 @@
+@* One row of the game form. Index -1 = template (wwwroot/js/study-game-editor.js numbers it when added). *@
+@model (int Index, AppliedInformaticsTraining.Web.ViewModels.StudyGames.GameItemInput Item)
+@{ var i = Model.Index < 0 ? "__i__" : Model.Index.ToString(); }
+<div class="game-item-row">
+    <span class="game-item-no">@(Model.Index < 0 ? "" : (Model.Index + 1).ToString())</span>
+    <textarea name="Items[@i].Prompt" class="form-control form-control-sm game-prompt" rows="2" maxlength="500">@Model.Item.Prompt</textarea>
+    <input name="Items[@i].Answer" value="@Model.Item.Answer" class="form-control form-control-sm game-answer" maxlength="500" />
+    <label class="game-truth form-check-label">
+        <input type="checkbox" name="Items[@i].IsTrue" value="true" class="form-check-input" checked="@Model.Item.IsTrue" /> Đúng
+    </label>
+    <div class="btn-group btn-group-sm">
+        <button type="button" class="btn btn-outline-secondary" data-row-move="-1" title="Lên trên">↑</button>
+        <button type="button" class="btn btn-outline-secondary" data-row-move="1" title="Xuống dưới">↓</button>
+        <button type="button" class="btn btn-outline-danger" data-row-remove title="Xoá dòng">✕</button>
+    </div>
+</div>

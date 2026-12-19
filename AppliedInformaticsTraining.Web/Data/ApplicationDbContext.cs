@@ -49,6 +49,15 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PracticeSet> PracticeSets => Set<PracticeSet>();
     public DbSet<PracticeSetItem> PracticeSetItems => Set<PracticeSetItem>();
     public DbSet<PracticeAssignment> PracticeAssignments => Set<PracticeAssignment>();
+    public DbSet<Lesson> Lessons => Set<Lesson>();
+    public DbSet<LessonSlide> LessonSlides => Set<LessonSlide>();
+    public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
+
+    // Review games and quick quiz with leaderboard (GĐ12)
+    public DbSet<StudyGame> StudyGames => Set<StudyGame>();
+    public DbSet<StudyGameItem> StudyGameItems => Set<StudyGameItem>();
+    public DbSet<StudyGamePlay> StudyGamePlays => Set<StudyGamePlay>();
+    public DbSet<QuickQuizRun> QuickQuizRuns => Set<QuickQuizRun>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

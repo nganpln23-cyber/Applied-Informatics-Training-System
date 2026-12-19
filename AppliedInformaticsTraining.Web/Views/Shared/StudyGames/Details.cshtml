@@ -1,0 +1,65 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GameDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách trò chơi");
+    var showAnswer = Model.Type is not StudyGameType.Ordering;
+}
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Title</h2>
+        <p>
+            <span class="badge-soft game-type game-type-@((int)Model.Type)">@Model.Type.ToDisplay()</span>
+            @Model.ModuleName / @Model.TopicName · người soạn @Model.CreatorName ·
+            @if (Model.IsPublished) { <span class="badge-soft badge-published">Đã công bố</span> } else { <span class="badge-soft badge-inactive">Nháp</span> }
+        </p>
+        @if (!string.IsNullOrEmpty(Model.Description)) { <p class="text-muted mb-0">@Model.Description</p> }
+    </div>
+    @if (Model.CanEdit) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Sửa trò chơi</a> }
+</div>
+
+<div class="kpi-grid mb-3">
+    <div class="panel"><div class="small text-muted">Số mục</div><div class="kpi-value">@Model.Items.Count</div></div>
+    <div class="panel"><div class="small text-muted">Lượt chơi</div><div class="kpi-value">@Model.Plays</div></div>
+    <div class="panel"><div class="small text-muted">Học viên đã chơi</div><div class="kpi-value">@Model.Players</div></div>
+    <div class="panel"><div class="small text-muted">Tỉ lệ đúng trung bình</div><div class="kpi-value">@Model.AveragePercent%</div></div>
+</div>
+
+<div class="panel flush">
+    <table class="table table-ait mb-0 align-middle">
+        <thead>
+            <tr>
+                <th style="width:3rem">#</th>
+                <th>@(Model.Type switch { StudyGameType.Flashcard => "Mặt trước", StudyGameType.Matching => "Vế trái", StudyGameType.FillBlank => "Câu (___ là chỗ trống)", StudyGameType.TrueFalse => "Nhận định", _ => "Bước (theo đúng thứ tự)" })</th>
+                @if (showAnswer)
+                {
+                    <th>@(Model.Type switch { StudyGameType.Flashcard => "Mặt sau", StudyGameType.Matching => "Vế phải", StudyGameType.FillBlank => "Đáp án chấp nhận", _ => "Đáp án" })</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var it = Model.Items[i];
+            <tr>
+                <td>@(i + 1)</td>
+                <td>@it.Prompt</td>
+                @if (showAnswer)
+                {
+                    <td>
+                        @if (Model.Type == StudyGameType.TrueFalse)
+                        {
+                            <span class="badge-soft @(it.IsTrue ? "badge-active" : "badge-locked")">@(it.IsTrue ? "Đúng" : "Sai")</span>
+                            @if (!string.IsNullOrEmpty(it.Answer)) { <span class="small text-muted ms-1">@it.Answer</span> }
+                        }
+                        else if (Model.Type == StudyGameType.FillBlank) { @string.Join(" / ", (it.Answer ?? "").Split('|')) }
+                        else { @it.Answer }
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

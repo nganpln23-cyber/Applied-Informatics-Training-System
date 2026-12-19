@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using AppliedInformaticsTraining.Web.Helpers;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -55,7 +55,11 @@ public class ModuleDetailsViewModel
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<TopicListItemViewModel> Topics { get; set; } = new();
+    public List<ModuleClassRow> Classes { get; set; } = new();
 }
+
+/// <summary>A class that studies the module (module details page).</summary>
+public record ModuleClassRow(int ClassId, string Code, string Name, string Instructor, DateTime StartDate, DateTime EndDate, int LearnerCount, bool IsLocked);
 
 // ---------- Topics ----------
 

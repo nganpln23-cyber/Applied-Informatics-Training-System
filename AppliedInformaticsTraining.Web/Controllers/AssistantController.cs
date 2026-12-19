@@ -20,6 +20,7 @@ public class AssistantController(IAssistantService assistant, UserManager<Applic
     public async Task<IActionResult> Hint([FromBody] AssistantRequest request, CancellationToken ct)
     {
         if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Yêu cầu không hợp lệ."));
+        if (await assistant.IsInActiveExamAsync(users.GetUserId(User)!, ct)) return ExamLocked();
         return Json(await assistant.GetHintAsync(users.GetUserId(User)!, request.QuestionId, ct));
     }
 
@@ -27,7 +28,12 @@ public class AssistantController(IAssistantService assistant, UserManager<Applic
     public async Task<IActionResult> Explain([FromBody] AssistantRequest request, CancellationToken ct)
     {
         if (!ModelState.IsValid) return BadRequest(AssistantReply.Error("Yêu cầu không hợp lệ."));
+        if (await assistant.IsInActiveExamAsync(users.GetUserId(User)!, ct)) return ExamLocked();
         var selected = request.SelectedOptionIds.Distinct().Take(10).ToList();
         return Json(await assistant.ExplainAsync(users.GetUserId(User)!, request.QuestionId, selected, ct));
     }
+
+    /// <summary>No AI help while an exam attempt is in progress: the request is refused (403).</summary>
+    private ObjectResult ExamLocked() =>
+        StatusCode(StatusCodes.Status403Forbidden, AssistantReply.Error("Trợ lý AI tạm khóa trong lúc bạn đang làm bài thi."));
 }

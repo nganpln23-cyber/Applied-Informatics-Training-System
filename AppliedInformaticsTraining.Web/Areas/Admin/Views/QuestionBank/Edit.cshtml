@@ -1,0 +1,23 @@
+﻿@using AppliedInformaticsTraining.Web.ViewModels.Questions
+@model QuestionFormVm
+@{
+    ViewData["Title"] = "Sửa câu hỏi";
+}
+
+<h2>Sửa câu hỏi (quản trị viên)</h2>
+<hr />
+
+<form asp-action="Edit" asp-route-id="@Model.QuestionId" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="QuestionId" />
+    <partial name="~/Areas/Instructor/Views/Questions/_QuestionForm.cshtml" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Cập nhật câu hỏi</button>
+        <a asp-action="Index" class="btn btn-secondary">Huỷ</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,89 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model GameIndexViewModel
+@{
+    ViewData["Title"] = "Trò chơi ôn tập";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Games, new Dictionary<string, string?>
+    {
+        ["search"] = f.Search, ["topicId"] = f.TopicId?.ToString(), ["type"] = f.Type?.ToString(), ["mine"] = f.Mine ? "true" : null
+    });
+}
+
+<div class="page-header">
+    <div>
+        <h2>Trò chơi ôn tập</h2>
+        <p>Flashcard, ghép cặp, điền khuyết, đúng / sai và sắp xếp theo từng chủ đề. Học viên của lớp có môn tương ứng chơi để ôn bài; hệ thống chấm trên máy chủ.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Leaderboard" class="btn btn-outline-primary">@UiIcons.Get("trophy") Xếp hạng thi nhanh</a>
+        <a asp-action="Create" asp-route-topicId="@f.TopicId" class="btn btn-primary">+ Trò chơi mới</a>
+    </div>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="search">Tìm kiếm</label>
+            <input id="search" name="search" value="@f.Search" class="form-control" placeholder="Tên trò chơi hoặc chủ đề..." />
+        </div>
+        <div>
+            <label for="topicId">Chủ đề</label>
+            <select id="topicId" name="topicId" asp-items="Model.Topics" class="form-select"><option value="">Tất cả chủ đề</option></select>
+        </div>
+        <div>
+            <label for="type">Dạng</label>
+            <select id="type" name="type" asp-items="Html.GetEnumSelectList<StudyGameType>()" class="form-select"><option value="">Tất cả dạng</option></select>
+        </div>
+        <div class="form-check align-self-end mb-2">
+            <input class="form-check-input" type="checkbox" id="mine" name="mine" value="true" checked="@f.Mine" />
+            <label class="form-check-label" for="mine">Chỉ của tôi</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Games.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">🧩</div>Chưa có trò chơi nào. Bấm "+ Trò chơi mới" để tạo.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Trò chơi</th><th>Dạng</th><th>Môn / Chủ đề</th><th>Mục</th><th>Lượt chơi</th><th>Trạng thái</th><th>Người soạn</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var g in Model.Games.Items)
+                {
+                    <tr>
+                        <td><a class="fw-semibold" asp-action="Details" asp-route-id="@g.Id">@g.Title</a>
+                            <div class="text-muted small">Cập nhật @g.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div></td>
+                        <td><span class="badge-soft game-type game-type-@((int)g.Type)">@g.Type.ToDisplay()</span></td>
+                        <td class="small">@g.ModuleName<div class="text-muted">@g.TopicName</div></td>
+                        <td>@g.Items</td>
+                        <td>@g.Plays</td>
+                        <td>@if (g.IsPublished) { <span class="badge-soft badge-published">Đã công bố</span> } else { <span class="badge-soft badge-inactive">Nháp</span> }</td>
+                        <td class="small">@g.CreatorName</td>
+                        <td>
+                            <div class="row-actions">
+                                <a asp-action="Details" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Xem</a>
+                                @if (g.CanEdit)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                                    <form asp-action="Delete" asp-route-id="@g.Id" method="post" data-confirm="Xoá trò chơi này? Kết quả chơi của học viên cũng bị xoá.">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xoá</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

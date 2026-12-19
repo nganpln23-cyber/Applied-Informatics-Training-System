@@ -1,0 +1,54 @@
+@using AppliedInformaticsTraining.Web.ViewModels.StudyGames
+@model QuickQuizPlayViewModel
+@{
+    ViewData["Title"] = "Thi nhanh: " + Model.TopicName;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Thi nhanh", WarnUnsaved: true);
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>⚡ Thi nhanh: @Model.TopicName</h2>
+        <p>@Model.ModuleName · chọn đáp án là chuyển sang câu tiếp theo. Hết giờ bài sẽ tự nộp.</p>
+    </div>
+    <div class="text-end">
+        <div class="small text-muted">Còn lại</div>
+        <div class="kpi-value quiz-timer" id="quiz-timer" role="timer" data-remaining="@Model.RemainingSeconds" data-limit="@Model.TimeLimitSeconds">--</div>
+    </div>
+</div>
+<div class="lesson-progress mb-3 quiz-time-bar"><span id="quiz-time-bar" style="width:100%"></span></div>
+
+<form asp-action="Submit" asp-route-id="@Model.RunId" method="post" id="quiz-form">
+    @foreach (var q in Model.Questions)
+    {
+        <section class="panel quiz-question" data-number="@q.Number" hidden="@(q.Number != 1)">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold">Câu @q.Number / @Model.Questions.Count</span>
+                <button type="button" class="btn btn-sm btn-link" data-skip>Bỏ qua →</button>
+            </div>
+            <div class="question-text">@q.Content</div>
+            @if (!string.IsNullOrEmpty(q.ImagePath)) { <img src="@q.ImagePath" alt="Hình minh hoạ câu hỏi" class="question-image" /> }
+            <fieldset class="answer-options">
+                <legend class="visually-hidden">Các đáp án của câu @q.Number</legend>
+                @foreach (var o in q.Options)
+                {
+                    <label class="answer-option"><input type="radio" name="A[@q.QuestionId]" value="@o.OptionId" /> <span>@o.Content</span></label>
+                }
+            </fieldset>
+        </section>
+    }
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <nav class="question-palette quiz-palette" aria-label="Câu hỏi">
+            @foreach (var q in Model.Questions)
+            {
+                <button type="button" class="palette-btn" data-go="@q.Number" aria-label="Đến câu @q.Number">@q.Number</button>
+            }
+        </nav>
+        <button type="submit" class="btn btn-primary">Nộp bài</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/quick-quiz.js" asp-append-version="true"></script>
+}

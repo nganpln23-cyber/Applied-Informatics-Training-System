@@ -1,0 +1,88 @@
+@* One slide of a lesson with outline, progress and back / next. Used by the learner (Lessons/Read) and the author preview. *@
+@using AppliedInformaticsTraining.Web.ViewModels.Lessons
+@model LessonReaderViewModel
+@{
+    var n = Model.Slide.Number;
+    string SlideUrl(int s) => Url.Action(null, new { id = Model.LessonId, slide = s })!;
+    var pct = (int)Math.Round(n * 100.0 / Model.SlideCount);
+    var isLast = n == Model.SlideCount;
+}
+
+<div class="lesson-reader">
+    <div class="lesson-head">
+        <div class="text-muted small">@Model.ModuleName · @Model.TopicName</div>
+        <h2 class="mb-1">@Model.Title</h2>
+        <div class="d-flex align-items-center gap-2">
+            <div class="lesson-progress flex-grow-1" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"
+                 aria-label="Tiến độ bài học"><span style="width:@pct%"></span></div>
+            <span class="small text-muted text-nowrap">Slide @n / @Model.SlideCount</span>
+            @if (Model.IsCompleted) { <span class="badge-soft badge-active">Đã hoàn thành</span> }
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-9">
+            <article class="panel lesson-slide">
+                <h3 class="lesson-slide-title">@Model.Slide.Title</h3>
+                @if (Model.Slide.Content != null)
+                {
+                    <partial name="_OnlineAnswerView" model="Model.Slide.Content" />
+                }
+            </article>
+
+            <nav class="nav-buttons" aria-label="Chuyển slide">
+                @if (n > 1)
+                {
+                    <a href="@SlideUrl(n - 1)" class="btn btn-outline-secondary btn-nav btn-nav-back" data-lesson-key="ArrowLeft" title="Slide trước (phím ←)">
+                        @UiIcons.Get("arrow-left")<span>Slide trước</span>
+                    </a>
+                }
+                @if (!isLast)
+                {
+                    <a href="@SlideUrl(n + 1)" class="btn btn-primary btn-nav btn-nav-next" data-lesson-key="ArrowRight" title="Slide tiếp (phím →)">
+                        <span>Slide tiếp</span>@UiIcons.Get("arrow-right")
+                    </a>
+                }
+                else if (!Model.IsPreview)
+                {
+                    <div class="d-flex flex-wrap gap-2 ms-auto">
+                        @if (!Model.IsCompleted)
+                        {
+                            <form asp-controller="Lessons" asp-action="Complete" asp-route-id="@Model.LessonId" method="post">
+                                <button class="btn btn-success" type="submit">✔ Hoàn thành bài học</button>
+                            </form>
+                        }
+                        <a class="btn btn-outline-primary" href="/Practice?topicId=@Model.TopicId">Luyện câu hỏi chủ đề này</a>
+                        <a class="btn btn-outline-primary" href="/StudyGames">Chơi ôn tập</a>
+                        @if (Model.NextLessonId is { } next)
+                        {
+                            <a class="btn btn-primary btn-nav" asp-controller="Lessons" asp-action="Read" asp-route-id="@next">
+                                <span>Bài tiếp: @Model.NextLessonTitle</span>@UiIcons.Get("arrow-right")
+                            </a>
+                        }
+                    </div>
+                }
+            </nav>
+        </div>
+        <div class="col-lg-3">
+            <div class="panel">
+                <h3 class="panel-title">Nội dung bài</h3>
+                <ol class="lesson-outline">
+                    @for (var i = 0; i < Model.SlideTitles.Count; i++)
+                    {
+                        <li class="@(i + 1 == n ? "current" : null)"><a href="@SlideUrl(i + 1)">@Model.SlideTitles[i]</a></li>
+                    }
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ← / → change slide (ignored while typing in a field).
+    document.addEventListener('keydown', function (e) {
+        if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
+        var link = document.querySelector('[data-lesson-key="' + e.key + '"]');
+        if (link) { window.location.href = link.href; }
+    });
+</script>

@@ -1,4 +1,4 @@
-﻿using AppliedInformaticsTraining.Web.Helpers;
+using AppliedInformaticsTraining.Web.Helpers;
 using AppliedInformaticsTraining.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +43,9 @@ public static class DbInitializer
             await ClassDemoSeeder.SeedAsync(db, userManager, config, logger); // demo classes, learners, timetable
             await PracticalBankSeeder.SeedAsync(db, userManager, config, logger); // 150 practical exercises + demo practice sets
             await PracticalBankSeeder.SeedExcelAutoChecksAsync(db, logger);       // online spreadsheet + formula checks for E01 / E04
+            await LessonSeeder.SeedAsync(db, userManager, logger);                 // demo theory lessons with illustrations
+            await StudyGameSeeder.SeedAsync(db, userManager, logger);              // demo review games (GĐ12)
+            await StudyGameSeeder.SeedQuizQuestionsAsync(db, userManager, logger); // enough questions for the quick quiz
         }
     }
 
@@ -94,6 +97,10 @@ public static class DbInitializer
                 password, AppRoles.Instructor, logger);
             await EnsureDemoUserAsync(userManager, "learner1", "learner1@ait.local", "Demo Learner",
                 password, AppRoles.Learner, logger);
+        }
+        else
+        {
+            logger.LogWarning("Seed:DemoPassword is not configured - demo users were not created. Set it with: dotnet user-secrets set Seed:DemoPassword <password>");
         }
 
         if (await db.Modules.AnyAsync())

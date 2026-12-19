@@ -1,0 +1,68 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Lessons
+@model LessonFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Bài học mới" : "Sửa bài học";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách bài học", WarnUnsaved: true);
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@(isNew ? "Soạn bài học lý thuyết" : "Sửa bài học: " + Model.Title)</h2>
+        <p>Mỗi slide gồm tiêu đề và nội dung (chữ, danh sách, ảnh minh hoạ – bấm biểu tượng ảnh hoặc dán ảnh chụp màn hình). Kéo thứ tự bằng nút ↑ ↓.</p>
+    </div>
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" id="lesson-form">
+    <div asp-validation-summary="All" class="flash flash-error"></div>
+
+    <div class="panel">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" placeholder="ví dụ: Hàm SUM, AVERAGE và địa chỉ ô" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TopicId" class="form-label fw-semibold"></label>
+                <select asp-for="TopicId" asp-items="Model.Topics" class="form-select"><option value="">-- Chọn chủ đề --</option></select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="DisplayOrder" class="form-label fw-semibold"></label>
+                <input asp-for="DisplayOrder" class="form-control" />
+            </div>
+            <div class="col-md-10">
+                <label asp-for="Summary" class="form-label fw-semibold"></label>
+                <input asp-for="Summary" class="form-control" placeholder="Một câu mô tả bài học sẽ dạy gì" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input asp-for="IsPublished" class="form-check-input" />
+                    <label asp-for="IsPublished" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="slides">
+        @for (var i = 0; i < Model.Slides.Count; i++)
+        {
+            <partial name="~/Views/Shared/Lessons/_SlideEditor.cshtml" model="(i, Model.Slides[i])" />
+        }
+    </div>
+
+    <template id="slide-template">
+        <partial name="~/Views/Shared/Lessons/_SlideEditor.cshtml" model="(-1, new SlideInput())" />
+    </template>
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-outline-primary" id="add-slide">+ Thêm slide</button>
+        <button type="submit" class="btn btn-primary">Lưu bài học</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_OnlineAnswerAssets" />
+    <script src="~/js/lesson-editor.js" asp-append-version="true"></script>
+}

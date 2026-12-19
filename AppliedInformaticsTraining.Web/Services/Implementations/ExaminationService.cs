@@ -29,7 +29,8 @@ public class ExaminationService(
     IAuditService audit,
     IClassAccessService classAccess,
     IOptions<ExamOptions> options,
-    ILogger<ExaminationService> logger) : IExaminationService
+    ILogger<ExaminationService> logger,
+    TimeProvider clock) : IExaminationService
 {
     private readonly ExamOptions _opt = options.Value;
     private const int PageSize = 15;
@@ -110,7 +111,7 @@ public class ExaminationService(
             .FirstOrDefaultAsync(ct);
         if (active is not null)
         {
-            if (DateTime.UtcNow <= active.ExpiresAt + Grace)
+            if (clock.GetUtcNow().UtcDateTime <= active.ExpiresAt + Grace)
             {
                 return (OperationResult.Ok(), active.AttemptId);
             }
@@ -132,7 +133,7 @@ public class ExaminationService(
             return (generated, 0);
         }
 
-        var now = DateTime.UtcNow;
+        var now = clock.GetUtcNow().UtcDateTime;
         var attempt = new ExamAttempt
         {
             ExamId = exam.ExamId,
@@ -202,7 +203,7 @@ public class ExaminationService(
             return null;
         }
 
-        if (head.Status == ExamAttemptStatus.InProgress && DateTime.UtcNow > head.ExpiresAt + Grace)
+        if (head.Status == ExamAttemptStatus.InProgress && clock.GetUtcNow().UtcDateTime > head.ExpiresAt + Grace)
         {
             await GradeAsync(attemptId, auto: true, ct);
             return new ExamTakeViewModel { AttemptId = attemptId, ExamId = head.ExamId, IsFinished = true };
@@ -235,7 +236,7 @@ public class ExaminationService(
         };
     }
 
-    private static int Remaining(DateTime expiresAt) => (int)Math.Max(0, Math.Ceiling((expiresAt - DateTime.UtcNow).TotalSeconds));
+    private int Remaining(DateTime expiresAt) => (int)Math.Max(0, Math.Ceiling((expiresAt - clock.GetUtcNow().UtcDateTime).TotalSeconds));
 
     // ------------------------------------------------------------------ save answers
 
@@ -254,7 +255,7 @@ public class ExaminationService(
         {
             return new SaveAnswerResult(false, true, 0, "Bài làm này đã được nộp.");
         }
-        if (DateTime.UtcNow > head.ExpiresAt + Grace)
+        if (clock.GetUtcNow().UtcDateTime > head.ExpiresAt + Grace)
         {
             await GradeAsync(attemptId, auto: true, ct);
             return new SaveAnswerResult(false, true, 0, "Hết giờ. Các câu trả lời đã lưu đã được nộp.");
@@ -290,7 +291,7 @@ public class ExaminationService(
             return "Có câu trả lời không thuộc lượt làm bài này.";
         }
 
-        var now = DateTime.UtcNow;
+        var now = clock.GetUtcNow().UtcDateTime;
         foreach (var q in questions)
         {
             var selected = (answers[q.AttemptQuestionId] ?? []).Distinct().ToList();
@@ -340,7 +341,7 @@ public class ExaminationService(
             return OperationResult.Ok(); // already graded (double submit) - just show the result
         }
 
-        var late = DateTime.UtcNow > head.ExpiresAt + Grace;
+        var late = clock.GetUtcNow().UtcDateTime > head.ExpiresAt + Grace;
         // Class locked during the attempt: grade what was saved before the lock, accept no new answers.
         var locked = !await CanWriteAsync(head.ExamId, learnerId, ct);
         if (!late && !locked && answers is { Count: > 0 })
@@ -358,7 +359,7 @@ public class ExaminationService(
 
     public async Task<int> AutoSubmitExpiredAsync(CancellationToken ct = default)
     {
-        var limit = DateTime.UtcNow - Grace;
+        var limit = clock.GetUtcNow().UtcDateTime - Grace;
         var expired = await db.ExamAttempts.AsNoTracking()
             .Where(a => a.Status == ExamAttemptStatus.InProgress && a.ExpiresAt < limit)
             .OrderBy(a => a.ExpiresAt)
@@ -396,7 +397,7 @@ public class ExaminationService(
         return await strategy.ExecuteAsync(async () =>
         {
             await using var tx = await db.Database.BeginTransactionAsync(ct);
-            var now = DateTime.UtcNow;
+            var now = clock.GetUtcNow().UtcDateTime;
             var finalStatus = auto ? ExamAttemptStatus.AutoSubmitted : ExamAttemptStatus.Submitted;
 
             var claimed = await db.ExamAttempts
@@ -483,8 +484,27 @@ public class ExaminationService(
         };
     }
 
-    public async Task LogTabHiddenAsync(int attemptId, string learnerId, CancellationToken ct = default) =>
-        await db.ExamAttempts
+    /// <summary>Counts the tab switch on the attempt and writes one integrity log entry (with its time) per event.</summary>
+    public async Task LogTabHiddenAsync(int attemptId, string learnerId, CancellationToken ct = default)
+    {
+        var updated = await db.ExamAttempts
             .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId && a.Status == ExamAttemptStatus.InProgress)
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.TabSwitchCount, a => a.TabSwitchCount + 1), ct);
+        if (updated > 0)
+        {
+            var count = await db.ExamAttempts.Where(a => a.AttemptId == attemptId).Select(a => a.TabSwitchCount).FirstAsync(ct);
+            await audit.LogAsync(ExamAuditActions.AttemptTabHidden, $"Attempt #{attemptId}", $"Lần {count}");
+        }
+    }
+
+    public async Task LogReconnectedAsync(int attemptId, string learnerId, int offlineSeconds, CancellationToken ct = default)
+    {
+        var active = await db.ExamAttempts.AnyAsync(a => a.AttemptId == attemptId && a.LearnerId == learnerId
+                                                         && a.Status == ExamAttemptStatus.InProgress, ct);
+        if (active)
+        {
+            var seconds = Math.Clamp(offlineSeconds, 0, 24 * 3600);
+            await audit.LogAsync(ExamAuditActions.AttemptReconnected, $"Attempt #{attemptId}", $"Mất kết nối khoảng {seconds} giây");
+        }
+    }
 }

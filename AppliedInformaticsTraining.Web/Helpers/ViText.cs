@@ -23,6 +23,12 @@ public static class ViText
 
     private static readonly Dictionary<string, string> AuditActionNames = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["Lesson created"] = "Tạo bài học lý thuyết",
+        ["Lesson updated"] = "Sửa bài học lý thuyết",
+        ["Lesson deleted"] = "Xoá bài học lý thuyết",
+        ["Study game created"] = "Tạo trò chơi ôn tập",
+        ["Study game updated"] = "Sửa trò chơi ôn tập",
+        ["Study game deleted"] = "Xoá trò chơi ôn tập",
         ["Practice set created"] = "Tạo đề luyện tập",
         ["Practice set updated"] = "Sửa đề luyện tập",
         ["Practice set deleted"] = "Xoá đề luyện tập",
@@ -64,6 +70,8 @@ public static class ViText
         ["Exam publish status changed"] = "Đổi trạng thái xuất bản đề thi",
         ["Exam deleted"] = "Xoá đề thi",
         ["Exam attempt started"] = "Bắt đầu làm bài thi",
+        ["Exam tab hidden"] = "Rời khỏi tab bài thi",
+        ["Exam attempt reconnected"] = "Kết nối lại khi đang thi",
         ["Exam attempt submitted"] = "Nộp bài thi",
         ["Exam attempt auto-submitted"] = "Tự nộp bài thi khi hết giờ",
         ["Unhandled error"] = "Lỗi hệ thống",
