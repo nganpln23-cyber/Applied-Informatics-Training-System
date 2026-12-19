@@ -17,4 +17,18 @@ public class GradingChecklist
     public decimal Points { get; set; }
 
     public int OrderIndex { get; set; }
+
+    // ---- Automatic check of an Excel answer (Helpers/ExcelChecker.cs, ClosedXML). All optional. ----
+
+    /// <summary>Cell to check, e.g. "E2" or "Sheet1!E2". Empty = criterion graded by hand only.</summary>
+    [StringLength(60)]
+    public string? CheckCell { get; set; }
+
+    /// <summary>Expected formula, e.g. "=SUM(B2:D2)". Several accepted forms separated by "||". Compared ignoring case, spaces, $ and ; vs ,.</summary>
+    [StringLength(500)]
+    public string? ExpectedFormula { get; set; }
+
+    /// <summary>Expected computed value (number compared with a small tolerance, text ignoring case).</summary>
+    [StringLength(200)]
+    public string? ExpectedValue { get; set; }
 }

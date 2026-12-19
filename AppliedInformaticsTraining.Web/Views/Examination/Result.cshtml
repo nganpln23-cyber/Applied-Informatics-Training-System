@@ -4,16 +4,14 @@
     ViewData["Title"] = "Kết quả bài thi";
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+@{ var nav = new NavButtonsModel(Url.Action("History"), "Bài thi của tôi", Url.Action("Details", new { id = Model.ExamId }), "Thông tin đề thi"); }
+<partial name="_NavButtons" model="nav" />
 
 <div class="page-header">
     <div>
         <h2>@Model.ExamTitle</h2>
         <p>Bắt đầu lúc @Model.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
-           @if (Model.SubmittedAt is { } s) { <text>· submitted @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
-    </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.ExamId">Thông tin đề thi</a>
-        <a class="btn btn-outline-secondary" asp-action="History">Bài thi của tôi</a>
+           @if (Model.SubmittedAt is { } s) { <text>· nộp lúc @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
     </div>
 </div>
 

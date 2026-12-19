@@ -18,18 +18,21 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
     /// files are served through authorized actions, exercises with submissions cannot be deleted, and every grade
     /// is recorded in learner progress through Member 5's IProgressService.
     /// </summary>
+    // Role check: AreaAuthorizationConvention (Instructor area = Instructor role, Admin area = Admin role). No class-level
+    // [Authorize(Roles = ...)] here, because the Admin subclass inherits attributes and two role attributes would both apply.
     [Area("Instructor")]
-    [Authorize(Roles = AppRoles.Instructor)]
     public class PracticalExercisesController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly IProgressService _progress;
         private readonly IAuditService _audit;
+        private readonly IPracticalAccessService _access;
 
         public PracticalExercisesController(ApplicationDbContext context, IWebHostEnvironment env,
-            IProgressService progress, IAuditService audit)
+            IProgressService progress, IAuditService audit, IPracticalAccessService access)
         {
+            _access = access;
             _context = context;
             _env = env;
             _progress = progress;
@@ -39,8 +42,12 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         private string PrivateRoot => FileUploadHelper.PrivateRoot(_env);
 
+        /// <summary>True in the Admin subclass (Areas/Admin/Controllers/PracticalExercisesController): every exercise, every submission.</summary>
+        protected virtual bool IsAdmin => false;
+
         private IQueryable<PracticalExercise> Mine()
         {
+            if (IsAdmin) return _context.PracticalExercises;
             var userId = UserId;
             return _context.PracticalExercises.Where(e => e.CreatedById == userId);
         }
@@ -54,6 +61,11 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 .ToListAsync();
             ViewBag.Topics = new SelectList(topics, "TopicId", "Name", selected);
         }
+
+        private static readonly System.Text.RegularExpressions.Regex CellAddress =
+            new(@"^('?[^!']{1,31}'?!)?[A-Z]{1,3}[0-9]{1,7}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
         private async Task ValidateFormAsync(PracticalExerciseFormViewModel model)
         {
@@ -70,10 +82,26 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
 
             if (!await _context.Topics.AnyAsync(t => t.TopicId == model.TopicId && t.IsActive && t.Module!.IsActive))
                 ModelState.AddModelError(nameof(model.TopicId), "Hãy chọn một chủ đề đang hoạt động.");
+
+            for (var i = 0; i < model.Checklists.Count; i++)
+            {
+                var c = model.Checklists[i];
+                c.CheckCell = Blank(c.CheckCell)?.Replace("$", "").ToUpperInvariant();
+                c.ExpectedFormula = Blank(c.ExpectedFormula);
+                c.ExpectedValue = Blank(c.ExpectedValue);
+                if (c.CheckCell != null && !CellAddress.IsMatch(c.CheckCell))
+                    ModelState.AddModelError(string.Empty, $"Tiêu chí {i + 1}: ô kiểm tra \"{c.CheckCell}\" không hợp lệ (ví dụ đúng: E2 hoặc Sheet1!E2).");
+                if (c.CheckCell == null && (c.ExpectedFormula != null || c.ExpectedValue != null))
+                    ModelState.AddModelError(string.Empty, $"Tiêu chí {i + 1}: hãy nhập ô cần kiểm tra cho công thức / giá trị mong đợi.");
+            }
+
+            var sheet = ExcelChecker.ValidateSheet(model.SheetTemplate);
+            if (!sheet.Ok) ModelState.AddModelError(nameof(model.SheetTemplate), sheet.Error!);
+            model.SheetTemplate = model.OfficeApp == OfficeApp.Excel ? sheet.Json : null;
         }
 
-        // GET: /Instructor/PracticalExercises
-        public async Task<IActionResult> Index(string? search, int? topicId)
+        // GET: /Instructor/PracticalExercises (also /Admin/PracticalExercises)
+        public async Task<IActionResult> Index(string? search, int? topicId, OfficeApp? app, int page = 1)
         {
             var query = Mine()
                 .Include(e => e.Topic)
@@ -87,9 +115,16 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             if (topicId.HasValue)
                 query = query.Where(e => e.TopicId == topicId.Value);
 
-            var exercises = await query
-                .OrderByDescending(e => e.CreatedAt)
-                .ToListAsync();
+            if (app.HasValue)
+                query = query.Where(e => e.OfficeApp == app.Value);
+
+            var exercises = await PaginatedList<PracticalExercise>.CreateAsync(
+                query.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id), page, 20);
+            ViewBag.App = app;
+            ViewBag.IsAdmin = IsAdmin;
+            var creatorIds = exercises.Items.Select(e => e.CreatedById).Distinct().ToList();
+            ViewBag.Creators = await _context.Users.AsNoTracking().Where(u => creatorIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.FullName);
 
             ViewBag.Search = search;
             ViewBag.TopicId = topicId;
@@ -160,6 +195,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 Description = model.Description.Trim(),
                 TopicId = model.TopicId,
                 MaxScore = model.MaxScore,
+                OfficeApp = model.OfficeApp,
+                SolutionNote = string.IsNullOrWhiteSpace(model.SolutionNote) ? null : model.SolutionNote.Trim(),
+                SheetTemplate = model.SheetTemplate,
                 StarterFilePath = starterPath,
                 StarterFileName = starterName,
                 SampleResultFilePath = samplePath,
@@ -170,6 +208,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 {
                     Criterion = c.Criterion.Trim(),
                     Points = c.Points,
+                    CheckCell = c.CheckCell,
+                    ExpectedFormula = c.ExpectedFormula,
+                    ExpectedValue = c.ExpectedValue,
                     OrderIndex = index + 1
                 }).ToList()
             };
@@ -198,6 +239,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 Description = exercise.Description,
                 TopicId = exercise.TopicId,
                 MaxScore = exercise.MaxScore,
+                OfficeApp = exercise.OfficeApp,
+                SolutionNote = exercise.SolutionNote,
+                SheetTemplate = exercise.SheetTemplate,
                 ExistingStarterFileName = exercise.StarterFileName,
                 ExistingStarterFilePath = exercise.StarterFilePath,
                 ExistingSampleResultFileName = exercise.SampleResultFileName,
@@ -206,7 +250,10 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 {
                     Id = c.Id,
                     Criterion = c.Criterion,
-                    Points = c.Points
+                    Points = c.Points,
+                    CheckCell = c.CheckCell,
+                    ExpectedFormula = c.ExpectedFormula,
+                    ExpectedValue = c.ExpectedValue
                 }).ToList()
             };
 
@@ -275,6 +322,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             exercise.Description = model.Description.Trim();
             exercise.TopicId = model.TopicId;
             exercise.MaxScore = model.MaxScore;
+            exercise.OfficeApp = model.OfficeApp;
+            exercise.SolutionNote = string.IsNullOrWhiteSpace(model.SolutionNote) ? null : model.SolutionNote.Trim();
+            exercise.SheetTemplate = model.SheetTemplate;
 
             // Update criteria in place so existing grades keep pointing at the same rows.
             var byId = exercise.Checklists.ToDictionary(c => c.Id);
@@ -286,6 +336,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 {
                     existing.Criterion = input.Criterion.Trim();
                     existing.Points = input.Points;
+                    existing.CheckCell = input.CheckCell;
+                    existing.ExpectedFormula = input.ExpectedFormula;
+                    existing.ExpectedValue = input.ExpectedValue;
                     existing.OrderIndex = i + 1;
                 }
                 else
@@ -295,6 +348,9 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                         PracticalExerciseId = exercise.Id,
                         Criterion = input.Criterion.Trim(),
                         Points = input.Points,
+                        CheckCell = input.CheckCell,
+                        ExpectedFormula = input.ExpectedFormula,
+                        ExpectedValue = input.ExpectedValue,
                         OrderIndex = i + 1
                     });
                 }
@@ -320,6 +376,12 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            if (await _context.PracticeSetItems.AnyAsync(i => i.PracticalExerciseId == id))
+            {
+                TempData["Error"] = "Bài thực hành đang nằm trong một đề luyện tập. Hãy bỏ bài khỏi đề trước khi xoá.";
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.PracticalExercises.Remove(exercise);
             await _context.SaveChangesAsync();
             FileUploadHelper.DeleteFile(exercise.StarterFilePath, _env.WebRootPath);
@@ -341,12 +403,69 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
         }
 
         // GET: /Instructor/PracticalExercises/SubmissionFile/10
+        // GET: /Instructor/PracticalExercises/SubmissionSheet/5  (online spreadsheet of submission 5 as .xlsx)
+        public async Task<IActionResult> SubmissionSheet(int id)
+        {
+            var userId = UserId;
+            var submission = await _context.PracticalSubmissions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
+            if (submission != null && !IsAdmin && !await _access.CanGradeAsync(submission.PracticalExerciseId, submission.LearnerId, userId))
+                submission = null;
+            return submission?.SheetContent == null ? NotFound()
+                : File(ExcelChecker.ToXlsx(submission.SheetContent), FileUploadHelper.ContentType("a.xlsx"), $"bai-lam-{submission.Id}.xlsx");
+        }
+
+        /// <summary>
+        /// Automatic check of an Excel answer (online sheet first, else an uploaded .xlsx) with ClosedXML.
+        /// On a first grading, criteria that pass get full points and failing ones 0 as a suggestion the grader can change.
+        /// </summary>
+        private void ApplyAutoCheck(PracticalSubmission submission, GradeSubmissionViewModel model, bool prefill)
+        {
+            model.HasSheet = submission.SheetContent != null;
+            model.SheetContent = submission.SheetContent;
+            var checklists = submission.PracticalExercise.Checklists;
+            if (!checklists.Any(c => c.CheckCell != null)) return;
+
+            ClosedXML.Excel.XLWorkbook? wb = null;
+            try
+            {
+                if (submission.SheetContent != null) wb = ExcelChecker.FromSheet(submission.SheetContent);
+                else if (submission.FilePath?.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var path = FileUploadHelper.ResolvePath(submission.FilePath, PrivateRoot);
+                    if (path != null && System.IO.File.Exists(path)) wb = ExcelChecker.FromFile(path);
+                    if (wb == null) model.AutoCheckError = "Không đọc được tệp .xlsx của học viên để tự kiểm tra.";
+                }
+                else
+                {
+                    model.AutoCheckError = "Bài nộp không có bảng tính hay tệp .xlsx nên không tự kiểm tra được.";
+                }
+                if (wb == null) return;
+
+                model.AutoChecks = ExcelChecker.Check(wb, checklists);
+                if (!prefill) return;
+                var byId = model.AutoChecks.ToDictionary(r => r.ChecklistId);
+                foreach (var score in model.ChecklistScores)
+                {
+                    if (byId.TryGetValue(score.ChecklistId, out var r))
+                    {
+                        score.AwardedPoints = r.Passed ? score.MaxPoints : 0;
+                        score.Note ??= r.Passed ? "Tự kiểm tra: đạt" : "Tự kiểm tra: " + r.Message;
+                    }
+                }
+            }
+            finally
+            {
+                wb?.Dispose();
+            }
+        }
+
         public async Task<IActionResult> SubmissionFile(int id)
         {
             var userId = UserId;
-            var submission = await _context.PracticalSubmissions.AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == id && s.PracticalExercise.CreatedById == userId);
-            return submission == null ? NotFound() : SendPrivateFile(submission.FilePath, submission.OriginalFileName);
+            var submission = await _context.PracticalSubmissions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
+            if (submission != null && !IsAdmin && !await _access.CanGradeAsync(submission.PracticalExerciseId, submission.LearnerId, userId))
+                submission = null;
+            return submission?.FilePath == null ? NotFound() : SendPrivateFile(submission.FilePath, submission.OriginalFileName ?? "bai-lam");
         }
 
         // GET: /Instructor/PracticalExercises/SampleFile/5
@@ -368,12 +487,15 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
         private async Task<PracticalSubmission?> LoadSubmissionAsync(int id)
         {
             var userId = UserId;
-            return await _context.PracticalSubmissions
+            var submission = await _context.PracticalSubmissions
                 .Include(s => s.Learner)
                 .Include(s => s.PracticalExercise)
                     .ThenInclude(e => e!.Checklists.OrderBy(c => c.OrderIndex))
                 .Include(s => s.ChecklistScores)
-                .FirstOrDefaultAsync(s => s.Id == id && s.PracticalExercise.CreatedById == userId);
+                .FirstOrDefaultAsync(s => s.Id == id);
+            // The exercise author, or the instructor of a class the practice set with this exercise is assigned to.
+            return submission != null && (IsAdmin || await _access.CanGradeAsync(submission.PracticalExerciseId, submission.LearnerId, userId))
+                ? submission : null;
         }
 
         private static GradeSubmissionViewModel BuildGradeModel(PracticalSubmission submission)
@@ -386,7 +508,8 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 ExerciseTitle = submission.PracticalExercise.Title,
                 LearnerName = submission.Learner?.FullName ?? submission.LearnerId,
                 SubmittedAt = submission.SubmittedAt,
-                SubmittedFileName = submission.OriginalFileName,
+                SubmittedFileName = submission.OriginalFileName ?? string.Empty,
+                OnlineContent = submission.OnlineContent,
                 SubmittedFilePath = string.Empty, // files are served by SubmissionFile, never by path
                 MaxScore = submission.PracticalExercise.MaxScore,
                 InstructorFeedback = submission.InstructorFeedback,
@@ -410,13 +533,15 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
         {
             var submission = await LoadSubmissionAsync(id);
             if (submission == null) return NotFound();
-            return View(BuildGradeModel(submission));
+            var model = BuildGradeModel(submission);
+            ApplyAutoCheck(submission, model, prefill: submission.ChecklistScores.Count == 0);
+            return View(model);
         }
 
         // POST: /Instructor/PracticalExercises/Grade/10
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Grade(int id, GradeSubmissionViewModel model)
+        public async Task<IActionResult> Grade(int id, GradeSubmissionViewModel model, string? returnUrl = null)
         {
             if (id != model.SubmissionId) return BadRequest();
 
@@ -445,6 +570,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             if (!ModelState.IsValid)
             {
                 var again = BuildGradeModel(submission);
+                ApplyAutoCheck(submission, again, prefill: false);
                 again.InstructorFeedback = model.InstructorFeedback;
                 foreach (var row in again.ChecklistScores)
                 {
@@ -480,6 +606,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 $"Submission #{submission.Id}", $"{submission.PracticalExercise.Title}: {totalScore}/{submission.PracticalExercise.MaxScore}");
 
             TempData["Success"] = "Đã lưu kết quả chấm!";
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
             return RedirectToAction(nameof(Submissions), new { id = submission.PracticalExerciseId });
         }
     }

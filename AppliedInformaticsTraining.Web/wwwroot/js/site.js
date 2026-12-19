@@ -36,8 +36,11 @@
         var link = e.target.closest ? e.target.closest('[data-warn-unsaved="true"]') : null;
         if (!link) { return; }
         var hasUnsaved = typeof window.aitHasUnsaved === 'function' ? window.aitHasUnsaved() : unsaved;
-        if (hasUnsaved && !window.confirm(link.getAttribute('data-warn-message') ||
+        if (!hasUnsaved) { return; }
+        if (window.confirm(link.getAttribute('data-warn-message') || window.aitUnsavedMessage ||
             'Bạn có thay đổi chưa lưu. Rời trang này thì các thay đổi sẽ mất. Vẫn quay lại?')) {
+            window.aitLeaveConfirmed = true; // the page's own beforeunload warning must not ask a second time
+        } else {
             e.preventDefault();
         }
     });

@@ -137,9 +137,14 @@
     document.getElementById('confirm-yes').addEventListener('click', submit);
 
     // Warn before leaving; browsers cannot fully prevent it, the server timer keeps running anyway.
+    // The "Quay lại" button (_NavButtons, WarnUnsaved) asks through site.js with this message, then sets aitLeaveConfirmed.
+    window.aitHasUnsaved = function () { return !submitting; };
+    window.aitUnsavedMessage = 'Bài thi đang diễn ra và đồng hồ vẫn tiếp tục chạy khi bạn rời trang. '
+        + 'Các câu đã chọn sẽ được lưu, nhưng hết giờ bài sẽ tự nộp. Vẫn rời trang làm bài?';
     window.addEventListener('beforeunload', function (e) {
         if (submitting) return;
         if (Object.keys(dirty).length > 0) save();
+        if (window.aitLeaveConfirmed) return;
         e.preventDefault();
         e.returnValue = '';
     });

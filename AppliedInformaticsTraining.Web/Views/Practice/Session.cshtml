@@ -11,13 +11,14 @@
     };
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
+@{ var nav = new NavButtonsModel("/Practice", "Tất cả chủ đề"); }
+<partial name="_NavButtons" model="nav" />
 
 <div class="page-header">
     <div>
         <h2>@Model.Title</h2>
         <p>@Model.Questions.Count câu hỏi. Chọn đáp án rồi bấm <strong>Kiểm tra</strong> để xem có đúng không.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/Practice">Tất cả chủ đề</a>
 </div>
 
 @Html.AntiForgeryToken()
@@ -26,7 +27,7 @@
 {
     <div class="panel">
         <div class="empty-state">
-            @(Model.Mode == "review" ? "Hiện chưa có gì cần ôn - làm tốt lắm! Hãy chọn một chủ đề để luyện tiếp." : "Chưa có câu hỏi nào được xuất bản ở đây.")
+            @(Model.Mode == "review" ? "Hiện chưa có gì cần ôn - làm tốt lắm! Hãy chọn một chủ đề để luyện tiếp." : "Chưa có câu hỏi ở đây, hoặc chủ đề này không thuộc môn của lớp bạn đang học.")
         </div>
         <div class="text-center"><a class="btn btn-primary" href="/Practice">Chọn chủ đề</a></div>
     </div>
@@ -75,10 +76,10 @@ else
                 </div>
 
                 <div class="d-flex justify-content-between gap-2 mt-3">
-                    <button type="button" class="btn btn-outline-secondary" data-nav="prev" disabled="@(i == 0)">Câu trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-nav" data-nav="prev" disabled="@(i == 0)" title="Câu trước">@UiIcons.Get("arrow-left")<span>Câu trước</span></button>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-primary" data-check>Kiểm tra</button>
-                        <button type="button" class="btn btn-outline-primary" data-nav="next" hidden>@(i == Model.Questions.Count - 1 ? "Hoàn thành" : "Câu tiếp theo")</button>
+                        <button type="button" class="btn btn-outline-primary btn-nav" data-nav="next" hidden title="@(i == Model.Questions.Count - 1 ? "Hoàn thành" : "Câu tiếp theo")"><span>@(i == Model.Questions.Count - 1 ? "Hoàn thành" : "Câu tiếp theo")</span>@UiIcons.Get("arrow-right")</button>
                     </div>
                 </div>
             </section>

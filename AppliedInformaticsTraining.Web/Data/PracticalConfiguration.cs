@@ -18,6 +18,8 @@ public class PracticalExerciseConfiguration : IEntityTypeConfiguration<Practical
         builder.HasMany(e => e.Submissions).WithOne(s => s.PracticalExercise).HasForeignKey(s => s.PracticalExerciseId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(e => new { e.CreatedById, e.CreatedAt });
+        builder.HasIndex(e => new { e.OfficeApp, e.TopicId });
+        builder.Property(e => e.SolutionNote).HasMaxLength(4000);
         builder.ToTable(t => t.HasCheckConstraint("CK_PracticalExercises_MaxScore", "[MaxScore] > 0"));
     }
 }
@@ -38,6 +40,7 @@ public class PracticalSubmissionConfiguration : IEntityTypeConfiguration<Practic
         // One submission per learner and exercise (a resubmission replaces the file).
         builder.HasIndex(s => new { s.PracticalExerciseId, s.LearnerId }).IsUnique();
         builder.ToTable(t => t.HasCheckConstraint("CK_PracticalSubmissions_TotalScore", "[TotalScore] IS NULL OR [TotalScore] >= 0"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_PracticalSubmissions_HasAnswer", "[FilePath] IS NOT NULL OR [OnlineContent] IS NOT NULL OR [SheetContent] IS NOT NULL"));
     }
 }
 

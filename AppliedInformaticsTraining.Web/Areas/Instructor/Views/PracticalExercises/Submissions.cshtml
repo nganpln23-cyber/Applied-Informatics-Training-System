@@ -40,9 +40,14 @@
                             <td>@(sub.Learner?.FullName ?? sub.LearnerId)</td>
                             <td>@sub.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                             <td>
-                                <a href="@Url.Action("SubmissionFile", new { id = sub.Id })" class="text-decoration-none">
-                                    @sub.OriginalFileName
-                                </a>
+                                @if (sub.FilePath != null)
+                                {
+                                    <a href="@Url.Action("SubmissionFile", new { id = sub.Id })" class="text-decoration-none">@sub.OriginalFileName</a>
+                                }
+                                @if (sub.OnlineContent != null)
+                                {
+                                    <div class="small text-muted">Bài làm trực tuyến (@sub.OnlineTextLength ký tự)</div>
+                                }
                             </td>
                             <td>
                                 @if (sub.Status == SubmissionStatus.Graded)

@@ -21,11 +21,24 @@ public class PracticalSubmission
 
     public ApplicationUser? Learner { get; set; }
 
-    [Required, StringLength(500)]
-    public string FilePath { get; set; } = string.Empty;
+    /// <summary>Uploaded file (Word / Excel / PowerPoint / PDF). Optional when the learner wrote the answer online.</summary>
+    [StringLength(500)]
+    public string? FilePath { get; set; }
 
-    [Required, StringLength(255)]
-    public string OriginalFileName { get; set; } = string.Empty;
+    [StringLength(255)]
+    public string? OriginalFileName { get; set; }
+
+    /// <summary>
+    /// Answer written in the online editor, stored as a Quill Delta (JSON). Images are embedded as resized JPEG
+    /// data URLs. Rendered by Quill in read-only mode, so no HTML from the learner is ever output as markup.
+    /// </summary>
+    public string? OnlineContent { get; set; }
+
+    /// <summary>Online spreadsheet of an Excel exercise, JSON {"cells":[[...]]}. Checked with ClosedXML like an uploaded .xlsx.</summary>
+    public string? SheetContent { get; set; }
+
+    /// <summary>Plain-text length of <see cref="OnlineContent"/>, for lists.</summary>
+    public int OnlineTextLength { get; set; }
 
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
 

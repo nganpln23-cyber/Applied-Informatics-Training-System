@@ -41,6 +41,27 @@
                         <span asp-validation-for="Description" class="text-danger small"></span>
                     </div>
 
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="OfficeApp" class="form-label fw-semibold"></label>
+                            <select asp-for="OfficeApp" asp-items="Html.GetEnumSelectList<AppliedInformaticsTraining.Web.Models.OfficeApp>()" class="form-select"></select>
+                            <div class="form-text">Ngân hàng bài thực hành được chia theo Word / Excel / PowerPoint.</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="SolutionNote" class="form-label fw-semibold"></label>
+                            <textarea asp-for="SolutionNote" rows="3" class="form-control" placeholder="Các bước giải gợi ý (không bắt buộc)"></textarea>
+                            <span asp-validation-for="SolutionNote" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3" id="sheet-template-block">
+                            <label class="form-label fw-semibold">Bảng tính ban đầu cho học viên <span class="text-muted fw-normal">(chỉ bài Excel)</span></label>
+                            <input type="hidden" asp-for="SheetTemplate" />
+                            <div id="sheet-template" class="online-sheet" data-sheet-editor data-target="SheetTemplate" data-content="@Model.SheetTemplate"></div>
+                            <div class="form-text">Nhập dữ liệu đề bài (học viên sẽ làm tiếp trên bảng này ngay trên web). Để trống nếu học viên tự tạo bảng. Nếu để trống và file đề là .xlsx, hệ thống lấy dữ liệu từ trang tính đầu tiên của file.</div>
+                            <span asp-validation-for="SheetTemplate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <label asp-for="StarterFile" class="form-label fw-semibold"></label>
                         <input asp-for="StarterFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
@@ -51,7 +72,7 @@
                     <div class="mb-0">
                         <label asp-for="SampleResultFile" class="form-label fw-semibold"></label>
                         <input asp-for="SampleResultFile" type="file" class="form-control" accept=".docx,.xlsx,.pptx,.pdf,.zip" />
-                        <div class="form-text">Học viên chỉ tải được bài giải mẫu sau khi bài của họ đã được chấm.</div>
+                        <div class="form-text">Học viên trong lớp chỉ xem được đáp án tham khảo theo chế độ mở đáp án khi giao đề luyện tập (ngay / sau hạn nộp / sau khi chấm / từ ngày).</div>
                         <span asp-validation-for="SampleResultFile" class="text-danger small"></span>
                     </div>
                 </div>
@@ -65,6 +86,7 @@
                     <button type="button" id="add-checklist-btn" class="btn btn-sm btn-outline-primary">+ Thêm tiêu chí</button>
                 </div>
                 <div class="card-body">
+                    <div class="form-hint small mb-2">Bài Excel: có thể nhập <strong>ô</strong>, <strong>công thức</strong> và/hoặc <strong>giá trị</strong> mong đợi để hệ thống tự kiểm tra bảng tính học viên nộp (ClosedXML). Công thức được so sánh bỏ qua hoa/thường, dấu cách, dấu $ và ; với ,. Nhiều cách viết đúng cách nhau bằng <code>||</code>.</div>
                     <div id="checklist-container">
                         @for (int i = 0; i < Model.Checklists.Count; i++)
                         {
@@ -78,6 +100,11 @@
                                         <input name="Checklists[@i].Points" value="@Model.Checklists[i].Points" step="any" min="0" class="form-control form-control-sm" placeholder="Điểm" required />
                                     </div>
                                     <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
+                                </div>
+                                <div class="row g-1 mt-1 auto-check">
+                                    <div class="col-3"><input name="Checklists[@i].CheckCell" value="@Model.Checklists[i].CheckCell" class="form-control form-control-sm" placeholder="Ô (E2)" title="Ô cần tự kiểm tra (bài Excel)" /></div>
+                                    <div class="col-5"><input name="Checklists[@i].ExpectedFormula" value="@Model.Checklists[i].ExpectedFormula" class="form-control form-control-sm" placeholder="=SUM(B2:D2)" title="Công thức mong đợi; nhiều cách viết cách nhau bằng ||" /></div>
+                                    <div class="col-4"><input name="Checklists[@i].ExpectedValue" value="@Model.Checklists[i].ExpectedValue" class="form-control form-control-sm" placeholder="Giá trị (24)" title="Kết quả mong đợi của ô" /></div>
                                 </div>
                             </div>
                         }
@@ -103,6 +130,10 @@
                 const pointsInput = row.querySelector('input[name*=".Points"]');
                 if (criterionInput) criterionInput.setAttribute('name', `Checklists[${idx}].Criterion`);
                 if (pointsInput) pointsInput.setAttribute('name', `Checklists[${idx}].Points`);
+                ['CheckCell', 'ExpectedFormula', 'ExpectedValue'].forEach(function (f) {
+                    const el = row.querySelector(`input[name$=".${f}"]`);
+                    if (el) el.setAttribute('name', `Checklists[${idx}].${f}`);
+                });
             });
         }
 
@@ -112,14 +143,19 @@
                 const html = `
                         <div class="checklist-row border rounded p-2 mb-2 bg-light">
                             <div class="mb-2">
-                                <label class="form-label small mb-1">Criterion Description</label>
+                                <label class="form-label small mb-1">Mô tả tiêu chí</label>
                                 <input name="Checklists[${idx}].Criterion" class="form-control form-control-sm" required />
                             </div>
                             <div class="d-flex gap-2 align-items-center">
                                 <div class="flex-grow-1">
                                     <input name="Checklists[${idx}].Points" value="1" type="number" step="0.25" min="0.1" class="form-control form-control-sm" required />
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Remove</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
+                            </div>
+                            <div class="row g-1 mt-1 auto-check">
+                                <div class="col-3"><input name="Checklists[${idx}].CheckCell" class="form-control form-control-sm" placeholder="Ô (E2)" /></div>
+                                <div class="col-5"><input name="Checklists[${idx}].ExpectedFormula" class="form-control form-control-sm" placeholder="=SUM(B2:D2)" /></div>
+                                <div class="col-4"><input name="Checklists[${idx}].ExpectedValue" class="form-control form-control-sm" placeholder="Giá trị (24)" /></div>
                             </div>
                         </div>`;
                 container.insertAdjacentHTML('beforeend', html);
@@ -138,3 +174,14 @@
         }
     })();
 </script>
+@section Scripts {
+    <partial name="_OnlineSheetAssets" />
+    <script>
+        (function () {
+            var app = document.getElementById("OfficeApp"), block = document.getElementById("sheet-template-block");
+            if (!app || !block) return;
+            function sync() { block.hidden = app.value !== "Excel" \&\& app.value !== "2"; }
+            app.addEventListener("change", sync); sync();
+        })();
+    </script>
+}

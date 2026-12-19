@@ -1,0 +1,98 @@
+@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.ViewModels.PracticeSets
+@model BankIndexViewModel
+@{
+    ViewData["Title"] = "Ngân hàng bài thực hành";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Items, new Dictionary<string, string?>
+    {
+        ["Search"] = f.Search, ["App"] = f.App?.ToString(), ["TopicId"] = f.TopicId?.ToString()
+    });
+    var nav = new NavButtonsModel(Url.Action("Index"), "Đề luyện tập", Url.Action("Create"), "Tạo đề từ ngân hàng");
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>Ngân hàng bài thực hành</h2>
+        <p>Ngân hàng dùng chung cho mọi giảng viên, chia theo ứng dụng. Bài mới được thêm ở mục "Bài thực hành" của giảng viên.</p>
+    </div>
+</div>
+
+<div class="kpi-grid mb-3">
+    @foreach (var app in Enum.GetValues<OfficeApp>())
+    {
+        <a class="panel text-decoration-none mb-0" asp-action="Bank" asp-route-App="@app">
+            <div class="text-muted small">@app.ToDisplay()</div>
+            <div class="fs-3 fw-bold">@(Model.Counts.TryGetValue(app, out var n) ? n : 0)</div>
+            <div class="small text-muted">bài thực hành</div>
+        </a>
+    }
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="Search">Tìm kiếm</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Tên hoặc nội dung bài" />
+        </div>
+        <div>
+            <label for="App">Ứng dụng</label>
+            <select id="App" name="App" class="form-select">
+                <option value="">Tất cả</option>
+                @foreach (var app in Enum.GetValues<OfficeApp>())
+                {
+                    <option value="@app" selected="@(f.App == app)">@app.ToDisplay()</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="TopicId">Chủ đề</label>
+            <select id="TopicId" name="TopicId" class="form-select">
+                <option value="">Tất cả</option>
+                @foreach (var t in Model.Topics)
+                {
+                    <option value="@t.Value" selected="@(t.Value == f.TopicId?.ToString())">@t.Text</option>
+                }
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-action="Bank" class="btn btn-outline-secondary">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">🗂️</div>Không có bài nào khớp bộ lọc.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>#</th><th>Bài thực hành</th><th>Ứng dụng</th><th>Chủ đề</th><th>Tiêu chí</th><th>Điểm</th><th>Đáp án</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Items.Items)
+                {
+                    <tr>
+                        <td class="text-muted">@e.Id</td>
+                        <td>
+                            <div class="fw-semibold">@e.Title</div>
+                            <div class="small text-muted">@(e.Description is { Length: > 140 } d ? d[..140] + "…" : e.Description)</div>
+                        </td>
+                        <td>@e.App.ToDisplay()</td>
+                        <td class="small">@e.TopicName</td>
+                        <td>@e.CriteriaCount</td>
+                        <td>@e.MaxScore</td>
+                        <td>@(e.HasSolution ? "Có" : "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

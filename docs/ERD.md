@@ -185,3 +185,58 @@ erDiagram
 | Từ chối bắt buộc lý do; bị từ chối thì sửa và gửi lại | `RejectReason` ≥ 5 ký tự; chỉ sửa được đề ở Nháp / Bị từ chối |
 | Chỉ Admin phát hành, cho lớp cụ thể | `ExamClasses`; không phát hành cho lớp đã khoá; gỡ phát hành thì về "Đã duyệt", giữ kết quả |
 | Lịch sử đầy đủ | Mỗi bước ghi một dòng `ExamReviewHistory`, đồng thời ghi `AuditLogs` |
+
+## 4. Ngân hàng bài thực hành, đề luyện tập, đáp án tham khảo (mới, B3 / B4 / B6)
+
+```mermaid
+erDiagram
+    TOPIC ||--o{ PRACTICAL_EXERCISE : "1-n"
+    PRACTICAL_EXERCISE {
+        int Id PK
+        string Title
+        int TopicId FK
+        int OfficeApp "1 Word, 2 Excel, 3 PowerPoint"
+        decimal MaxScore
+        string SolutionNote "đáp án tham khảo dạng chữ"
+        string SampleResultFilePath "đáp án dạng file (App_Data, riêng tư)"
+        string CreatedById FK
+    }
+    PRACTICAL_EXERCISE ||--o{ GRADING_CHECKLIST : "tiêu chí chấm"
+    PRACTICAL_EXERCISE ||--o{ PRACTICAL_SUBMISSION : "bài nộp"
+    PRACTICE_SET {
+        int Id PK
+        string Title
+        string Description
+        string CreatedById FK
+        datetime CreatedAt
+    }
+    PRACTICE_SET_ITEM {
+        int PracticeSetId PK,FK
+        int PracticalExerciseId PK,FK
+        int DisplayOrder
+    }
+    PRACTICE_ASSIGNMENT {
+        int Id PK
+        int PracticeSetId FK
+        int ClassId FK
+        datetime OpenAt
+        datetime DueAt "null = không hạn"
+        int SolutionMode "0 ngay, 1 sau hạn, 2 sau khi chấm, 3 từ ngày, 4 không mở"
+        datetime SolutionOpenAt
+        string AssignedById
+    }
+    PRACTICE_SET ||--o{ PRACTICE_SET_ITEM : ""
+    PRACTICAL_EXERCISE ||--o{ PRACTICE_SET_ITEM : ""
+    PRACTICE_SET ||--o{ PRACTICE_ASSIGNMENT : ""
+    CLASS ||--o{ PRACTICE_ASSIGNMENT : ""
+```
+
+| Quy tắc | Cách hiện thực |
+|---|---|
+| Ngân hàng chia Word / Excel / PowerPoint | `PracticalExercises.OfficeApp` (migration tự gán cho bài cũ theo tên môn học); trang "Ngân hàng bài thực hành" lọc theo ứng dụng / chủ đề. Seed sẵn 50 + 50 + 50 bài, mỗi bài có checklist tổng 10 điểm và gợi ý giải |
+| Ngân hàng dùng chung | Mọi GV và Admin xem và chọn bài vào đề luyện tập; chỉ người tạo sửa / xoá bài; bài đã nằm trong đề luyện tập không xoá được (FK Restrict) |
+| Đề luyện tập chỉ cho lớp | Học viên chỉ thấy bài thuộc đề đã giao cho lớp mình (ghi danh chưa bị xoá) và đã tới giờ mở; truy cập trực tiếp bài khác trả 404 |
+| GV chỉ giao cho lớp mình | Service kiểm tra `Classes.InstructorId`; Admin giao cho mọi lớp; không giao cho lớp đã khoá; mỗi lớp nhận một đề một lần (`UX PracticeSetId + ClassId`), giao lại = cập nhật ngày |
+| Hạn nộp, lớp khoá | Sau `DueAt`, khi lớp khoá hoặc học viên bị khoá: chỉ xem, server chặn nộp bài |
+| Đáp án tham khảo (B6) | Mở theo `SolutionMode` của lượt giao; kiểm tra lại ở server khi tải file `Sample`, không có link công khai (file nằm trong App_Data) |
+| Chấm bài | Người tạo bài hoặc GV phụ trách lớp được giao đề có bài đó; trang "Tiến độ" của lượt giao hiển thị ma trận học viên × bài |

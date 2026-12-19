@@ -1,0 +1,76 @@
+@using AppliedInformaticsTraining.Web.ViewModels.PracticeSets
+@model PaginatedList<PracticeSetListItem>
+@{
+    ViewData["Title"] = "Đề luyện tập";
+    var isAdmin = ViewData["IsAdmin"] is true;
+    var f = ViewData["Filter"] as PracticeSetFilter ?? new();
+    var pager = new PagerModel(Model, new Dictionary<string, string?> { ["Search"] = f.Search, ["Scope"] = f.Scope });
+}
+
+<div class="page-header">
+    <div>
+        <h2>Đề luyện tập thực hành</h2>
+        <p>Đề luyện tập gồm các bài lấy từ ngân hàng bài thực hành (Word / Excel / PowerPoint). Giao đề cho lớp kèm hạn nộp và chế độ mở đáp án tham khảo.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Bank">Ngân hàng bài thực hành</a>
+        <a class="btn btn-primary" asp-action="Create">+ Tạo đề luyện tập</a>
+    </div>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="Search">Tìm kiếm</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Tên đề luyện tập" />
+        </div>
+        @if (!isAdmin)
+        {
+            <div>
+                <label for="Scope">Phạm vi</label>
+                <select id="Scope" name="Scope" class="form-select">
+                    <option value="">Đề của tôi</option>
+                    <option value="all" selected="@(f.Scope == "all")">Tất cả giảng viên</option>
+                </select>
+            </div>
+        }
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">📝</div>Chưa có đề luyện tập nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Đề luyện tập</th><th>Số bài</th><th>Đã giao</th><th>Người tạo</th><th>Ngày tạo</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td><a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@s.Id">@s.Title</a></td>
+                        <td>@s.ExerciseCount</td>
+                        <td>@(s.AssignmentCount == 0 ? "Chưa giao" : s.AssignmentCount + " lớp")</td>
+                        <td>@s.CreatedBy</td>
+                        <td class="text-nowrap">@s.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@s.Id">Chi tiết</a>
+                                @if (s.CanEdit) { <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@s.Id">Sửa</a> }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

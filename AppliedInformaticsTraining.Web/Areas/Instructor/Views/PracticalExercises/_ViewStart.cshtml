@@ -1,0 +1,6 @@
+@* Also used by /Admin/PracticalExercises (the Admin controller reuses these views): pick the layout of the current area. *@
+@{
+    Layout = string.Equals(ViewContext.RouteData.Values["area"] as string, "Admin", StringComparison.OrdinalIgnoreCase)
+        ? "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"
+        : "~/Areas/Instructor/Views/Shared/_InstructorLayout.cshtml";
+}

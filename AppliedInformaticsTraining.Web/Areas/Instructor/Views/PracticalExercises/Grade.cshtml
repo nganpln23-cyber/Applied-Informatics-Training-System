@@ -1,10 +1,16 @@
 ﻿@model AppliedInformaticsTraining.Web.ViewModels.GradeSubmissionViewModel
 @{
+    // Coming from a practice set progress page (another instructor's exercise): go back there, not to the exercise.
+    var backUrl = Context.Request.Query["returnUrl"].ToString();
+    if (!Url.IsLocalUrl(backUrl)) { backUrl = ""; }
+}
+@{
     ViewData["Title"] = "Chấm bài";
 }
 
 <div class="mb-3">
-    <a asp-action="Submissions" asp-route-id="@Model.PracticalExerciseId" class="text-decoration-none">← Quay lại danh sách bài nộp</a>
+    @if (backUrl.Length > 0) { <a href="@backUrl" class="text-decoration-none">← Quay lại tiến độ lớp</a> }
+    else { <a asp-action="Submissions" asp-route-id="@Model.PracticalExerciseId" class="text-decoration-none">← Quay lại danh sách bài nộp</a> }
     <h2 class="mt-2">Chấm bài: @Model.ExerciseTitle</h2>
 </div>
 
@@ -16,15 +22,67 @@
                 <p class="mb-2"><strong>Học viên:</strong> @Model.LearnerName</p>
                 <p class="mb-2"><strong>Nộp lúc:</strong> @Model.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
                 <p class="mb-3"><strong>Điểm tối đa:</strong> @Model.MaxScore</p>
-                <a href="@Url.Action("SubmissionFile", new { id = Model.SubmissionId })" class="btn btn-outline-primary w-100">
-                    Tải bài nộp (@Model.SubmittedFileName)
-                </a>
+                @if (!string.IsNullOrEmpty(Model.SubmittedFileName))
+                {
+                    <a href="@Url.Action("SubmissionFile", new { id = Model.SubmissionId })" class="btn btn-outline-primary w-100">
+                        Tải bài nộp (@Model.SubmittedFileName)
+                    </a>
+                }
+                else
+                {
+                    <div class="text-muted small">Học viên không nộp tệp, chỉ làm bài trực tuyến.</div>
+                }
             </div>
         </div>
     </div>
 
     <div class="col-lg-8">
-        <form asp-action="Grade" method="post" class="card shadow-sm">
+        @if (Model.OnlineContent != null)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">Bài làm trực tuyến của học viên</div>
+                <div class="card-body"><partial name="_OnlineAnswerView" model="Model.OnlineContent" /></div>
+            </div>
+        }
+        @if (Model.AutoChecks.Count > 0 || Model.AutoCheckError != null)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">Tự kiểm tra công thức (ClosedXML)
+                    @if (Model.AutoChecks.Count > 0) { <span class="badge-soft @(Model.AutoChecks.All(r => r.Passed) ? "badge-active" : "badge-warn") ms-2">Đạt @Model.AutoChecks.Count(r => r.Passed)/@Model.AutoChecks.Count</span> }
+                </div>
+                <div class="card-body">
+                    @if (Model.AutoCheckError != null) { <div class="text-muted small">@Model.AutoCheckError</div> }
+                    @if (Model.AutoChecks.Count > 0)
+                    {
+                        <table class="table table-ait table-sm mb-1 small align-middle">
+                            <thead><tr><th>Tiêu chí</th><th>Ô</th><th>Công thức học viên</th><th>Giá trị</th><th>Kết quả</th></tr></thead>
+                            <tbody>
+                            @foreach (var r in Model.AutoChecks)
+                            {
+                                <tr>
+                                    <td>@r.Criterion</td>
+                                    <td><code>@r.Cell</code></td>
+                                    <td><code>@(r.ActualFormula ?? "—")</code></td>
+                                    <td>@(r.ActualValue ?? "—")</td>
+                                    <td><span class="sheet-check-line @(r.Passed ? "ok" : "fail")">@(r.Passed ? "✔ Đạt" : "✘ " + r.Message)</span></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                        <div class="form-hint small">Lần chấm đầu, điểm của tiêu chí tự kiểm tra được điền sẵn (đạt = đủ điểm, chưa đạt = 0). Giảng viên vẫn có thể sửa.</div>
+                    }
+                </div>
+            </div>
+        }
+        @if (Model.HasSheet)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">Bảng tính học viên làm trên web
+                    <a class="small" href="@Url.Action("SubmissionSheet", new { id = Model.SubmissionId })">Tải .xlsx</a></div>
+                <div class="card-body"><div class="online-sheet" data-sheet-editor data-readonly="true" data-content="@Model.SheetContent"></div></div>
+            </div>
+        }
+        <form asp-action="Grade" asp-route-returnUrl="@(backUrl.Length > 0 ? backUrl : null)" method="post" class="card shadow-sm">
             <input type="hidden" asp-for="SubmissionId" />
             <input type="hidden" asp-for="PracticalExerciseId" />
             <input type="hidden" asp-for="ExerciseTitle" />
@@ -71,3 +129,7 @@
         </form>
     </div>
 </div>
+@section Scripts {
+    <partial name="_OnlineAnswerAssets" />
+    @if (Model.HasSheet) { <partial name="_OnlineSheetAssets" /> }
+}

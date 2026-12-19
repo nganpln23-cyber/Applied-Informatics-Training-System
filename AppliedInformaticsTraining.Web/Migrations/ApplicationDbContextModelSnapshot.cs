@@ -902,10 +902,22 @@ namespace AppliedInformaticsTraining.Web.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CheckCell")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<string>("Criterion")
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ExpectedFormula")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ExpectedValue")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("OrderIndex")
                         .HasColumnType("int");
@@ -1101,6 +1113,9 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Property<decimal>("MaxScore")
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<int>("OfficeApp")
+                        .HasColumnType("int");
+
                     b.Property<string>("SampleResultFileName")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -1108,6 +1123,13 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Property<string>("SampleResultFilePath")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SheetTemplate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SolutionNote")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<string>("StarterFileName")
                         .HasMaxLength(255)
@@ -1131,6 +1153,8 @@ namespace AppliedInformaticsTraining.Web.Migrations
 
                     b.HasIndex("CreatedById", "CreatedAt");
 
+                    b.HasIndex("OfficeApp", "TopicId");
+
                     b.ToTable("PracticalExercises", t =>
                         {
                             t.HasCheckConstraint("CK_PracticalExercises_MaxScore", "[MaxScore] > 0");
@@ -1146,7 +1170,6 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FilePath")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1165,13 +1188,21 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("OnlineContent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OnlineTextLength")
+                        .HasColumnType("int");
+
                     b.Property<string>("OriginalFileName")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<int>("PracticalExerciseId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SheetContent")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -1191,8 +1222,112 @@ namespace AppliedInformaticsTraining.Web.Migrations
 
                     b.ToTable("PracticalSubmissions", t =>
                         {
+                            t.HasCheckConstraint("CK_PracticalSubmissions_HasAnswer", "[FilePath] IS NOT NULL OR [OnlineContent] IS NOT NULL OR [SheetContent] IS NOT NULL");
+
                             t.HasCheckConstraint("CK_PracticalSubmissions_TotalScore", "[TotalScore] IS NULL OR [TotalScore] >= 0");
                         });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AssignedById")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DueAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("OpenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PracticeSetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SolutionMode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SolutionOpenAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("PracticeSetId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("PracticeAssignments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PracticeAssignments_Due", "[DueAt] IS NULL OR [DueAt] > [OpenAt]");
+
+                            t.HasCheckConstraint("CK_PracticeAssignments_SolutionDate", "[SolutionMode] <> 3 OR [SolutionOpenAt] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeSet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById", "CreatedAt");
+
+                    b.ToTable("PracticeSets", (string)null);
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeSetItem", b =>
+                {
+                    b.Property<int>("PracticeSetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PracticalExerciseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("PracticeSetId", "PracticalExerciseId");
+
+                    b.HasIndex("PracticalExerciseId");
+
+                    b.ToTable("PracticeSetItems", (string)null);
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>
@@ -1864,6 +1999,55 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Navigation("PracticalExercise");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeAssignment", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.CourseClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.PracticeSet", "PracticeSet")
+                        .WithMany("Assignments")
+                        .HasForeignKey("PracticeSetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("PracticeSet");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeSet", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeSetItem", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.PracticalExercise", "PracticalExercise")
+                        .WithMany()
+                        .HasForeignKey("PracticalExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.PracticeSet", "PracticeSet")
+                        .WithMany("Items")
+                        .HasForeignKey("PracticeSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PracticalExercise");
+
+                    b.Navigation("PracticeSet");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "CreatedBy")
@@ -2030,6 +2214,13 @@ namespace AppliedInformaticsTraining.Web.Migrations
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalSubmission", b =>
                 {
                     b.Navigation("ChecklistScores");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticeSet", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Question", b =>

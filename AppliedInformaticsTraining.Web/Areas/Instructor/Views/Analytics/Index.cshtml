@@ -7,7 +7,7 @@
     string W(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
     string Heat(double acc) => acc < 40 ? "heat-0" : acc < 60 ? "heat-1" : acc < 75 ? "heat-2" : acc < 90 ? "heat-3" : "heat-4";
     var maxDay = Math.Max(1, Model.Daily.Count == 0 ? 1 : Model.Daily.Max(d => d.Answers));
-    var exportQuery = $"ModuleId={f.ModuleId}&TopicId={f.TopicId}&Source={f.Source}&From={Model.FromUtc:yyyy-MM-dd}&To={Model.ToUtc:yyyy-MM-dd}";
+    var exportQuery = $"ClassId={f.ClassId}&ModuleId={f.ModuleId}&TopicId={f.TopicId}&Source={f.Source}&From={Model.FromUtc:yyyy-MM-dd}&To={Model.ToUtc:yyyy-MM-dd}";
 }
 @section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
 
@@ -27,6 +27,12 @@
 </div>
 
 <form method="get" class="panel filter-bar row g-2 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small" for="ClassId">Lớp</label>
+        <select class="form-select" id="ClassId" name="ClassId" asp-items="Model.ClassOptions">
+            <option value="">Tất cả lớp của tôi</option>
+        </select>
+    </div>
     <div class="col-md-3">
         <label class="form-label small" for="ModuleId">Môn học</label>
         <select class="form-select" id="ModuleId" name="ModuleId" asp-items="Model.Modules" onchange="this.form.TopicId.value='';this.form.submit()">

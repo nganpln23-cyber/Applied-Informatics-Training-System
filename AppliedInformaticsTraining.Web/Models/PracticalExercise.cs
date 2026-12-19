@@ -15,6 +15,16 @@ public class PracticalExercise
 
     public int TopicId { get; set; }
 
+    /// <summary>Word / Excel / PowerPoint (B3). Filled from the module for exercises created before this field existed.</summary>
+    public OfficeApp OfficeApp { get; set; } = OfficeApp.Word;
+
+    /// <summary>Reference solution as text (steps). Shown to learners only when the assignment opens the solution.</summary>
+    [StringLength(4000)]
+    public string? SolutionNote { get; set; }
+
+    /// <summary>Starting data of the online spreadsheet (Excel exercises), JSON {"cells":[["A1","B1"],...]}. Formulas start with "=".</summary>
+    public string? SheetTemplate { get; set; }
+
     public Topic? Topic { get; set; }
 
     [Column(TypeName = "decimal(5,2)")]

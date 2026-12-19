@@ -23,6 +23,11 @@ public static class ViText
 
     private static readonly Dictionary<string, string> AuditActionNames = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["Practice set created"] = "Tạo đề luyện tập",
+        ["Practice set updated"] = "Sửa đề luyện tập",
+        ["Practice set deleted"] = "Xoá đề luyện tập",
+        ["Practice set assigned"] = "Giao đề luyện tập cho lớp",
+        ["Practice assignment removed"] = "Gỡ đề luyện tập khỏi lớp",
         ["Register"] = "Đăng ký tài khoản",
         ["Login succeeded"] = "Đăng nhập thành công",
         ["Login failed"] = "Đăng nhập thất bại",

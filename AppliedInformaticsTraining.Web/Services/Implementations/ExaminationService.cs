@@ -17,6 +17,8 @@ namespace AppliedInformaticsTraining.Web.Services.Implementations;
 /// <item>One active attempt per learner and exam (filtered unique index + retry on conflict).</item>
 /// <item>A submit "claims" the attempt with a conditional UPDATE, so a double submit grades only once.</item>
 /// <item>Correct-answer flags never leave the server before the attempt is graded.</item>
+/// <item>A learner sees only exams published to a class they are enrolled in (removed enrollments excluded); starting or
+/// saving answers needs at least one of those classes to be writable (class and enrollment not locked).</item>
 /// </list>
 /// </summary>
 public class ExaminationService(
@@ -25,6 +27,7 @@ public class ExaminationService(
     IGradingService grading,
     IProgressService progress,
     IAuditService audit,
+    IClassAccessService classAccess,
     IOptions<ExamOptions> options,
     ILogger<ExaminationService> logger) : IExaminationService
 {
@@ -37,13 +40,17 @@ public class ExaminationService(
 
     public async Task<IReadOnlyList<ExamCardViewModel>> GetAvailableExamsAsync(string learnerId, CancellationToken ct = default)
     {
+        var enrolled = classAccess.EnrolledClassIds(learnerId);
+        var writable = classAccess.WritableClassIds(learnerId);
         var exams = await db.Exams.AsNoTracking()
-            .Where(e => e.IsPublished)
+            .Where(e => e.IsPublished && e.Classes.Any(c => enrolled.Contains(c.ClassId)))
             .OrderBy(e => e.Title)
             .Select(e => new
             {
                 e.ExamId, e.Title, e.Description, e.DurationMinutes, e.QuestionCount, e.PassScore, e.MaxAttempts,
                 Topics = e.Rules.Select(r => r.Topic!.Name).Distinct().ToList(),
+                Writable = e.Classes.Any(c => writable.Contains(c.ClassId)),
+                ClassCodes = e.Classes.Where(c => enrolled.Contains(c.ClassId)).Select(c => c.Class!.Code).ToList(),
                 Attempts = e.Attempts.Where(a => a.LearnerId == learnerId)
                     .Select(a => new { a.AttemptId, a.Status, a.Score, a.IsPassed, a.ExpiresAt }).ToList()
             })
@@ -67,7 +74,9 @@ public class ExaminationService(
                 EverPassed = graded.Any(a => a.IsPassed == true),
                 ActiveAttemptId = active?.AttemptId,
                 ActiveExpiresAt = active?.ExpiresAt,
-                Topics = e.Topics
+                Topics = e.Topics,
+                IsReadOnly = !e.Writable,
+                ClassCodes = e.ClassCodes
             };
         }).ToList();
     }
@@ -84,6 +93,14 @@ public class ExaminationService(
         if (exam is null)
         {
             return (OperationResult.Fail("Đề thi này không khả dụng."), 0);
+        }
+        if (!await CanSeeAsync(examId, learnerId, ct))
+        {
+            return (OperationResult.Fail("Đề thi này không khả dụng."), 0);
+        }
+        if (!await CanWriteAsync(examId, learnerId, ct))
+        {
+            return (OperationResult.Fail(ReadOnlyMessage), 0);
         }
 
         // Resume the active attempt instead of starting a second one. If its time is over, grade it first.
@@ -155,6 +172,23 @@ public class ExaminationService(
     private static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is SqlException { Number: 2601 or 2627 };
 
+    private const string ReadOnlyMessage =
+        "Lớp của bạn đã khoá (hoặc bạn đang bị khoá trong lớp): chỉ xem được kết quả, không làm bài mới.";
+
+    /// <summary>The exam is published to a class the learner is enrolled in.</summary>
+    private Task<bool> CanSeeAsync(int examId, string learnerId, CancellationToken ct)
+    {
+        var enrolled = classAccess.EnrolledClassIds(learnerId);
+        return db.ExamClasses.AnyAsync(c => c.ExamId == examId && enrolled.Contains(c.ClassId), ct);
+    }
+
+    /// <summary>One of those classes is still open for this learner (class and enrollment not locked).</summary>
+    private Task<bool> CanWriteAsync(int examId, string learnerId, CancellationToken ct)
+    {
+        var writable = classAccess.WritableClassIds(learnerId);
+        return db.ExamClasses.AnyAsync(c => c.ExamId == examId && writable.Contains(c.ClassId), ct);
+    }
+
     // ------------------------------------------------------------------ take
 
     public async Task<ExamTakeViewModel?> GetTakeModelAsync(int attemptId, string learnerId, CancellationToken ct = default)
@@ -210,7 +244,7 @@ public class ExaminationService(
     {
         var head = await db.ExamAttempts.AsNoTracking()
             .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId)
-            .Select(a => new { a.Status, a.ExpiresAt })
+            .Select(a => new { a.Status, a.ExpiresAt, a.ExamId })
             .FirstOrDefaultAsync(ct);
         if (head is null)
         {
@@ -224,6 +258,10 @@ public class ExaminationService(
         {
             await GradeAsync(attemptId, auto: true, ct);
             return new SaveAnswerResult(false, true, 0, "Hết giờ. Các câu trả lời đã lưu đã được nộp.");
+        }
+        if (!await CanWriteAsync(head.ExamId, learnerId, ct))
+        {
+            return new SaveAnswerResult(false, false, Remaining(head.ExpiresAt), ReadOnlyMessage);
         }
 
         var error = await WriteAnswersAsync(attemptId, answers, ct);
@@ -291,7 +329,7 @@ public class ExaminationService(
     {
         var head = await db.ExamAttempts.AsNoTracking()
             .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId)
-            .Select(a => new { a.Status, a.ExpiresAt })
+            .Select(a => new { a.Status, a.ExpiresAt, a.ExamId })
             .FirstOrDefaultAsync(ct);
         if (head is null)
         {
@@ -303,7 +341,9 @@ public class ExaminationService(
         }
 
         var late = DateTime.UtcNow > head.ExpiresAt + Grace;
-        if (!late && answers is { Count: > 0 })
+        // Class locked during the attempt: grade what was saved before the lock, accept no new answers.
+        var locked = !await CanWriteAsync(head.ExamId, learnerId, ct);
+        if (!late && !locked && answers is { Count: > 0 })
         {
             var error = await WriteAnswersAsync(attemptId, answers, ct);
             if (error is not null)

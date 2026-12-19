@@ -1,0 +1,89 @@
+@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.ViewModels.PracticeSets
+@model PracticeSetFormViewModel
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Sửa đề luyện tập" : "Tạo đề luyện tập";
+    var picked = Model.ExerciseIds.ToHashSet();
+    var nav = new NavButtonsModel(editing ? Url.Action("Details", new { id = Model.Id }) : Url.Action("Index"),
+        editing ? "Chi tiết đề" : "Danh sách đề luyện tập", WarnUnsaved: true);
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p>Chọn các bài từ ngân hàng bài thực hành dùng chung (tối đa 50 bài). Sau khi lưu, giao đề cho lớp ở trang chi tiết.</p>
+    </div>
+</div>
+
+<form method="post" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly" class="flash flash-error"></div>
+    <div class="panel">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="panel-title mb-0">Chọn bài từ ngân hàng</h3>
+            <div class="small text-muted">Đã chọn: <strong id="picked-total">@picked.Count</strong> / 50</div>
+        </div>
+        <span asp-validation-for="ExerciseIds" class="field-validation-error d-block mb-2"></span>
+        <div class="filter-bar mb-2">
+            <div class="grow"><input id="picker-search" class="form-control" placeholder="Lọc theo tên bài / chủ đề…" /></div>
+            <div>
+                <select id="picker-app" class="form-select">
+                    <option value="">Tất cả ứng dụng</option>
+                    @foreach (var app in Enum.GetValues<OfficeApp>())
+                    {
+                        <option value="@app">@app.ToDisplay()</option>
+                    }
+                </select>
+            </div>
+            <div class="form-check align-self-center"><input id="picker-only" type="checkbox" class="form-check-input" /><label for="picker-only" class="form-check-label">Chỉ bài đã chọn</label></div>
+        </div>
+        @if (Model.Bank.Count == 0)
+        {
+            <div class="empty-state">Ngân hàng bài thực hành đang trống.</div>
+        }
+        else
+        {
+            <div class="table-responsive" style="max-height:460px">
+                <table class="table table-ait mb-0 small align-middle" id="picker-table">
+                    <thead><tr><th style="width:40px"></th><th>Bài thực hành</th><th>Ứng dụng</th><th>Chủ đề</th><th>Điểm</th></tr></thead>
+                    <tbody>
+                    @foreach (var e in Model.Bank)
+                    {
+                        <tr data-app="@e.App">
+                            <td><input type="checkbox" class="form-check-input picker-check" name="ExerciseIds" value="@e.Id" checked="@picked.Contains(e.Id)" aria-label="Chọn bài @e.Id" /></td>
+                            <td>@e.Title</td>
+                            <td>@e.App.ToDisplay()</td>
+                            <td>@e.TopicName</td>
+                            <td>@e.MaxScore</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Lưu đề luyện tập</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/practice-set-form.js" asp-append-version="true"></script>
+}

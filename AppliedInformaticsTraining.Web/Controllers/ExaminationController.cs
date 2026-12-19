@@ -57,6 +57,7 @@ public class ExaminationController(
     [HttpPost]
     public async Task<IActionResult> Save([FromBody] ExamAnswersRequest request, CancellationToken ct)
     {
+        if (request is null) return BadRequest(); // malformed JSON body
         var result = await exams.SaveAnswersAsync(request.AttemptId, LearnerId, request.Answers ?? [], ct);
         return Json(new { ok = result.Ok, expired = result.Expired, remainingSeconds = result.RemainingSeconds, message = result.Message });
     }
@@ -79,6 +80,7 @@ public class ExaminationController(
     [HttpPost]
     public async Task<IActionResult> TabHidden([FromBody] ExamAnswersRequest request, CancellationToken ct)
     {
+        if (request is null) return BadRequest();
         await exams.LogTabHiddenAsync(request.AttemptId, LearnerId, ct);
         return Json(new { ok = true });
     }

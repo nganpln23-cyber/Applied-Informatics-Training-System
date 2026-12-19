@@ -1,0 +1,142 @@
+@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.ViewModels.PracticeSets
+@model PracticeSetDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề luyện tập");
+    var a = Model.Assign;
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Title</h2>
+        <p>Người tạo: @Model.CreatedBy · @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy") · @Model.Items.Count bài</p>
+    </div>
+    @if (Model.CanEdit)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Sửa danh sách bài</a>
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id" data-confirm="Xoá đề luyện tập này? (chỉ xoá được khi chưa giao cho lớp nào)">
+                <button class="btn btn-outline-danger">Xoá</button>
+            </form>
+        </div>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Description))
+{
+    <div class="panel"><div style="white-space: pre-line;">@Model.Description</div></div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel flush">
+            <div class="p-3 pb-0"><h3 class="panel-title">Các bài trong đề</h3></div>
+            <div class="table-responsive">
+                <table class="table table-ait mb-0 align-middle small">
+                    <thead><tr><th>#</th><th>Bài thực hành</th><th>Ứng dụng</th><th>Chủ đề</th><th>Tiêu chí</th><th>Điểm</th><th>Đáp án</th></tr></thead>
+                    <tbody>
+                    @{ var i = 1; }
+                    @foreach (var e in Model.Items)
+                    {
+                        <tr>
+                            <td>@(i++)</td>
+                            <td class="fw-semibold">@e.Title</td>
+                            <td>@e.App.ToDisplay()</td>
+                            <td>@e.TopicName</td>
+                            <td>@e.CriteriaCount</td>
+                            <td>@e.MaxScore</td>
+                            <td>@(e.HasSolution ? "Có" : "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel">
+            <h3 class="panel-title">Giao đề cho lớp</h3>
+            @if (Model.ClassOptions.Count == 0)
+            {
+                <div class="text-muted small">@(Model.IsAdmin ? "Không có lớp nào đang mở." : "Bạn không phụ trách lớp nào đang mở.")</div>
+            }
+            else
+            {
+                <form method="post" asp-action="Assign" asp-route-id="@Model.Id">
+                    <div class="mb-2">
+                        <label asp-for="Assign.ClassId" class="form-label"></label>
+                        <select asp-for="Assign.ClassId" asp-items="Model.ClassOptions" class="form-select"><option value="0">— chọn lớp —</option></select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label asp-for="Assign.OpenAt" class="form-label"></label>
+                            <input asp-for="Assign.OpenAt" type="datetime-local" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Assign.DueAt" class="form-label"></label>
+                            <input asp-for="Assign.DueAt" type="datetime-local" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label asp-for="Assign.SolutionMode" class="form-label"></label>
+                            <select asp-for="Assign.SolutionMode" asp-items="Html.GetEnumSelectList<SolutionOpenMode>()" class="form-select"></select>
+                        </div>
+                        <div class="col-5">
+                            <label asp-for="Assign.SolutionOpenAt" class="form-label"></label>
+                            <input asp-for="Assign.SolutionOpenAt" type="datetime-local" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-hint mb-2">Giao lại cho cùng lớp sẽ cập nhật ngày mở / hạn nộp / chế độ mở đáp án. Chỉ học viên của lớp mới xem được đề và tải đáp án.</div>
+                    <button class="btn btn-primary w-100">Giao đề</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="panel flush">
+    <div class="p-3 pb-0"><h3 class="panel-title">Đã giao cho lớp</h3></div>
+    @if (Model.Assignments.Count == 0)
+    {
+        <div class="empty-state">Đề chưa được giao cho lớp nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle small">
+                <thead><tr><th>Lớp</th><th>Mở đề</th><th>Hạn nộp</th><th>Đáp án</th><th>Đã nộp / chấm</th><th>Trạng thái lớp</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Assignments)
+                {
+                    var possible = r.Learners * Model.Items.Count;
+                    <tr>
+                        <td><span class="fw-semibold">@r.ClassCode</span><div class="text-muted">@r.ClassName</div></td>
+                        <td class="text-nowrap">@r.OpenAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-nowrap">@(r.DueAt?.ToString("dd/MM/yyyy HH:mm") ?? "Không hạn")</td>
+                        <td>@r.SolutionMode.ToDisplay()@if (r.SolutionOpenAt is { } so) { <div class="text-muted">@so.ToString("dd/MM/yyyy HH:mm")</div> }</td>
+                        <td>@r.Submitted / @possible bài · chấm @r.Graded</td>
+                        <td>@StatusBadges.ClassLock(r.ClassLocked, ClassLockMode.Auto)</td>
+                        <td>
+                            @if (r.CanManage)
+                            {
+                                <div class="row-actions">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Progress" asp-route-id="@r.Id">Tiến độ &amp; chấm</a>
+                                    <form method="post" asp-action="RemoveAssignment" asp-route-id="@Model.Id" asp-route-assignmentId="@r.Id"
+                                          data-confirm="Gỡ đề khỏi lớp @r.ClassCode? Bài học viên đã nộp vẫn được giữ.">
+                                        <button class="btn btn-sm btn-outline-danger">Gỡ</button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -14,6 +14,9 @@ namespace AppliedInformaticsTraining.Web.Helpers
 
         public static readonly string[] OfficeExtensions = [".docx", ".xlsx", ".pptx"];
 
+        /// <summary>What a learner may hand in for a practical exercise: Office files or a PDF export.</summary>
+        public static readonly string[] SubmissionExtensions = [".docx", ".xlsx", ".pptx", ".pdf"];
+
         private static readonly Dictionary<string, byte[][]> FileSignatures = new()
         {
             { ".pdf", new[] { new byte[] { 0x25, 0x50, 0x44, 0x46 } } },

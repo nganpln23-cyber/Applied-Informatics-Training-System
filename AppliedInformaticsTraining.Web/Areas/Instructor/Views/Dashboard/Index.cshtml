@@ -1,9 +1,159 @@
-﻿@* PLACEHOLDER - the real instructor dashboard / analytics belong to other members and replace this file. *@
+@using AppliedInformaticsTraining.Web.ViewModels.Dashboard
+@model InstructorDashboardViewModel
 @{
     ViewData["Title"] = "Tổng quan";
 }
 
-<div class="panel">
-    <h2 class="panel-title">Xin chào, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</h2>
-    <p class="mb-0 text-muted">Trang tổng quan giảng viên sẽ hiển thị tại đây (lớp học, ngân hàng câu hỏi, bài cần chấm, thống kê).</p>
+<div class="page-header">
+    <div>
+        <h2>Xin chào, @Model.FullName</h2>
+        <p>Tình hình các lớp bạn phụ trách, việc cần làm và học viên cần hỗ trợ.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="PracticeSets" asp-action="Create">+ Đề luyện tập</a>
+        <a class="btn btn-outline-primary" asp-controller="Exams" asp-action="Create">+ Đề thi</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a class="kpi-card text-decoration-none" asp-controller="Classes" asp-action="Index">
+        <div class="kpi-label">Lớp phụ trách</div>
+        <div class="kpi-value">@Model.ClassCount</div>
+        <div class="kpi-note">@Model.OpenClassCount đang mở · @Model.LearnerCount học viên</div>
+    </a>
+    <a class="kpi-card kpi-amber text-decoration-none" asp-controller="PracticeSets" asp-action="Index">
+        <div class="kpi-label">Bài nộp chờ chấm</div>
+        <div class="kpi-value">@Model.PendingGrading</div>
+        <div class="kpi-note">bài thực hành của học viên lớp bạn</div>
+    </a>
+    <a class="kpi-card kpi-violet text-decoration-none" asp-controller="Exams" asp-action="Reviews">
+        <div class="kpi-label">Đề cần duyệt</div>
+        <div class="kpi-value">@Model.ReviewQueue</div>
+        <div class="kpi-note">@Model.DraftExams đề nháp · @Model.RejectedExams bị từ chối</div>
+    </a>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Nội dung của tôi</div>
+        <div class="kpi-value">@Model.QuestionCount</div>
+        <div class="kpi-note">câu hỏi · @Model.ExerciseCount bài thực hành · @Model.PendingRemovalRequests đề xuất xoá chờ duyệt</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h3 class="panel-title">Lịch dạy 7 ngày tới</h3>
+            @if (Model.UpcomingSessions.Count == 0)
+            {
+                <div class="empty-state">Không có buổi học nào trong 7 ngày tới.</div>
+            }
+            else
+            {
+                <table class="table table-ait mb-0 small align-middle">
+                    <thead><tr><th>Ngày</th><th>Giờ</th><th>Lớp</th><th>Buổi</th><th>Phòng</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.UpcomingSessions)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@ViText.DayOfWeek(s.Date.DayOfWeek), @s.Date.ToString("dd/MM")</td>
+                            <td class="text-nowrap">@s.Start.ToString("HH:mm")–@s.End.ToString("HH:mm")</td>
+                            <td><a asp-controller="Classes" asp-action="Details" asp-route-id="@s.ClassId">@s.ClassCode</a></td>
+                            <td>@s.SessionNumber@if (!string.IsNullOrEmpty(s.Content)) { <div class="text-muted">@s.Content</div> }</td>
+                            <td>@(s.Room ?? "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h3 class="panel-title">Bài nộp chờ chấm lâu nhất</h3>
+            @if (Model.WaitingSubmissions.Count == 0)
+            {
+                <div class="empty-state">Không có bài nào chờ chấm. 🎉</div>
+            }
+            else
+            {
+                <table class="table table-ait mb-0 small align-middle">
+                    <thead><tr><th>Học viên</th><th>Bài</th><th>Nộp lúc</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.WaitingSubmissions)
+                    {
+                        <tr>
+                            <td>@s.LearnerName</td>
+                            <td>@s.ExerciseTitle</td>
+                            <td class="text-nowrap">@s.SubmittedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                            <td><a class="btn btn-sm btn-outline-primary" asp-controller="PracticalExercises" asp-action="Grade" asp-route-id="@s.SubmissionId"
+                                   asp-route-returnUrl="/Instructor">Chấm</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h3 class="panel-title">Học viên cần hỗ trợ <span class="text-muted small">(độ chính xác dưới @Model.WeakAccuracy.ToString("0")%)</span></h3>
+            @if (Model.AtRisk.Count == 0)
+            {
+                <div class="empty-state">Chưa có học viên nào dưới ngưỡng.</div>
+            }
+            else
+            {
+                <table class="table table-ait mb-0 small align-middle">
+                    <thead><tr><th>Học viên</th><th>Chủ đề</th><th>Độ chính xác</th><th>Số câu</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.AtRisk)
+                    {
+                        <tr>
+                            <td>@r.LearnerName<div class="text-muted">@r.UserName</div></td>
+                            <td>@r.TopicName</td>
+                            <td><span class="badge-soft badge-locked">@r.Accuracy.ToString("0.#")%</span></td>
+                            <td>@r.Answered</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                <a class="small" asp-controller="Analytics" asp-action="Index">Xem thống kê đầy đủ →</a>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h3 class="panel-title">Lớp của tôi</h3>
+            @if (Model.Classes.Count == 0)
+            {
+                <div class="empty-state">Bạn chưa được phân công lớp nào.</div>
+            }
+            else
+            {
+                <table class="table table-ait mb-2 small align-middle">
+                    <thead><tr><th>Lớp</th><th>Thời gian</th><th>HV</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.Classes)
+                    {
+                        <tr>
+                            <td><a class="fw-semibold" asp-controller="Classes" asp-action="Details" asp-route-id="@c.ClassId">@c.Code</a><div class="text-muted">@c.Name</div></td>
+                            <td class="text-nowrap">@c.StartDate.ToString("dd/MM/yy") – @c.EndDate.ToString("dd/MM/yy")</td>
+                            <td>@c.Learners</td>
+                            <td>@StatusBadges.ClassLock(c.IsLocked, AppliedInformaticsTraining.Web.Models.ClassLockMode.Auto)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            @if (Model.DueSoon.Count > 0)
+            {
+                <h3 class="panel-title mt-2">Đề luyện tập sắp hết hạn</h3>
+                <ul class="small mb-0">
+                    @foreach (var d in Model.DueSoon)
+                    {
+                        <li><a asp-controller="PracticeSets" asp-action="Progress" asp-route-id="@d.AssignmentId">@d.SetTitle</a> · @d.ClassCode · hạn @d.DueAt.ToString("dd/MM HH:mm")</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
 </div>

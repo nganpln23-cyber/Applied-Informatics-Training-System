@@ -78,6 +78,8 @@ builder.Services.AddControllersWithViews(options =>
 {
     // CSRF protection for every POST/PUT/DELETE action.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Accept "2.5" (number inputs) as well as "2,5" whatever the server culture is.
+    options.ModelBinderProviders.Insert(0, new FlexibleDecimalModelBinderProvider());
     // Every controller in the Admin / Instructor Areas is protected automatically.
     options.Conventions.Add(new AreaAuthorizationConvention());
     // The UI is in Vietnamese: default validation and model binding messages too.
@@ -101,6 +103,9 @@ builder.Services.AddSingleton<IAppEmailSender, LoggingEmailSender>();
 // ---------- Classes: enrollments, timetable, lock / removal ----------
 builder.Services.AddScoped<IClassService, ClassService>();
 builder.Services.AddScoped<IClassAccessService, ClassAccessService>();
+builder.Services.AddScoped<IPracticeSetService, PracticeSetService>();
+builder.Services.AddScoped<IPracticalAccessService, PracticalAccessService>();
+builder.Services.AddScoped<IInstructorDashboardService, InstructorDashboardService>();
 
 // ---------- Question Bank ----------
 builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();

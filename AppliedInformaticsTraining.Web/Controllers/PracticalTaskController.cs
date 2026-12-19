@@ -18,9 +18,12 @@ namespace AppliedInformaticsTraining.Web.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
+        private readonly Services.Interfaces.IPracticalAccessService _access;
 
-        public PracticalTaskController(ApplicationDbContext context, IWebHostEnvironment env)
+        public PracticalTaskController(ApplicationDbContext context, IWebHostEnvironment env,
+            Services.Interfaces.IPracticalAccessService access)
         {
+            _access = access;
             _context = context;
             _env = env;
         }
@@ -31,22 +34,8 @@ namespace AppliedInformaticsTraining.Web.Controllers
         private IQueryable<PracticalExercise> Available() =>
             _context.PracticalExercises.Where(e => e.Topic != null && e.Topic.IsActive && e.Topic.Module!.IsActive);
 
-        // GET: /PracticalTask
-        public async Task<IActionResult> Index()
-        {
-            var exercises = await Available()
-                .Include(e => e.Topic)
-                .OrderByDescending(e => e.CreatedAt)
-                .ToListAsync();
-
-            var userId = UserId;
-            var submissions = await _context.PracticalSubmissions
-                .Where(s => s.LearnerId == userId)
-                .ToDictionaryAsync(s => s.PracticalExerciseId);
-
-            ViewBag.UserSubmissions = submissions;
-            return View(exercises);
-        }
+        // GET: /PracticalTask  (practice sets assigned to the learner's classes)
+        public async Task<IActionResult> Index() => View(await _access.GetLearnerAssignmentsAsync(UserId));
 
         // GET: /PracticalTask/Details/5
         public async Task<IActionResult> Details(int id)
@@ -58,6 +47,11 @@ namespace AppliedInformaticsTraining.Web.Controllers
 
             if (exercise == null) return NotFound();
 
+            // Only exercises of practice sets assigned to one of the learner's classes (and already open).
+            var access = await _access.GetExerciseAccessAsync(id, UserId);
+            if (!access.CanView) return NotFound();
+            ViewBag.Access = access;
+
             var userId = UserId;
             var submission = await _context.PracticalSubmissions
                 .Include(s => s.ChecklistScores)
@@ -65,22 +59,44 @@ namespace AppliedInformaticsTraining.Web.Controllers
                 .FirstOrDefaultAsync(s => s.PracticalExerciseId == id && s.LearnerId == userId);
 
             ViewBag.Submission = submission;
+            if (exercise.OfficeApp == OfficeApp.Excel)
+            {
+                ViewBag.SheetStart = submission?.SheetContent ?? exercise.SheetTemplate ?? TemplateFromStarter(exercise);
+                ViewBag.HasAutoCheck = exercise.Checklists.Any(c => c.CheckCell != null);
+            }
             return View(exercise);
         }
 
         // POST: /PracticalTask/Submit
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Submit(int practicalExerciseId, IFormFile? submissionFile)
+        public async Task<IActionResult> Submit(int practicalExerciseId, IFormFile? submissionFile, string? onlineContent,
+            string? sheetContent, bool removeFile = false)
         {
             var exercise = await Available().FirstOrDefaultAsync(e => e.Id == practicalExerciseId);
             if (exercise == null) return NotFound();
 
-            if (submissionFile == null || submissionFile.Length == 0)
+            var access = await _access.GetExerciseAccessAsync(practicalExerciseId, UserId);
+            if (!access.CanView) return NotFound();
+            if (!access.CanSubmit)
             {
-                TempData["Error"] = "Vui lòng chọn tệp bài làm để tải lên.";
+                TempData["Error"] = access.SubmitBlockedReason;
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
+
+            var online = OnlineAnswerHelper.Validate(onlineContent);
+            if (!online.Ok)
+            {
+                TempData["Error"] = online.Error;
+                return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
+            }
+            var sheet = ExcelChecker.ValidateSheet(exercise.OfficeApp == OfficeApp.Excel ? sheetContent : null);
+            if (!sheet.Ok)
+            {
+                TempData["Error"] = sheet.Error;
+                return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
+            }
+            var hasFile = submissionFile is { Length: > 0 };
 
             var userId = UserId;
             var existingSubmission = await _context.PracticalSubmissions
@@ -92,13 +108,26 @@ namespace AppliedInformaticsTraining.Web.Controllers
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
-            var privateRoot = FileUploadHelper.PrivateRoot(_env);
-            var upload = await FileUploadHelper.SaveFileAsync(submissionFile, "submissions", privateRoot,
-                FileUploadHelper.OfficeExtensions);
-            if (!upload.IsSuccess)
+            // The file is kept on resubmission unless a new one is uploaded or the learner removes it.
+            var keepsOldFile = existingSubmission?.FilePath != null && !hasFile && !removeFile;
+            if (!hasFile && !keepsOldFile && online.Json == null && sheet.Json == null)
             {
-                TempData["Error"] = upload.ErrorMessage;
+                TempData["Error"] = "Hãy tải lên tệp bài làm (Word, Excel, PowerPoint, PDF), làm bảng tính hoặc viết bài làm trực tuyến trước khi nộp.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
+            }
+
+            var privateRoot = FileUploadHelper.PrivateRoot(_env);
+            (bool IsSuccess, string ErrorMessage, string? FilePath, string? OriginalFileName) upload =
+                keepsOldFile ? (true, "", existingSubmission!.FilePath, existingSubmission.OriginalFileName) : (true, "", null, null);
+            if (hasFile)
+            {
+                upload = await FileUploadHelper.SaveFileAsync(submissionFile, "submissions", privateRoot,
+                    FileUploadHelper.SubmissionExtensions);
+                if (!upload.IsSuccess)
+                {
+                    TempData["Error"] = upload.ErrorMessage;
+                    return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
+                }
             }
 
             string? oldFile = null;
@@ -110,15 +139,21 @@ namespace AppliedInformaticsTraining.Web.Controllers
                     LearnerId = userId,
                     FilePath = upload.FilePath,
                     OriginalFileName = upload.OriginalFileName,
+                    OnlineContent = online.Json,
+                    OnlineTextLength = online.TextLength,
+                    SheetContent = sheet.Json,
                     SubmittedAt = DateTime.UtcNow,
                     Status = SubmissionStatus.Submitted
                 });
             }
             else
             {
-                oldFile = existingSubmission.FilePath;
+                if (!keepsOldFile) oldFile = existingSubmission.FilePath;
                 existingSubmission.FilePath = upload.FilePath;
                 existingSubmission.OriginalFileName = upload.OriginalFileName;
+                existingSubmission.OnlineContent = online.Json;
+                existingSubmission.OnlineTextLength = online.TextLength;
+                existingSubmission.SheetContent = sheet.Json;
                 existingSubmission.SubmittedAt = DateTime.UtcNow;
                 existingSubmission.Status = SubmissionStatus.Submitted;
             }
@@ -130,7 +165,7 @@ namespace AppliedInformaticsTraining.Web.Controllers
             catch (DbUpdateException)
             {
                 // Two uploads at the same moment: the unique index (exercise, learner) keeps only one.
-                FileUploadHelper.DeleteFile(upload.FilePath, privateRoot);
+                if (hasFile) FileUploadHelper.DeleteFile(upload.FilePath, privateRoot);
                 TempData["Error"] = "Bài nộp đang được lưu. Vui lòng tải lại trang.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
@@ -146,16 +181,59 @@ namespace AppliedInformaticsTraining.Web.Controllers
             var userId = UserId;
             var submission = await _context.PracticalSubmissions.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.PracticalExerciseId == id && s.LearnerId == userId);
-            return submission == null ? NotFound() : SendPrivateFile(submission.FilePath, submission.OriginalFileName);
+            return submission?.FilePath == null ? NotFound() : SendPrivateFile(submission.FilePath, submission.OriginalFileName ?? "bai-lam");
         }
 
-        // GET: /PracticalTask/Sample/5  (sample solution, only after the learner's work was graded)
-        public async Task<IActionResult> Sample(int id)
+        // GET: /PracticalTask/MySheet/5  (the learner's own online spreadsheet as .xlsx)
+        public async Task<IActionResult> MySheet(int id)
         {
             var userId = UserId;
-            var graded = await _context.PracticalSubmissions.AnyAsync(s =>
-                s.PracticalExerciseId == id && s.LearnerId == userId && s.Status == SubmissionStatus.Graded);
-            if (!graded) return Forbid();
+            var sheet = await _context.PracticalSubmissions.AsNoTracking()
+                .Where(s => s.PracticalExerciseId == id && s.LearnerId == userId).Select(s => s.SheetContent).FirstOrDefaultAsync();
+            return sheet == null ? NotFound()
+                : File(ExcelChecker.ToXlsx(sheet), FileUploadHelper.ContentType("a.xlsx"), $"bai-lam-{id}.xlsx");
+        }
+
+        public record SheetCheckRequest(int ExerciseId, string? Sheet);
+
+        // POST: /PracticalTask/CheckSheet  (JSON; automatic check of the online spreadsheet before submitting)
+        // Only pass / fail and a hint are returned: the expected formulas and values stay on the server.
+        [HttpPost]
+        public async Task<IActionResult> CheckSheet([FromBody] SheetCheckRequest? request)
+        {
+            if (request == null) return BadRequest();
+            var access = await _access.GetExerciseAccessAsync(request.ExerciseId, UserId);
+            if (!access.CanView) return NotFound();
+
+            var exercise = await Available().AsNoTracking().Include(e => e.Checklists)
+                .FirstOrDefaultAsync(e => e.Id == request.ExerciseId && e.OfficeApp == OfficeApp.Excel);
+            if (exercise == null) return NotFound();
+
+            var sheet = ExcelChecker.ValidateSheet(request.Sheet);
+            if (!sheet.Ok) return Json(new { ok = false, message = sheet.Error });
+            if (sheet.Json == null) return Json(new { ok = false, message = "Bảng tính đang trống." });
+
+            using var wb = ExcelChecker.FromSheet(sheet.Json);
+            var results = ExcelChecker.Check(wb, exercise.Checklists)
+                .Select(r => new { criterion = r.Criterion, passed = r.Passed, message = r.Message });
+            return Json(new { ok = true, results });
+        }
+
+        /// <summary>Online spreadsheet start from the exercise's .xlsx starter file (first worksheet), when there is one.</summary>
+        private string? TemplateFromStarter(PracticalExercise exercise)
+        {
+            if (exercise.StarterFilePath == null || !exercise.StarterFilePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase)) return null;
+            var path = FileUploadHelper.ResolvePath(exercise.StarterFilePath, _env.WebRootPath);
+            if (path == null || !System.IO.File.Exists(path)) return null;
+            using var wb = ExcelChecker.FromFile(path);
+            return wb == null ? null : ExcelChecker.ToSheetJson(wb);
+        }
+
+        // GET: /PracticalTask/Sample/5  (reference solution: only for learners of a class whose assignment opened it)
+        public async Task<IActionResult> Sample(int id)
+        {
+            var access = await _access.GetExerciseAccessAsync(id, UserId);
+            if (!access.CanSeeSolution) return Forbid();
 
             var exercise = await Available().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
             return exercise?.SampleResultFilePath == null

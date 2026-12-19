@@ -1,0 +1,75 @@
+@using AppliedInformaticsTraining.Web.Models
+@using AppliedInformaticsTraining.Web.ViewModels.PracticeSets
+@model AssignmentProgressViewModel
+@{
+    ViewData["Title"] = "Tiến độ " + Model.ClassCode;
+    var nav = new NavButtonsModel(Url.Action("Details", new { id = Model.PracticeSetId }), "Chi tiết đề luyện tập");
+    var here = Context.Request.Path + Context.Request.QueryString;
+    var isInstructor = string.Equals(ViewContext.RouteData.Values["area"] as string, "Instructor", StringComparison.OrdinalIgnoreCase);
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.SetTitle · lớp @Model.ClassCode</h2>
+        <p>Mở @Model.OpenAt.ToString("dd/MM/yyyy HH:mm") · hạn nộp @(Model.DueAt?.ToString("dd/MM/yyyy HH:mm") ?? "không hạn"). Bấm vào ô đã nộp để chấm bài.</p>
+    </div>
+</div>
+
+<div class="panel flush">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">Lớp chưa có học viên.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle small">
+                <thead>
+                <tr>
+                    <th>Học viên</th>
+                    @{ var n = 1; }
+                    @foreach (var e in Model.Exercises) { <th title="@e.Title">Bài @(n++)</th> }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@r.LearnerName</span><div class="text-muted">@r.UserName</div></td>
+                        @foreach (var c in r.Cells)
+                        {
+                            <td class="text-nowrap">
+                                @if (c.SubmissionId is null)
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                                else
+                                {
+                                    var label = c.Status == SubmissionStatus.Graded ? $"{c.Score}/{c.MaxScore}" : "Chờ chấm";
+                                    var css = c.Status == SubmissionStatus.Graded ? "badge-active" : "badge-warn";
+                                    @if (isInstructor)
+                                    {
+                                        <a class="badge-soft @css text-decoration-none" asp-area="Instructor" asp-controller="PracticalExercises" asp-action="Grade"
+                                           asp-route-id="@c.SubmissionId" asp-route-returnUrl="@here">@label</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft @css">@label</span>
+                                    }
+                                    @if (c.Late) { <span class="badge-soft badge-locked" title="Nộp sau hạn">trễ</span> }
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 small text-muted">
+            @{ var k = 1; }
+            @foreach (var e in Model.Exercises) { <span class="me-3">Bài @(k++): @e.Title</span> }
+        </div>
+    }
+</div>

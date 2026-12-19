@@ -615,6 +615,10 @@ body.auth {
     gap: 6px;
 }
 
+.btn-nav[hidden] {
+    display: none;
+}
+
 .btn-nav .ui-icon {
     width: 18px;
     height: 18px;
@@ -630,3 +634,17 @@ body.auth {
     padding-top: 14px;
     border-top: 1px solid var(--ait-line, #dde7f3);
 }
+
+/* Online answer of a practical exercise (Quill editor / read-only view) */
+.online-answer-editor { min-height: 260px; background: #fff; }
+.online-answer-editor .ql-editor, .online-answer-view .ql-editor { min-height: 240px; font-size: .95rem; }
+.online-answer-view.ql-container { border-radius: .5rem; background: #fff; }
+.online-answer-view .ql-editor { min-height: 0; }
+.ql-editor img { max-width: 100%; height: auto; border-radius: .25rem; }
+.submit-tabs .nav-link { font-size: .9rem; }
+
+/* Online spreadsheet (Excel exercises) */
+.online-sheet { max-width: 100%; overflow: hidden; }
+.sheet-check-line { font-size: .875rem; padding: .15rem 0; }
+.sheet-check-line.ok { color: #15803d; }
+.sheet-check-line.fail { color: #b91c1c; }

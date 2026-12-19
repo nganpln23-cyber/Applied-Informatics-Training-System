@@ -14,6 +14,7 @@ public class PracticeService(
     IGradingService grading,
     IProgressService progress,
     IAdaptivePracticeService adaptive,
+    IClassAccessService classAccess,
     IOptions<ExamOptions> options) : IPracticeService
 {
     public const int MaxSetSize = 50;
@@ -25,10 +26,24 @@ public class PracticeService(
                                                && q.AnswerOptions.Count >= 2
                                                && q.AnswerOptions.Any(o => o.IsCorrect));
 
+    /// <summary>Modules of the classes the learner may still work in (enrolled, class and enrollment not locked).</summary>
+    private IQueryable<int> AllowedModuleIds(string learnerId)
+    {
+        var writable = classAccess.WritableClassIds(learnerId);
+        return db.Classes.Where(c => writable.Contains(c.ClassId)).Select(c => c.ModuleId);
+    }
+
+    /// <summary>Theory review is limited to the modules of the learner's open classes.</summary>
+    private IQueryable<Question> Practicable(string learnerId)
+    {
+        var modules = AllowedModuleIds(learnerId);
+        return Practicable().Where(q => modules.Contains(q.Topic!.ModuleId));
+    }
+
     public async Task<PracticeCatalogViewModel> GetCatalogAsync(string learnerId, CancellationToken ct = default)
     {
         var modules = await db.Modules.AsNoTracking()
-            .Where(m => m.IsActive)
+            .Where(m => m.IsActive && AllowedModuleIds(learnerId).Contains(m.ModuleId))
             .OrderBy(m => m.Name)
             .Select(m => new
             {
@@ -38,7 +53,7 @@ public class PracticeService(
             })
             .ToListAsync(ct);
 
-        var counts = await Practicable().GroupBy(q => q.TopicId)
+        var counts = await Practicable(learnerId).GroupBy(q => q.TopicId)
             .Select(g => new { TopicId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.TopicId, x => x.Count, ct);
 
@@ -76,28 +91,28 @@ public class PracticeService(
         {
             // Member 5's adaptive set: due reviews first, then weak topics, then unseen questions.
             var adaptiveIds = await adaptive.GetAdaptiveQuestionIdsAsync(learnerId, count, ct);
-            var allowed = await Practicable().Where(q => adaptiveIds.Contains(q.QuestionId)).Select(q => q.QuestionId).ToListAsync(ct);
+            var allowed = await Practicable(learnerId).Where(q => adaptiveIds.Contains(q.QuestionId)).Select(q => q.QuestionId).ToListAsync(ct);
             ids = adaptiveIds.Where(allowed.Contains).ToList();
             title = "Luyện tập được gợi ý";
         }
         else if (mode == "module" && moduleId is { } mid)
         {
             title = await db.Modules.Where(m => m.ModuleId == mid).Select(m => m.Name).FirstOrDefaultAsync(ct) ?? "Module";
-            ids = await RandomIdsAsync(Practicable().Where(q => q.Topic!.ModuleId == mid), count, ct);
+            ids = await RandomIdsAsync(Practicable(learnerId).Where(q => q.Topic!.ModuleId == mid), count, ct);
         }
         else if (topicId is { } tid)
         {
             mode = "topic";
             title = await db.Topics.Where(t => t.TopicId == tid).Select(t => t.Module!.Name + " / " + t.Name).FirstOrDefaultAsync(ct)
                     ?? "Topic";
-            ids = await RandomIdsAsync(Practicable().Where(q => q.TopicId == tid), count, ct);
+            ids = await RandomIdsAsync(Practicable(learnerId).Where(q => q.TopicId == tid), count, ct);
         }
         else
         {
             return new PracticeSessionViewModel { Mode = mode, Title = "Practice", Count = count };
         }
 
-        var questions = await Practicable()
+        var questions = await Practicable(learnerId)
             .Where(q => ids.Contains(q.QuestionId))
             .Select(q => new
             {
@@ -138,7 +153,7 @@ public class PracticeService(
             return new PracticeAnswerResult(false, "Hãy chọn đáp án trước.", false, [], [], null);
         }
 
-        var question = await Practicable()
+        var question = await Practicable(learnerId)
             .Where(q => q.QuestionId == request.QuestionId)
             .Select(q => new
             {

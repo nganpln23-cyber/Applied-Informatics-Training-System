@@ -15,7 +15,7 @@
 
 @if (Model.Count == 0)
 {
-    <div class="panel"><div class="empty-state">Chưa có đề thi nào.</div></div>
+    <div class="panel"><div class="empty-state">Chưa có đề thi nào được phát hành cho lớp của bạn.</div></div>
 }
 
 <div class="exam-grid">
@@ -26,6 +26,7 @@
             <h3 class="panel-title mb-1">@e.Title</h3>
             @if (e.ActiveAttemptId is not null) { <span class="badge-soft badge-warn">Đang làm</span> }
             else if (e.EverPassed) { <span class="badge-soft badge-active">Đạt</span> }
+            @if (e.IsReadOnly) { <span class="badge-soft badge-locked" title="Lớp đã khoá">Chỉ xem</span> }
         </div>
         @if (!string.IsNullOrWhiteSpace(e.Description)) { <p class="small text-muted mb-2">@e.Description</p> }
         <ul class="exam-facts">
@@ -36,8 +37,13 @@
             @if (e.BestScore is { } best) { <li>Cao nhất <strong>@best.ToString("0.##")%</strong></li> }
         </ul>
         @if (e.Topics.Count > 0) { <div class="small text-muted mb-2">Chủ đề: @string.Join(", ", e.Topics)</div> }
+        @if (e.ClassCodes.Count > 0) { <div class="small text-muted mb-2">Lớp: @string.Join(", ", e.ClassCodes)</div> }
         <div class="mt-auto d-flex gap-2">
-            @if (e.ActiveAttemptId is { } active)
+            @if (e.IsReadOnly)
+            {
+                <button class="btn btn-secondary" disabled title="Lớp đã khoá">Lớp đã khoá</button>
+            }
+            else if (e.ActiveAttemptId is { } active)
             {
                 <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Làm tiếp</a>
             }

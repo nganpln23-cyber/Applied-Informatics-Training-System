@@ -30,6 +30,13 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
         if (filter.TopicId is { } topicId) q = q.Where(a => a.TopicId == topicId);
         else if (filter.ModuleId is { } moduleId) q = q.Where(a => a.Topic!.ModuleId == moduleId);
         if (filter.Source is { } source) q = q.Where(a => a.Source == source);
+        if (filter.ScopeInstructorId is { } instructorId)
+        {
+            // An instructor sees only learners enrolled (not removed) in the classes they teach.
+            var classId = filter.ClassId;
+            q = q.Where(a => db.ClassEnrollments.Any(e => e.LearnerId == a.LearnerId && !e.IsDeleted
+                && e.Class!.InstructorId == instructorId && (classId == null || e.ClassId == classId)));
+        }
 
         return await q.Select(a => new Row(a.LearnerId, a.TopicId, a.QuestionId, a.Source, a.IsCorrect, a.Score,
                 a.MaxScore, a.DurationSeconds, a.SourceRefId, a.OccurredAt))
@@ -71,8 +78,9 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
             .Where(t => topicIds.Contains(t.TopicId))
             .Select(t => new { t.TopicId, t.Name, ModuleName = t.Module!.Name })
             .ToDictionaryAsync(t => t.TopicId, ct);
+        var scopedLearners = rows.Select(r => r.LearnerId).Distinct().ToList();
         var completed = await db.LearnerTopicProgress.AsNoTracking()
-            .Where(p => topicIds.Contains(p.TopicId) && p.IsCompleted)
+            .Where(p => topicIds.Contains(p.TopicId) && p.IsCompleted && (filter.ScopeInstructorId == null || scopedLearners.Contains(p.LearnerId)))
             .GroupBy(p => p.TopicId)
             .Select(g => new { TopicId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.TopicId, x => x.Count, ct);
@@ -194,6 +202,11 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
                 .Where(t => filter.ModuleId == null || t.ModuleId == filter.ModuleId)
                 .OrderBy(t => t.Module!.Name).ThenBy(t => t.Name)
                 .Select(t => new SelectListItem(t.Module!.Name + " / " + t.Name, t.TopicId.ToString(), t.TopicId == filter.TopicId))
+                .ToListAsync(ct),
+            ClassOptions = await db.Classes.AsNoTracking()
+                .Where(c => filter.ScopeInstructorId == null || c.InstructorId == filter.ScopeInstructorId)
+                .OrderByDescending(c => c.StartDate)
+                .Select(c => new SelectListItem(c.Code + " – " + c.Name, c.ClassId.ToString(), c.ClassId == filter.ClassId))
                 .ToListAsync(ct)
         };
     }

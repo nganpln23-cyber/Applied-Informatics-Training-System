@@ -1,90 +1,101 @@
-﻿@using AppliedInformaticsTraining.Web.Models
-@model IEnumerable<PracticalExercise>
+@using AppliedInformaticsTraining.Web.Models
+@model PaginatedList<PracticalExercise>
 @{
     ViewData["Title"] = "Quản lý bài thực hành";
+    var isAdmin = ViewBag.IsAdmin is true;
+    var creators = ViewBag.Creators as Dictionary<string, string> ?? new();
+    OfficeApp? app = ViewBag.App;
+    var pager = new PagerModel(Model, new Dictionary<string, string?>
+    {
+        ["search"] = ViewBag.Search as string, ["topicId"] = (ViewBag.TopicId as int?)?.ToString(), ["app"] = app?.ToString()
+    });
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="mb-1">Bài thực hành</h2>
-        <p class="text-muted mb-0">Tạo bài thực hành Office, thiết lập tiêu chí chấm và chấm bài nộp của học viên.</p>
+        <h2>Bài thực hành</h2>
+        <p>@(isAdmin
+               ? "Toàn bộ ngân hàng bài thực hành Word / Excel / PowerPoint: quản trị viên sửa, xoá được mọi bài và xem, chấm mọi bài nộp."
+               : "Tạo bài thực hành Office, thiết lập tiêu chí chấm và chấm bài nộp của học viên.")</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">
-        + Thêm bài thực hành
-    </a>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm bài thực hành</a>
 </div>
 
-@* Messages are shown by the layout (_Flash). *@
-
-<form method="get" class="card card-body mb-4 shadow-sm">
-    <div class="row g-2">
-        <div class="col-md-5">
-            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo tên bài..." />
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="search">Tìm kiếm</label>
+            <input type="text" id="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo tên bài..." />
         </div>
-        <div class="col-md-4">
-            <select name="topicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">Tất cả chủ đề</option></select>
+        <div>
+            <label for="app">Ứng dụng</label>
+            <select id="app" name="app" class="form-select">
+                <option value="">Tất cả</option>
+                @foreach (var a in Enum.GetValues<OfficeApp>())
+                {
+                    <option value="@a" selected="@(app == a)">@a.ToDisplay()</option>
+                }
+            </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary w-100">Lọc</button>
+        <div>
+            <label for="topicId">Chủ đề</label>
+            <select id="topicId" name="topicId" asp-items="@(ViewBag.Topics as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"><option value="">Tất cả chủ đề</option></select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
         </div>
-    </div>
-</form>
+    </form>
+</div>
 
-<div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+<div class="panel flush">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">📝</div>Chưa có bài thực hành. Bấm "+ Thêm bài thực hành" để tạo.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead>
                 <tr>
-                    <th>Tên bài</th>
-                    <th>Chủ đề</th>
-                    <th>Điểm tối đa</th>
-                    <th>Tiêu chí</th>
-                    <th>Bài nộp</th>
-                    <th class="text-end">Thao tác</th>
+                    <th>Tên bài</th><th>Ứng dụng</th><th>Chủ đề</th>@if (isAdmin) { <th>Người tạo</th> }
+                    <th>Điểm tối đa</th><th>Tiêu chí</th><th>Bài nộp</th><th></th>
                 </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Any())
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Items)
                 {
+                    var pendingCount = item.Submissions.Count(s => s.Status == SubmissionStatus.Submitted);
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">Chưa có bài thực hành. Bấm "+ Thêm bài thực hành" để tạo.</td>
-                    </tr>
-                }
-                else
-                {
-                    foreach (var item in Model)
-                    {
-                        var pendingCount = item.Submissions.Count(s => s.Status == SubmissionStatus.Submitted);
-                        <tr>
-                            <td>
-                                <div class="fw-semibold">@item.Title</div>
-                                <small class="text-muted">Tạo lúc: @item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
-                            </td>
-                            <td><span class="badge bg-secondary">@(item.Topic?.Name ?? "#" + item.TopicId)</span></td>
-                            <td>@item.MaxScore</td>
-                            <td>@item.Checklists.Count tiêu chí</td>
-                            <td>
-                                <a asp-action="Submissions" asp-route-id="@item.Id" class="text-decoration-none">
-                                    Xem (@item.Submissions.Count)
-                                    @if (pendingCount > 0)
-                                    {
-                                        <span class="badge bg-danger ms-1">@pendingCount chờ chấm</span>
-                                    }
-                                </a>
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Sửa</a>
-                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                                      onsubmit="return confirm('Bạn chắc chắn muốn xoá bài thực hành này?');">
-                                    @Html.AntiForgeryToken()
+                        <td>
+                            <div class="fw-semibold">@item.Title</div>
+                            <small class="text-muted">Tạo lúc: @item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                        </td>
+                        <td>@item.OfficeApp.ToDisplay()</td>
+                        <td class="small">@(item.Topic?.Name ?? "#" + item.TopicId)</td>
+                        @if (isAdmin) { <td class="small">@(creators.GetValueOrDefault(item.CreatedById) ?? "—")</td> }
+                        <td>@item.MaxScore</td>
+                        <td>@item.Checklists.Count</td>
+                        <td>
+                            <a asp-action="Submissions" asp-route-id="@item.Id" class="text-decoration-none">
+                                Xem (@item.Submissions.Count)
+                                @if (pendingCount > 0) { <span class="badge-soft badge-warn ms-1">@pendingCount chờ chấm</span> }
+                            </a>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" data-confirm="Bạn chắc chắn muốn xoá bài thực hành này?">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Xoá</button>
                                 </form>
-                            </td>
-                        </tr>
-                    }
+                            </div>
+                        </td>
+                    </tr>
                 }
-            </tbody>
-        </table>
-    </div>
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
 </div>

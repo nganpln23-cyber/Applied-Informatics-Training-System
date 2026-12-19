@@ -45,6 +45,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ExamClass> ExamClasses => Set<ExamClass>();
     public DbSet<ExamReviewHistory> ExamReviewHistory => Set<ExamReviewHistory>();
 
+    // Practice sets from the practical bank (B4, B6)
+    public DbSet<PracticeSet> PracticeSets => Set<PracticeSet>();
+    public DbSet<PracticeSetItem> PracticeSetItems => Set<PracticeSetItem>();
+    public DbSet<PracticeAssignment> PracticeAssignments => Set<PracticeAssignment>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

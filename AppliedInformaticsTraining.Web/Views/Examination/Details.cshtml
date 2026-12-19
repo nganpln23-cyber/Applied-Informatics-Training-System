@@ -3,10 +3,11 @@
 @{
     ViewData["Title"] = Model.Title;
 }
+@{ var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi"); }
+<partial name="_NavButtons" model="nav" />
 
 <div class="page-header">
     <div><h2>@Model.Title</h2>@if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }</div>
-    <a class="btn btn-outline-secondary" asp-action="Index">Tất cả đề thi</a>
 </div>
 
 <div class="panel">
@@ -26,7 +27,11 @@
         <li>Việc rời khỏi tab làm bài sẽ được ghi lại.</li>
     </ul>
 
-    @if (Model.ActiveAttemptId is { } active)
+    @if (Model.IsReadOnly)
+    {
+        <div class="flash flash-info">🔒 <span>Lớp của bạn đã khoá (hoặc bạn đang bị khoá trong lớp): chỉ xem được kết quả, không làm bài mới.</span></div>
+    }
+    else if (Model.ActiveAttemptId is { } active)
     {
         <a class="btn btn-primary" asp-action="Take" asp-route-id="@active">Tiếp tục bài đang làm</a>
     }

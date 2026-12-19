@@ -199,6 +199,11 @@ public class ExamCardViewModel
     public DateTime? ActiveExpiresAt { get; init; }
     public IReadOnlyList<string> Topics { get; init; } = [];
 
+    /// <summary>All classes the exam is published to are locked for this learner: results only, no new attempt.</summary>
+    public bool IsReadOnly { get; init; }
+
+    public IReadOnlyList<string> ClassCodes { get; init; } = [];
+
     public bool AttemptsLeft => MaxAttempts is null || AttemptsUsed < MaxAttempts;
 }
 

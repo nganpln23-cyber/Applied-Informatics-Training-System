@@ -41,6 +41,8 @@ public static class DbInitializer
             await SeedDemoDataAsync(db, userManager, config, logger);
             await ExamDemoSeeder.SeedAsync(db, userManager, logger); // Member 3: demo questions + mock exam
             await ClassDemoSeeder.SeedAsync(db, userManager, config, logger); // demo classes, learners, timetable
+            await PracticalBankSeeder.SeedAsync(db, userManager, config, logger); // 150 practical exercises + demo practice sets
+            await PracticalBankSeeder.SeedExcelAutoChecksAsync(db, logger);       // online spreadsheet + formula checks for E01 / E04
         }
     }
 

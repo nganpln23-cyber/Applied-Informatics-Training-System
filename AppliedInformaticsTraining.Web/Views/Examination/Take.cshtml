@@ -5,6 +5,9 @@
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 
+@{ var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi", WarnUnsaved: true); }
+<partial name="_NavButtons" model="nav" />
+
 <div id="exam" class="exam-layout" data-attempt-id="@Model.AttemptId" data-remaining="@Model.RemainingSeconds"
      data-autosave="@Model.AutoSaveSeconds" data-total="@Model.Questions.Count">
 
@@ -34,10 +37,10 @@
                     }
                 </fieldset>
                 <div class="d-flex justify-content-between mt-3">
-                    <button type="button" class="btn btn-outline-secondary" data-go="@(q.Number - 1)" disabled="@(q.Number == 1)">Câu trước</button>
+                    <button type="button" class="btn btn-outline-secondary btn-nav" data-go="@(q.Number - 1)" disabled="@(q.Number == 1)" title="Câu trước">@UiIcons.Get("arrow-left")<span>Câu trước</span></button>
                     @if (q.Number < Model.Questions.Count)
                     {
-                        <button type="button" class="btn btn-primary" data-go="@(q.Number + 1)">Câu sau</button>
+                        <button type="button" class="btn btn-primary btn-nav" data-go="@(q.Number + 1)" title="Câu sau"><span>Câu sau</span>@UiIcons.Get("arrow-right")</button>
                     }
                     else
                     {

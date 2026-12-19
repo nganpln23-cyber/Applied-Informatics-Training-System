@@ -5,6 +5,13 @@ namespace AppliedInformaticsTraining.Web.ViewModels.Analytics;
 
 public class AnalyticsFilter
 {
+    /// <summary>Only learners of this class (one of the instructor's classes).</summary>
+    public int? ClassId { get; set; }
+
+    /// <summary>Set by the server, never bound: restricts the data to learners of this instructor's classes.</summary>
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? ScopeInstructorId { get; set; }
+
     public int? ModuleId { get; set; }
     public int? TopicId { get; set; }
     public LearningActivitySource? Source { get; set; }
@@ -94,5 +101,6 @@ public class AnalyticsViewModel
     public List<Progress.DailyActivityPoint> Daily { get; set; } = [];
     public IEnumerable<SelectListItem> Modules { get; set; } = [];
     public IEnumerable<SelectListItem> TopicOptions { get; set; } = [];
+    public IEnumerable<SelectListItem> ClassOptions { get; set; } = [];
     public double WeakAccuracy { get; set; }
 }
