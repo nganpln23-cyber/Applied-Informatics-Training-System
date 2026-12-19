@@ -38,6 +38,7 @@ public class Exam
     /// <summary>When false the learner only sees the score, not the correct answers, after submitting.</summary>
     public bool ShowAnswersAfterSubmit { get; set; } = true;
 
+    /// <summary>True only while <see cref="Status"/> is Published (kept in sync by the service; learner queries use it).</summary>
     public bool IsPublished { get; set; }
 
     [Required]
@@ -49,7 +50,56 @@ public class Exam
 
     public DateTime? UpdatedAt { get; set; }
 
+    // ---------------- Approval workflow (B5) ----------------
+
+    public ExamStatus Status { get; set; } = ExamStatus.Draft;
+
+    public ExamSelectionMode SelectionMode { get; set; } = ExamSelectionMode.Random;
+
+    /// <summary>Way 1: the instructor an Admin assigned to prepare this exam. They are its author.</summary>
+    public string? AssignedToId { get; set; }
+    public ApplicationUser? AssignedTo { get; set; }
+
+    public string? AssignedById { get; set; }
+
+    [StringLength(1000)]
+    public string? AssignmentNote { get; set; }
+
+    public DateTime? DueDate { get; set; }
+
+    /// <summary>An instructor the Admin delegated to review this exam instead of an Admin.</summary>
+    public string? ReviewerId { get; set; }
+    public ApplicationUser? Reviewer { get; set; }
+
+    public DateTime? SubmittedAt { get; set; }
+
+    public string? ReviewedById { get; set; }
+    public ApplicationUser? ReviewedBy { get; set; }
+
+    public DateTime? ReviewedAt { get; set; }
+
+    /// <summary>Reason of the last rejection (required when rejecting).</summary>
+    [StringLength(1000)]
+    public string? RejectReason { get; set; }
+
+    public string? PublishedById { get; set; }
+
+    public DateTime? PublishedAt { get; set; }
+
+    /// <summary>"Upload đề": an optional PDF / DOCX attached to the exam, stored privately under App_Data.</summary>
+    [StringLength(300)]
+    public string? AttachmentPath { get; set; }
+
+    [StringLength(255)]
+    public string? AttachmentName { get; set; }
+
     public ICollection<ExamTopicRule> Rules { get; set; } = new List<ExamTopicRule>();
+
+    public ICollection<ExamQuestion> Questions { get; set; } = new List<ExamQuestion>();
+
+    public ICollection<ExamClass> Classes { get; set; } = new List<ExamClass>();
+
+    public ICollection<ExamReviewHistory> History { get; set; } = new List<ExamReviewHistory>();
 
     public ICollection<ExamAttempt> Attempts { get; set; } = new List<ExamAttempt>();
 }

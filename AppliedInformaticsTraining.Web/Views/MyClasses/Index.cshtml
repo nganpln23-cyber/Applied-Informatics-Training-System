@@ -1,0 +1,44 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model List<LearnerClassViewModel>
+@{
+    ViewData["Title"] = "Lớp của tôi";
+}
+
+<div class="page-header">
+    <div><h2>Lớp của tôi</h2><p>Các lớp bạn đang học. Lớp đã khoá vẫn xem được điểm và bài đã nộp nhưng không nộp bài mới.</p></div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel"><div class="empty-state"><div class="icon">🏫</div>Bạn chưa được thêm vào lớp nào. Hãy liên hệ giảng viên hoặc quản trị viên.</div></div>
+}
+else
+{
+    <div class="kpi-grid">
+        @foreach (var c in Model)
+        {
+            <a class="panel text-decoration-none d-block" asp-action="Details" asp-route-id="@c.ClassId">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="fw-semibold">@c.Code</div>
+                        <div class="text-muted small">@c.Name</div>
+                    </div>
+                    @if (c.IsReadOnly)
+                    {
+                        <span class="badge-soft badge-locked" title="@c.ReadOnlyReason">Đã khoá</span>
+                    }
+                    else
+                    {
+                        <span class="badge-soft badge-active">Đang học</span>
+                    }
+                </div>
+                <div class="small mt-2">@c.ModuleName · GV @c.InstructorName</div>
+                <div class="small text-muted">@c.StartDate.ToString("dd/MM/yyyy") – @c.EndDate.ToString("dd/MM/yyyy")</div>
+                @if (c.NextSession is { } next)
+                {
+                    <div class="small mt-2">@UiIcons.Get("calendar") Buổi tới: buổi @next.SessionNumber, @ViText.DayOfWeek(next.Date.DayOfWeek) @next.Date.ToString("dd/MM") lúc @next.StartTime.ToString("HH:mm")</div>
+                }
+            </a>
+        }
+    </div>
+}

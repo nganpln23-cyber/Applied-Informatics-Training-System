@@ -1,0 +1,42 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model LearnerClassViewModel
+@{
+    ViewData["Title"] = $"Lớp {Model.Code}";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Lớp của tôi");
+    var today = DateTime.Today;
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Code · @Model.Name</h2>
+        <p>@Model.ModuleName · Giảng viên @Model.InstructorName · @Model.StartDate.ToString("dd/MM/yyyy") – @Model.EndDate.ToString("dd/MM/yyyy")</p>
+    </div>
+</div>
+
+@if (Model.IsReadOnly)
+{
+    <div class="flash flash-info" role="status">@UiIcons.Get("lock") <span>@Model.ReadOnlyReason Bạn vẫn xem được điểm và bài đã nộp nhưng không nộp bài mới.</span></div>
+}
+
+<div class="panel flush">
+    <div class="panel-title px-3 pt-3">@UiIcons.Get("calendar") Thời khoá biểu</div>
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle">
+            <thead><tr><th>Buổi</th><th>Ngày</th><th>Giờ</th><th>Phòng</th><th>Nội dung</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Sessions)
+            {
+                <tr class="@(s.Date < today ? "text-muted" : null)">
+                    <td>@s.SessionNumber @if (Model.NextSession?.SessionId == s.SessionId) { <span class="badge-soft badge-active">Buổi tới</span> }</td>
+                    <td class="text-nowrap">@ViText.DayOfWeek(s.Date.DayOfWeek), @s.Date.ToString("dd/MM/yyyy")</td>
+                    <td class="text-nowrap">@s.StartTime.ToString("HH:mm") – @s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.Room</td>
+                    <td>@s.Content</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

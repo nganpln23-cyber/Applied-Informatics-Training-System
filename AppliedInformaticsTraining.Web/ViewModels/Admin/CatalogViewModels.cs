@@ -37,7 +37,7 @@ public class ModuleFormViewModel
     public int ModuleId { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]
-    [Display(Name = "Tên học phần")]
+    [Display(Name = "Tên môn học")]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(1000)]
@@ -89,9 +89,9 @@ public class TopicFormViewModel
 {
     public int TopicId { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng chọn học phần.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn học phần.")]
-    [Display(Name = "Học phần")]
+    [Required(ErrorMessage = "Vui lòng chọn môn học.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn môn học.")]
+    [Display(Name = "Môn học")]
     public int ModuleId { get; set; }
 
     [Required, StringLength(100, MinimumLength = 2)]

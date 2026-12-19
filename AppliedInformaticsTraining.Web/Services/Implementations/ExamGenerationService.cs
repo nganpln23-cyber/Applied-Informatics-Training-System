@@ -78,7 +78,7 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
             }
             if (!t.IsActive || !t.ModuleActive)
             {
-                return OperationResult.Fail("Rules", $"Chủ đề \"{t.Name}\" hoặc học phần của nó đang ngừng hoạt động.");
+                return OperationResult.Fail("Rules", $"Chủ đề \"{t.Name}\" hoặc môn học của nó đang ngừng hoạt động.");
             }
         }
 
@@ -116,8 +116,59 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
         return OperationResult.Ok();
     }
 
+    public async Task<OperationResult> ValidateManualAsync(IReadOnlyCollection<int> questionIds, bool requireEligible = true,
+        CancellationToken ct = default)
+    {
+        var ids = questionIds.Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return OperationResult.Fail("QuestionIds", "Hãy chọn ít nhất một câu hỏi.");
+        }
+        if (ids.Count > 200)
+        {
+            return OperationResult.Fail("QuestionIds", $"Đã chọn {ids.Count} câu; tối đa là 200 câu.");
+        }
+
+        var existing = await db.Questions.AsNoTracking().CountAsync(q => ids.Contains(q.QuestionId), ct);
+        if (existing != ids.Count)
+        {
+            return OperationResult.Fail("QuestionIds", "Một số câu hỏi đã chọn không còn tồn tại.");
+        }
+        if (!requireEligible)
+        {
+            return OperationResult.Ok();
+        }
+
+        var eligible = await EligibleQuestions().CountAsync(q => ids.Contains(q.QuestionId), ct);
+        return eligible == ids.Count
+            ? OperationResult.Ok()
+            : OperationResult.Fail("QuestionIds",
+                $"{ids.Count - eligible} câu hỏi đã chọn chưa xuất bản, thiếu đáp án hoặc thuộc chủ đề đang ngừng hoạt động.");
+    }
+
+    public async Task<IReadOnlyList<ViewModels.Exams.QuestionPickItem>> GetPickableQuestionsAsync(CancellationToken ct = default) =>
+        await EligibleQuestions()
+            .OrderBy(q => q.Topic!.Module!.Name).ThenBy(q => q.Topic!.DisplayOrder).ThenBy(q => q.QuestionId)
+            .Select(q => new ViewModels.Exams.QuestionPickItem(q.QuestionId, q.TopicId,
+                q.Topic!.Module!.Name + " / " + q.Topic.Name, q.Content, q.Difficulty))
+            .ToListAsync(ct);
+
     public async Task<(OperationResult Result, List<AttemptQuestion> Questions)> GenerateAsync(Exam exam, CancellationToken ct = default)
     {
+        var picked = new List<int>();
+        if (exam.SelectionMode == ExamSelectionMode.Manual)
+        {
+            // Fixed question list picked by hand; the order is kept unless the exam shuffles questions.
+            picked = exam.Questions.OrderBy(q => q.DisplayOrder).Select(q => q.QuestionId).ToList();
+            var manual = await ValidateManualAsync(picked, ct: ct);
+            if (!manual.Succeeded)
+            {
+                return (OperationResult.Fail("Hiện chưa thể tạo đề thi này: " + manual.Errors[0].Message
+                                             + " Vui lòng liên hệ giảng viên."), []);
+            }
+            return (OperationResult.Ok(), await BuildSnapshotsAsync(exam, picked, keepOrder: true, ct));
+        }
+
         var rules = exam.Rules.Select(r => new ExamRuleSpec(r.TopicId, r.Difficulty, r.QuestionCount)).ToList();
         var check = await ValidateMatrixAsync(rules, ct: ct);
         if (!check.Succeeded)
@@ -127,7 +178,6 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
         }
 
         var used = new HashSet<int>();
-        var picked = new List<int>();
 
         // Specific difficulties first, so "any difficulty" rules cannot take the questions they need.
         foreach (var rule in rules.OrderBy(r => r.Difficulty is null ? 1 : 0))
@@ -155,12 +205,18 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
             }
         }
 
+        return (OperationResult.Ok(), await BuildSnapshotsAsync(exam, picked, keepOrder: false, ct));
+    }
+
+    /// <summary>Copies the picked questions and their options into attempt snapshots, shuffling when the exam asks for it.</summary>
+    private async Task<List<AttemptQuestion>> BuildSnapshotsAsync(Exam exam, List<int> picked, bool keepOrder, CancellationToken ct)
+    {
         var questions = await db.Questions.AsNoTracking()
             .Where(q => picked.Contains(q.QuestionId))
             .Include(q => q.AnswerOptions)
             .ToDictionaryAsync(q => q.QuestionId, ct);
 
-        var order = exam.ShuffleQuestions ? picked.ToArray() : picked.OrderBy(id => id).ToArray();
+        var order = exam.ShuffleQuestions || keepOrder ? picked.ToArray() : picked.OrderBy(id => id).ToArray();
         if (exam.ShuffleQuestions)
         {
             Random.Shared.Shuffle(order);
@@ -196,6 +252,6 @@ public class ExamGenerationService(ApplicationDbContext db) : IExamGenerationSer
             });
         }
 
-        return (OperationResult.Ok(), result);
+        return result;
     }
 }

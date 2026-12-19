@@ -19,9 +19,9 @@
 <div class="panel">
     <form method="get" class="filter-bar">
         <div>
-            <label for="ModuleId">Học phần</label>
+            <label for="ModuleId">Môn học</label>
             <select id="ModuleId" name="ModuleId" class="form-select">
-                <option value="">Tất cả học phần</option>
+                <option value="">Tất cả môn học</option>
                 @foreach (var option in Model.ModuleOptions)
                 {
                     <option value="@option.Value" selected="@(option.Value == f.ModuleId?.ToString())">@option.Text</option>
@@ -56,7 +56,7 @@
     {
         <div class="table-responsive">
             <table class="table table-ait">
-                <thead><tr><th>Học phần</th><th>#</th><th>Chủ đề</th><th>Trạng thái</th><th></th></tr></thead>
+                <thead><tr><th>Môn học</th><th>#</th><th>Chủ đề</th><th>Trạng thái</th><th></th></tr></thead>
                 <tbody>
                 @foreach (var t in Model.Topics.Items)
                 {

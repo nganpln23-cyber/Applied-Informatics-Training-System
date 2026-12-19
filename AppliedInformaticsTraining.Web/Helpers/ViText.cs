@@ -39,10 +39,10 @@ public static class ViText
         ["User deactivated"] = "Ngừng kích hoạt người dùng",
         ["User unlocked"] = "Mở khoá người dùng",
         ["User password reset (admin)"] = "Quản trị viên đặt lại mật khẩu",
-        ["Module created"] = "Tạo học phần",
-        ["Module updated"] = "Cập nhật học phần",
-        ["Module status changed"] = "Đổi trạng thái học phần",
-        ["Module deleted"] = "Xoá học phần",
+        ["Module created"] = "Tạo môn học",
+        ["Module updated"] = "Cập nhật môn học",
+        ["Module status changed"] = "Đổi trạng thái môn học",
+        ["Module deleted"] = "Xoá môn học",
         ["Topic created"] = "Tạo chủ đề",
         ["Topic updated"] = "Cập nhật chủ đề",
         ["Topic status changed"] = "Đổi trạng thái chủ đề",
@@ -62,6 +62,25 @@ public static class ViText
         ["Exam attempt submitted"] = "Nộp bài thi",
         ["Exam attempt auto-submitted"] = "Tự nộp bài thi khi hết giờ",
         ["Unhandled error"] = "Lỗi hệ thống",
+        ["Class created"] = "Tạo lớp học",
+        ["Class updated"] = "Cập nhật lớp học",
+        ["Class lock changed"] = "Đổi trạng thái khoá lớp",
+        ["Class session updated"] = "Sửa buổi học (TKB)",
+        ["Learner enrolled"] = "Thêm học viên vào lớp",
+        ["Enrollment lock changed"] = "Khoá / mở học viên trong lớp",
+        ["Enrollment removed"] = "Xoá học viên khỏi lớp",
+        ["Enrollment removal requested"] = "Đề xuất xoá học viên",
+        ["Enrollment removal approved"] = "Duyệt đề xuất xoá học viên",
+        ["Enrollment removal rejected"] = "Từ chối đề xuất xoá học viên",
+        ["Exam assigned"] = "Giao soạn đề thi",
+        ["Exam submitted for review"] = "Gửi duyệt đề thi",
+        ["Exam withdrawn"] = "Rút đề thi về nháp",
+        ["Exam reviewer assigned"] = "Giao người duyệt đề thay",
+        ["Exam approved"] = "Duyệt đề thi",
+        ["Exam rejected"] = "Từ chối đề thi",
+        ["Exam published"] = "Phát hành đề thi",
+        ["Exam unpublished"] = "Gỡ phát hành đề thi",
+        ["Exam reopened"] = "Mở lại đề thi để sửa",
     };
 
     /// <summary>Vietnamese name of an AI feature code (Hint, Explain, QuestionDraft).</summary>
@@ -72,6 +91,9 @@ public static class ViText
         "QuestionDraft" => "Soạn câu hỏi nháp",
         _ => feature ?? string.Empty
     };
+
+    /// <summary>"Thứ 2" ... "Chủ nhật".</summary>
+    public static string DayOfWeek(System.DayOfWeek day) => day == System.DayOfWeek.Sunday ? "Chủ nhật" : $"Thứ {(int)day + 1}";
 
     /// <summary>The [Display(Name)] of an enum value, or its name when none is set.</summary>
     public static string ToDisplay(this Enum value)

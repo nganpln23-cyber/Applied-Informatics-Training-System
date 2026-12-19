@@ -3,27 +3,65 @@ using AppliedInformaticsTraining.Web.ViewModels.Exams;
 
 namespace AppliedInformaticsTraining.Web.Services.Interfaces;
 
-/// <summary>Exam configuration for instructors (own exams) and administrators (all exams). Member 3.</summary>
+/// <summary>
+/// Exam configuration and the approval workflow (B5). Every method checks permissions itself, so a hidden button is
+/// never the only protection:
+/// - An instructor manages exams they created or were assigned to prepare; an Admin manages every exam.
+/// - Content can change only in Nháp / Bị từ chối.
+/// - Nobody approves an exam they created or prepared. An Admin, or the instructor delegated by an Admin, reviews it.
+/// - Only an Admin publishes an approved exam, to one or more classes.
+/// </summary>
 public interface IExamManagementService
 {
     Task<PaginatedList<ExamListItemViewModel>> GetExamsAsync(ExamListFilter filter, string userId, bool isAdmin,
         CancellationToken ct = default);
 
+    /// <summary>Exams waiting for this user's review: every pending exam for an Admin (except their own), delegated ones for an instructor.</summary>
+    Task<PaginatedList<ExamListItemViewModel>> GetReviewQueueAsync(string userId, bool isAdmin, int page, CancellationToken ct = default);
+
+    Task<int> CountReviewQueueAsync(string userId, bool isAdmin, CancellationToken ct = default);
+
     Task<ExamFormViewModel> NewFormAsync(CancellationToken ct = default);
 
     Task<ExamFormViewModel?> GetFormAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
 
-    /// <summary>Re-fills the topic list and availability of a form that is shown again after a validation error.</summary>
+    /// <summary>Re-fills the topic list, availability and question bank of a form shown again after a validation error.</summary>
     Task FillLookupsAsync(ExamFormViewModel form, CancellationToken ct = default);
 
     Task<(OperationResult Result, int ExamId)> CreateAsync(ExamFormViewModel form, string userId, CancellationToken ct = default);
 
     Task<OperationResult> UpdateAsync(int examId, ExamFormViewModel form, string userId, bool isAdmin, CancellationToken ct = default);
 
-    Task<OperationResult> TogglePublishAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+    Task<ExamAssignViewModel> NewAssignFormAsync(CancellationToken ct = default);
 
-    /// <summary>Deletes an exam without attempts. An exam with attempts must be unpublished instead.</summary>
+    Task FillAssignLookupsAsync(ExamAssignViewModel form, CancellationToken ct = default);
+
+    /// <summary>Admin only: creates an empty draft and assigns an instructor to prepare it.</summary>
+    Task<(OperationResult Result, int ExamId)> AssignAsync(ExamAssignViewModel form, string adminId, CancellationToken ct = default);
+
+    Task<ExamDetailsViewModel?> GetDetailsAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+
+    Task<OperationResult> SubmitAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+
+    Task<OperationResult> WithdrawAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+
+    Task<OperationResult> AssignReviewerAsync(int examId, string? reviewerId, string adminId, CancellationToken ct = default);
+
+    Task<OperationResult> ApproveAsync(int examId, string? note, string userId, bool isAdmin, CancellationToken ct = default);
+
+    Task<OperationResult> RejectAsync(int examId, string? reason, string userId, bool isAdmin, CancellationToken ct = default);
+
+    Task<OperationResult> PublishAsync(int examId, IReadOnlyCollection<int> classIds, string adminId, CancellationToken ct = default);
+
+    Task<OperationResult> UnpublishAsync(int examId, string adminId, CancellationToken ct = default);
+
+    Task<OperationResult> ReopenAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+
+    /// <summary>Deletes a draft / rejected exam without attempts.</summary>
     Task<OperationResult> DeleteAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
+
+    /// <summary>The private attachment of an exam the user may see (manager or reviewer); null when not permitted.</summary>
+    Task<(string Path, string Name)?> GetAttachmentAsync(int examId, string userId, bool isAdmin, CancellationToken ct = default);
 
     Task<ExamAttemptsViewModel?> GetAttemptsAsync(int examId, AttemptListFilter filter, string userId, bool isAdmin,
         CancellationToken ct = default);

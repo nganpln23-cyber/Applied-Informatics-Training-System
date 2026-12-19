@@ -10,21 +10,35 @@
 }
 @section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 
+@{
+    var nav = new NavButtonsModel(editing ? Url.Action("Details", new { id = Model.ExamId }) : Url.Action("Index"),
+        editing ? "Chi tiết đề" : "Danh sách đề thi", WarnUnsaved: true);
+    var pickedIds = Model.QuestionIds.ToHashSet();
+}
+<partial name="_NavButtons" model="nav" />
+
 <div class="page-header">
     <div>
-        <h2>@ViewData["Title"]</h2>
-        <p>Thiết lập thông tin đề thi và <strong>ma trận đề</strong>: số câu lấy từ mỗi chủ đề và mỗi mức độ khó.
-           Mỗi lượt làm bài nhận một bộ câu hỏi ngẫu nhiên riêng; có thể xáo trộn câu hỏi và đáp án.</p>
+        <h2>@ViewData["Title"] @if (editing) { @StatusBadges.Exam(Model.Status) }</h2>
+        <p>Chọn câu hỏi <strong>ngẫu nhiên theo chủ đề</strong> (mỗi lượt làm bài nhận một bộ câu riêng) hoặc <strong>chọn câu thủ công</strong> từ ngân hàng câu hỏi.
+           Có thể đính kèm tệp đề PDF / DOCX. Lưu nháp để soạn tiếp, hoặc lưu và gửi duyệt; người soạn không được tự duyệt đề.</p>
     </div>
-    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách đề thi</a>
 </div>
 
+@if (Model.Status == ExamStatus.Rejected && Model.RejectReason is not null)
+{
+    <div class="flash flash-error" role="alert">⚠ <span><strong>Lý do bị từ chối:</strong> @Model.RejectReason</span></div>
+}
+@if (Model.AssignmentNote is not null)
+{
+    <div class="flash flash-info">ℹ <span><strong>Yêu cầu soạn đề:</strong> @Model.AssignmentNote @if (Model.DueDate is { } due) { <span>(hạn @due.ToString("dd/MM/yyyy"))</span> }</span></div>
+}
 @if (Model.AttemptCount > 0)
 {
     <div class="flash flash-info">ℹ <span>Đề thi này đã có @Model.AttemptCount lượt làm bài. Thay đổi chỉ áp dụng cho lượt mới; kết quả cũ vẫn giữ nguyên bộ câu hỏi.</span></div>
 }
 
-<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.ExamId" method="post" class="exam-form" novalidate>
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.ExamId" method="post" class="exam-form" enctype="multipart/form-data" novalidate>
     <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
 
     <div class="panel">
@@ -64,6 +78,63 @@
     </div>
 
     <div class="panel">
+        <h3 class="panel-title">Câu hỏi</h3>
+        <div class="d-flex flex-wrap gap-4 mb-1">
+            @foreach (var mode in Enum.GetValues<ExamSelectionMode>())
+            {
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="SelectionMode" value="@mode" checked="@(Model.SelectionMode == mode)" data-mode-radio />
+                    <span class="form-check-label">@mode.ToDisplay()</span>
+                </label>
+            }
+        </div>
+    </div>
+
+    <div class="panel" data-mode-panel="Manual" hidden="@(Model.SelectionMode != ExamSelectionMode.Manual)">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="panel-title mb-0">Chọn câu thủ công</h3>
+            <div class="small text-muted">Đã chọn: <strong id="picked-total">@pickedIds.Count</strong> / 200</div>
+        </div>
+        <span asp-validation-for="QuestionIds" class="field-validation-error d-block mb-2"></span>
+        <div class="filter-bar mb-2">
+            <div class="grow"><input id="picker-search" class="form-control" placeholder="Lọc theo nội dung câu hỏi…" /></div>
+            <div>
+                <select id="picker-topic" class="form-select">
+                    <option value="">Tất cả chủ đề</option>
+                    @foreach (var t in Model.QuestionBank.Select(q => (q.TopicId, q.TopicName)).Distinct())
+                    {
+                        <option value="@t.TopicId">@t.TopicName</option>
+                    }
+                </select>
+            </div>
+            <div class="form-check align-self-center"><input id="picker-only" type="checkbox" class="form-check-input" /><label for="picker-only" class="form-check-label">Chỉ câu đã chọn</label></div>
+        </div>
+        @if (Model.QuestionBank.Count == 0)
+        {
+            <div class="empty-state">Chưa có câu hỏi nào đã xuất bản trong ngân hàng.</div>
+        }
+        else
+        {
+            <div class="table-responsive" style="max-height:420px">
+                <table class="table table-ait mb-0 small align-middle" id="picker-table">
+                    <thead><tr><th style="width:40px"></th><th>Câu hỏi</th><th>Chủ đề</th><th>Độ khó</th></tr></thead>
+                    <tbody>
+                    @foreach (var q in Model.QuestionBank)
+                    {
+                        <tr data-topic="@q.TopicId">
+                            <td><input type="checkbox" class="form-check-input picker-check" name="QuestionIds" value="@q.QuestionId" checked="@pickedIds.Contains(q.QuestionId)" aria-label="Chọn câu @q.QuestionId" /></td>
+                            <td class="picker-text">@q.Content</td>
+                            <td>@q.TopicName</td>
+                            <td>@q.Difficulty.ToDisplay()</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="panel" data-mode-panel="Random" hidden="@(Model.SelectionMode != ExamSelectionMode.Random)">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h3 class="panel-title mb-0">Ma trận đề</h3>
             <div class="small text-muted">Tổng số câu: <strong id="matrix-total">@Model.TotalQuestions</strong> / 200</div>
@@ -108,18 +179,34 @@
         <button type="button" class="btn btn-sm btn-outline-primary" id="rule-add">+ Thêm dòng</button>
         @if (Model.Topics.Count == 0)
         {
-            <div class="empty-state mt-2">Chưa có chủ đề nào đang hoạt động. Quản trị viên cần tạo học phần và chủ đề trước.</div>
+            <div class="empty-state mt-2">Chưa có chủ đề nào đang hoạt động. Quản trị viên cần tạo môn học và chủ đề trước.</div>
         }
     </div>
 
-    <div class="panel d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="form-check">
-            <input asp-for="IsPublished" class="form-check-input" />
-            <label asp-for="IsPublished" class="form-check-label">Xuất bản ngay (học viên có thể vào thi; ma trận phải đủ câu hỏi)</label>
+    <div class="panel">
+        <h3 class="panel-title">Tệp đề (Upload đề)</h3>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-7">
+                <label asp-for="Attachment" class="form-label"></label>
+                <input asp-for="Attachment" type="file" class="form-control" accept=".pdf,.docx" />
+                <span asp-validation-for="Attachment" class="field-validation-error"></span>
+                <div class="form-hint">Không bắt buộc. Tối đa 20 MB. Tệp được lưu riêng tư, chỉ người có quyền mới tải được.</div>
+            </div>
+            @if (Model.CurrentAttachmentName is not null)
+            {
+                <div class="col-md-5">
+                    <div class="small mb-1">Tệp hiện tại: <a asp-action="Attachment" asp-route-id="@Model.ExamId">@Model.CurrentAttachmentName</a></div>
+                    <div class="form-check"><input asp-for="RemoveAttachment" class="form-check-input" /><label asp-for="RemoveAttachment" class="form-check-label"></label></div>
+                </div>
+            }
         </div>
+    </div>
+
+    <div class="panel d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="small text-muted">Đề chỉ sửa được khi ở trạng thái <strong>Nháp</strong> hoặc <strong>Bị từ chối</strong>. Khi gửi duyệt, đề phải đủ câu hỏi đã xuất bản.</div>
         <div class="form-actions d-flex gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
-            <button type="submit" class="btn btn-primary">@(editing ? "Lưu thay đổi" : "Tạo đề thi")</button>
+            <button type="submit" name="SubmitForReview" value="false" class="btn btn-outline-primary">Lưu nháp</button>
+            <button type="submit" name="SubmitForReview" value="true" class="btn btn-primary">Lưu và gửi duyệt</button>
         </div>
     </div>
 </form>

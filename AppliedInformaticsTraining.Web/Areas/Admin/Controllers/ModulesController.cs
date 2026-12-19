@@ -47,7 +47,7 @@ public class ModulesController(IModuleService modules) : Controller
             return View(model);
         }
 
-        TempData["Success"] = $"Đã tạo học phần '{model.Name}'.";
+        TempData["Success"] = $"Đã tạo môn học '{model.Name}'.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -73,7 +73,7 @@ public class ModulesController(IModuleService modules) : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Đã lưu học phần.";
+        TempData["Success"] = "Đã lưu môn học.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -83,7 +83,7 @@ public class ModulesController(IModuleService modules) : Controller
         var result = await modules.SetActiveAsync(id, active);
         if (result.Succeeded)
         {
-            TempData["Success"] = active ? "Đã kích hoạt học phần." : "Đã ngừng kích hoạt học phần.";
+            TempData["Success"] = active ? "Đã kích hoạt môn học." : "Đã ngừng kích hoạt môn học.";
         }
         else
         {
@@ -106,7 +106,7 @@ public class ModulesController(IModuleService modules) : Controller
         var result = await modules.DeleteAsync(id);
         if (result.Succeeded)
         {
-            TempData["Success"] = "Đã xoá học phần.";
+            TempData["Success"] = "Đã xoá môn học.";
         }
         else
         {

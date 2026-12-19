@@ -1,0 +1,103 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model ClassIndexViewModel
+@{
+    ViewData["Title"] = Model.IsAdmin ? "Lớp học" : "Lớp của tôi";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Classes, new Dictionary<string, string?>
+    {
+        ["Search"] = f.Search,
+        ["ModuleId"] = f.ModuleId?.ToString(),
+        ["Status"] = f.Status
+    });
+}
+
+<div class="page-header">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p>@(Model.IsAdmin
+               ? "Mỗi lớp thuộc một môn học, có đúng một giảng viên phụ trách và thời khoá biểu riêng. Lớp tự khoá sau ngày kết thúc khoá học."
+               : "Các lớp bạn phụ trách. Bạn có thể thêm học viên; muốn xoá học viên thì gửi đề xuất để quản trị viên duyệt.")</p>
+    </div>
+    @if (Model.IsAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Tạo lớp học</a>
+    }
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div class="grow">
+            <label for="Search">Tìm kiếm</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Mã lớp, tên lớp hoặc giảng viên" />
+        </div>
+        <div>
+            <label for="ModuleId">Môn học</label>
+            <select id="ModuleId" name="ModuleId" class="form-select">
+                <option value="">Tất cả</option>
+                @foreach (var m in Model.Modules)
+                {
+                    <option value="@m.Value" selected="@(m.Value == f.ModuleId?.ToString())">@m.Text</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="Status">Trạng thái</label>
+            <select id="Status" name="Status" class="form-select">
+                <option value="">Tất cả</option>
+                <option value="open" selected="@(f.Status == "open")">Đang mở</option>
+                <option value="locked" selected="@(f.Status == "locked")">Đã khoá</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Classes.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">🏫</div>Chưa có lớp học nào@(Model.IsAdmin ? "." : " được giao cho bạn.")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Lớp</th><th>Môn học</th>@if (Model.IsAdmin) { <th>Giảng viên</th> }<th>Thời gian</th><th>Học viên</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Classes.Items)
+                {
+                    <tr>
+                        <td>
+                            <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@c.ClassId">@c.Code</a>
+                            <div class="text-muted small">@c.Name</div>
+                        </td>
+                        <td>@c.ModuleName</td>
+                        @if (Model.IsAdmin) { <td>@c.InstructorName</td> }
+                        <td class="text-nowrap">@c.StartDate.ToString("dd/MM/yyyy") – @c.EndDate.ToString("dd/MM/yyyy")</td>
+                        <td>@c.LearnerCount</td>
+                        <td>
+                            @StatusBadges.ClassLock(c.IsLocked, c.LockMode)
+                            @if (c.PendingRemovalRequests > 0)
+                            {
+                                <span class="badge-soft badge-warn" title="Đề xuất xoá học viên đang chờ duyệt">@c.PendingRemovalRequests đề xuất xoá</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@c.ClassId">Chi tiết</a>
+                                @if (Model.IsAdmin)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.ClassId">Sửa</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

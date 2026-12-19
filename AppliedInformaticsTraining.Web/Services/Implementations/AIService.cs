@@ -1,9 +1,6 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Anthropic;
-using Anthropic.Exceptions;
-using Anthropic.Models.Beta.Messages;
 using AppliedInformaticsTraining.Web.Data;
 using AppliedInformaticsTraining.Web.Helpers;
 using AppliedInformaticsTraining.Web.Models;
@@ -15,13 +12,13 @@ using Microsoft.Extensions.Options;
 namespace AppliedInformaticsTraining.Web.Services.Implementations;
 
 /// <summary>
-/// AI assistant backed by the Claude API (Member 5). Runs only on the server; the key is read from configuration
-/// (User Secrets "AI:ApiKey" or the ANTHROPIC_API_KEY environment variable) and is never sent to the browser.
+/// AI assistant (Member 5). Runs only on the server and talks to the configured <see cref="IAiTextProvider"/>
+/// (Anthropic or Gemini, chosen by "AI:Provider"). Keys come from User Secrets / environment variables and are never
+/// sent to the browser. Provider failures (rate limit, quota, timeout, outage) become friendly messages plus a
+/// rule-based fallback, so a page never breaks because of the AI.
 /// </summary>
 public class AIService : IAssistantService
 {
-    private const string FallbackBeta = "server-side-fallback-2026-07-01";
-
     private const string TutorSystemPrompt =
         "You are a patient tutor in an applied informatics course for university students " +
         "(computer basics, Word processing, spreadsheets, presentations, internet and security). " +
@@ -34,20 +31,31 @@ public class AIService : IAssistantService
     private readonly IAuditService _audit;
     private readonly ILogger<AIService> _logger;
     private readonly AIOptions _opt;
-    private readonly AnthropicClient? _client;
+    private readonly IAiTextProvider _ai;
 
     public AIService(ApplicationDbContext db, IProgressService progress, IAuditService audit,
-        IOptions<AIOptions> options, AIClientProvider clientProvider, ILogger<AIService> logger)
+        IOptions<AIOptions> options, IAiTextProvider ai, ILogger<AIService> logger)
     {
         _db = db;
         _progress = progress;
         _audit = audit;
         _logger = logger;
         _opt = options.Value;
-        _client = clientProvider.Client;
+        _ai = ai;
     }
 
-    public bool IsConfigured => _client is not null;
+    public bool IsConfigured => _ai.IsConfigured;
+
+    /// <summary>Friendly Vietnamese text for a provider failure (no technical details for the user).</summary>
+    internal static string FailureMessage(AiCompletionStatus status) => status switch
+    {
+        AiCompletionStatus.RateLimited => "Trợ lý AI đang quá tải, vui lòng thử lại sau ít phút.",
+        AiCompletionStatus.QuotaExceeded => "Trợ lý AI đã hết hạn mức sử dụng. Vui lòng báo quản trị viên.",
+        AiCompletionStatus.Timeout => "Trợ lý AI phản hồi quá lâu, vui lòng thử lại.",
+        AiCompletionStatus.Refused => "AI không trả lời được câu này.",
+        AiCompletionStatus.Unavailable => "Dịch vụ AI tạm thời không khả dụng, vui lòng thử lại sau.",
+        _ => "Trợ lý AI gặp lỗi, vui lòng thử lại sau."
+    };
 
     // ------------------------------------------------------------------ learner: hint
 
@@ -126,7 +134,7 @@ public class AIService : IAssistantService
         {
             return new DraftResult { Message = "Chủ đề đã chọn không tồn tại." };
         }
-        if (_client is null)
+        if (!_ai.IsConfigured)
         {
             return new DraftResult { Message = "Trợ lý AI chưa được cấu hình (thiếu API key) nên không thể tạo câu nháp." };
         }
@@ -165,45 +173,40 @@ public class AIService : IAssistantService
             .ToString();
 
         var sw = Stopwatch.StartNew();
-        try
-        {
-            var response = await _client.Beta.Messages.Create(new MessageCreateParams
-            {
-                Model = _opt.Model,
-                MaxTokens = 8000,
-                Betas = [FallbackBeta],
-                Fallbacks = new Default(),
-                System = "You write assessment items for an applied informatics course. Output only data in the requested format.",
-                OutputConfig = new BetaOutputConfig
-                {
-                    Effort = Effort.Medium,
-                    Format = new BetaJsonOutputFormat { Schema = DraftSchema },
-                },
-                Messages = [new BetaUserMessageParam { Content = prompt }],
-            }, ct);
-            sw.Stop();
+        var result = await _ai.CompleteAsync(new AiCompletionRequest(
+            "You write assessment items for an applied informatics course. Output only data in the requested format.",
+            prompt, MaxTokens: 8000, Effort: AiEffort.Medium, JsonSchema: DraftSchema), ct);
+        sw.Stop();
 
-            var (input, output) = Tokens(response);
-            if (response.StopReason == "refusal")
-            {
-                await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Error, null, topic.TopicId, input, output, sw, "Refused");
-                return new DraftResult { Message = "AI đã từ chối yêu cầu này. Hãy thử hướng dẫn khác." };
-            }
-
-            var drafts = ParseDrafts(TextOf(response), request.QuestionType);
-            await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Success, null, topic.TopicId, input, output, sw);
-            await _audit.LogAsync("AI question drafts generated", $"Topic #{topic.TopicId} {topic.Name}", $"{drafts.Count} draft(s)");
-            return drafts.Count == 0
-                ? new DraftResult { Message = "AI không trả về câu nháp dùng được. Vui lòng thử lại." }
-                : new DraftResult { Ok = true, Drafts = drafts };
-        }
-        catch (Exception ex) when (IsAiFailure(ex))
+        if (!result.IsOk)
         {
-            sw.Stop();
-            _logger.LogWarning(ex, "AI question draft request failed");
-            await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Error, null, topic.TopicId, 0, 0, sw, ex.GetType().Name);
-            return new DraftResult { Message = "Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau." };
+            await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Error, null, topic.TopicId,
+                result.InputTokens, result.OutputTokens, sw, $"{result.Status}: {result.Error}");
+            return new DraftResult
+            {
+                Message = result.Status == AiCompletionStatus.Refused
+                    ? "AI đã từ chối yêu cầu này. Hãy thử hướng dẫn khác."
+                    : FailureMessage(result.Status)
+            };
         }
+
+        var drafts = ParseDrafts(StripCodeFence(result.Text), request.QuestionType);
+        await LogAsync(instructorId, AIFeatures.QuestionDraft, AIRequestStatus.Success, null, topic.TopicId,
+            result.InputTokens, result.OutputTokens, sw);
+        await _audit.LogAsync("AI question drafts generated", $"Topic #{topic.TopicId} {topic.Name}", $"{drafts.Count} draft(s)");
+        return drafts.Count == 0
+            ? new DraftResult { Message = "AI không trả về câu nháp dùng được. Vui lòng thử lại." }
+            : new DraftResult { Ok = true, Drafts = drafts };
+    }
+
+    /// <summary>Some providers wrap JSON in ```json fences; remove them before parsing.</summary>
+    internal static string StripCodeFence(string text)
+    {
+        var t = text.Trim();
+        if (!t.StartsWith("```", StringComparison.Ordinal)) return t;
+        var firstNewLine = t.IndexOf('\n');
+        var lastFence = t.LastIndexOf("```", StringComparison.Ordinal);
+        return firstNewLine > 0 && lastFence > firstNewLine ? t[(firstNewLine + 1)..lastFence].Trim() : t;
     }
 
     private static readonly IReadOnlyDictionary<string, JsonElement> DraftSchema =
@@ -350,51 +353,27 @@ public class AIService : IAssistantService
             await LogAsync(userId, feature, AIRequestStatus.Fallback, question, error: "Input too long");
             return AssistantReply.Fallback(fallback, "Câu hỏi quá dài cho trợ lý AI; đang hiển thị gợi ý có sẵn.");
         }
-        if (_client is null)
+        if (!_ai.IsConfigured)
         {
             await LogAsync(userId, feature, AIRequestStatus.Fallback, question, error: "AI not configured");
             return AssistantReply.Fallback(fallback, "Trợ lý AI chưa được cấu hình; đang hiển thị gợi ý có sẵn.");
         }
 
         var sw = Stopwatch.StartNew();
-        try
-        {
-            var response = await _client.Beta.Messages.Create(new MessageCreateParams
-            {
-                Model = _opt.Model,
-                MaxTokens = 2000,
-                Betas = [FallbackBeta],
-                Fallbacks = new Default(),
-                System = TutorSystemPrompt,
-                OutputConfig = new BetaOutputConfig { Effort = Effort.Low },
-                Messages = [new BetaUserMessageParam { Content = prompt }],
-            }, ct);
-            sw.Stop();
+        var result = await _ai.CompleteAsync(new AiCompletionRequest(TutorSystemPrompt, prompt, MaxTokens: 2000, Effort: AiEffort.Low), ct);
+        sw.Stop();
 
-            var (input, output) = Tokens(response);
-            var text = TextOf(response).Trim();
-            if (response.StopReason == "refusal" || string.IsNullOrWhiteSpace(text))
-            {
-                await LogAsync(userId, feature, AIRequestStatus.Fallback, question, null, input, output, sw,
-                    response.StopReason == "refusal" ? "Refused" : "Empty answer");
-                return AssistantReply.Fallback(fallback, "AI không trả lời được câu này; đang hiển thị gợi ý có sẵn.");
-            }
-
-            await LogAsync(userId, feature, AIRequestStatus.Success, question, null, input, output, sw);
-            return AssistantReply.Ai(text);
-        }
-        catch (Exception ex) when (IsAiFailure(ex))
+        if (!result.IsOk)
         {
-            sw.Stop();
-            _logger.LogWarning(ex, "AI {Feature} request failed", feature);
-            await LogAsync(userId, feature, AIRequestStatus.Fallback, question, null, 0, 0, sw, ex.GetType().Name);
-            return AssistantReply.Fallback(fallback, "Dịch vụ AI tạm thời không khả dụng; đang hiển thị gợi ý có sẵn.");
+            _logger.LogInformation("AI {Feature} fell back to the rule-based answer: {Status}", feature, result.Status);
+            await LogAsync(userId, feature, AIRequestStatus.Fallback, question, null, result.InputTokens, result.OutputTokens, sw,
+                $"{result.Status}: {result.Error}");
+            return AssistantReply.Fallback(fallback, FailureMessage(result.Status) + " Đang hiển thị gợi ý có sẵn.");
         }
+
+        await LogAsync(userId, feature, AIRequestStatus.Success, question, null, result.InputTokens, result.OutputTokens, sw);
+        return AssistantReply.Ai(result.Text);
     }
-
-    private static bool IsAiFailure(Exception ex) =>
-        ex is AnthropicApiException or HttpRequestException or TaskCanceledException or JsonException
-            or InvalidOperationException;
 
     private async Task<AssistantReply?> CheckRateLimitAsync(string userId, string feature, int? questionId, int? topicId,
         CancellationToken ct)
@@ -424,7 +403,7 @@ public class AIService : IAssistantService
             UserId = userId,
             Feature = feature,
             Status = status,
-            Model = _client is null ? null : _opt.Model,
+            Model = _ai.IsConfigured ? Truncate($"{_ai.Name}/{_ai.Model}", 80) : null,
             QuestionId = question?.QuestionId,
             TopicId = question?.TopicId ?? topicId,
             InputTokens = (int)Math.Min(int.MaxValue, input),
@@ -470,21 +449,15 @@ public class AIService : IAssistantService
     {
         var correct = q.AnswerOptions.Where(o => o.IsCorrect).OrderBy(o => o.DisplayOrder).ToList();
         var sb = new StringBuilder();
-        sb.Append("Correct answer: ").Append(string.Join("; ", correct.Select(o => $"{Letter(q, o)}. {o.Content}"))).Append('.');
+        sb.Append("Đáp án đúng: ").Append(string.Join("; ", correct.Select(o => $"{Letter(q, o)}. {o.Content}"))).Append('.');
         var wrong = selected.Where(o => !o.IsCorrect).ToList();
         if (wrong.Count > 0)
         {
-            sb.Append(" Your choice ").Append(string.Join(", ", wrong.Select(o => Letter(q, o)))).Append(" is not correct.");
+            sb.Append(" Lựa chọn ").Append(string.Join(", ", wrong.Select(o => Letter(q, o)))).Append(" của bạn chưa đúng.");
         }
         sb.Append(' ').Append(string.IsNullOrWhiteSpace(q.Explanation) ? "Câu hỏi này chưa có lời giải thích." : q.Explanation);
         return sb.ToString();
     }
-
-    private static string TextOf(BetaMessage response) =>
-        string.Concat(response.Content.Select(b => b.TryPickText(out var t) ? t.Text : string.Empty));
-
-    private static (long Input, long Output) Tokens(BetaMessage response) =>
-        (response.Usage.InputTokens, response.Usage.OutputTokens);
 
     private static string? Truncate(string? value, int max) =>
         value is null ? null : value.Length <= max ? value : value[..max];

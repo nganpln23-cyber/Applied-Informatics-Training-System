@@ -72,7 +72,7 @@
                 <a class="feature-card fc-word" asp-controller="Practice" asp-action="Index">
                     <div class="feature-icon">@UiIcons.Get("target")</div>
                     <h3>Luyện tập</h3>
-                    <p>Chọn học phần và chủ đề, trả lời câu hỏi và xem ngay đáp án đúng kèm giải thích.</p>
+                    <p>Chọn môn học và chủ đề, trả lời câu hỏi và xem ngay đáp án đúng kèm giải thích.</p>
                     <span class="more">Bắt đầu luyện tập @UiIcons.Get("arrow-right")</span>
                 </a>
             </div>
@@ -107,7 +107,7 @@
 <section class="section pt-0">
     <div class="container">
         <div class="stat-strip">
-            <div class="stat"><strong data-count="@Model.Modules">@Model.Modules</strong><span>Học phần</span></div>
+            <div class="stat"><strong data-count="@Model.Modules">@Model.Modules</strong><span>Môn học</span></div>
             <div class="stat"><strong data-count="@Model.Topics">@Model.Topics</strong><span>Chủ đề</span></div>
             <div class="stat"><strong data-count="@Model.Questions">@Model.Questions</strong><span>Câu hỏi đã xuất bản</span></div>
             <div class="stat"><strong data-count="@Model.PracticalTasks">@Model.PracticalTasks</strong><span>Bài thực hành</span></div>
@@ -129,7 +129,7 @@
         <div class="role-panel active" data-tab-panel="learner">
             <div>
                 <ul class="check-list">
-                    <li>@UiIcons.Get("check") Luyện tập theo học phần, chủ đề và nhận phản hồi ngay</li>
+                    <li>@UiIcons.Get("check") Luyện tập theo môn học, chủ đề và nhận phản hồi ngay</li>
                     <li>@UiIcons.Get("check") Làm bài thi có giới hạn thời gian và xem lại từng câu</li>
                     <li>@UiIcons.Get("check") Nộp bài thực hành Office và đọc nhận xét của giảng viên</li>
                     <li>@UiIcons.Get("check") Theo dõi độ chính xác và nhận gợi ý luyện tập</li>
@@ -153,7 +153,7 @@
             <div>
                 <ul class="check-list">
                     <li>@UiIcons.Get("check") Quản lý tài khoản, vai trò và khoá tài khoản</li>
-                    <li>@UiIcons.Get("check") Sắp xếp học phần và chủ đề</li>
+                    <li>@UiIcons.Get("check") Sắp xếp môn học và chủ đề</li>
                     <li>@UiIcons.Get("check") Giám sát đề thi và ngân hàng câu hỏi</li>
                     <li>@UiIcons.Get("check") Xem nhật ký hệ thống và mức sử dụng AI</li>
                 </ul>

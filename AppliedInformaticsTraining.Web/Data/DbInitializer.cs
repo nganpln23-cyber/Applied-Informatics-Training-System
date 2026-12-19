@@ -40,6 +40,7 @@ public static class DbInitializer
         {
             await SeedDemoDataAsync(db, userManager, config, logger);
             await ExamDemoSeeder.SeedAsync(db, userManager, logger); // Member 3: demo questions + mock exam
+            await ClassDemoSeeder.SeedAsync(db, userManager, config, logger); // demo classes, learners, timetable
         }
     }
 
@@ -135,7 +136,7 @@ public static class DbInitializer
         await db.SaveChangesAsync();
     }
 
-    private static async Task EnsureDemoUserAsync(UserManager<ApplicationUser> userManager, string userName, string email,
+    internal static async Task EnsureDemoUserAsync(UserManager<ApplicationUser> userManager, string userName, string email,
         string fullName, string password, string role, ILogger logger)
     {
         if (await userManager.FindByNameAsync(userName) is not null)

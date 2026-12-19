@@ -28,9 +28,9 @@
 
 <form method="get" class="panel filter-bar row g-2 align-items-end">
     <div class="col-md-3">
-        <label class="form-label small" for="ModuleId">Học phần</label>
+        <label class="form-label small" for="ModuleId">Môn học</label>
         <select class="form-select" id="ModuleId" name="ModuleId" asp-items="Model.Modules" onchange="this.form.TopicId.value='';this.form.submit()">
-            <option value="">Tất cả học phần</option>
+            <option value="">Tất cả môn học</option>
         </select>
     </div>
     <div class="col-md-3">

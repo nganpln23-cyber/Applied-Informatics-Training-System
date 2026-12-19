@@ -1,0 +1,54 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model ExamAssignViewModel
+@{
+    ViewData["Title"] = "Giao soạn đề";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi", WarnUnsaved: true);
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>Giao soạn đề</h2>
+        <p>Giao cho một giảng viên soạn đề. Giảng viên soạn nội dung rồi gửi duyệt; quản trị viên (hoặc giảng viên được giao duyệt thay) duyệt, sau đó quản trị viên phát hành cho lớp.</p>
+    </div>
+</div>
+
+<div class="panel form-card">
+    <form asp-action="Assign" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" maxlength="200" placeholder="VD: Kiểm tra giữa kỳ Word - Khoá 02" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DueDate" class="form-label"></label>
+                <input asp-for="DueDate" type="date" class="form-control" />
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AssignedToId" class="form-label"></label>
+                <select asp-for="AssignedToId" asp-items="Model.Instructors" class="form-select"><option value="">-- Chọn giảng viên --</option></select>
+                <span asp-validation-for="AssignedToId" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2" maxlength="2000"></textarea>
+            </div>
+            <div class="col-12">
+                <label asp-for="Note" class="form-label"></label>
+                <textarea asp-for="Note" class="form-control" rows="3" maxlength="1000" placeholder="VD: 30 câu, tập trung chủ đề định dạng văn bản và bảng biểu"></textarea>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Giao soạn đề</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

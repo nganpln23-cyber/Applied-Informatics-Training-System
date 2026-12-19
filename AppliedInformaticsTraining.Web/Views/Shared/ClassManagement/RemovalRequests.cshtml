@@ -1,0 +1,75 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model RemovalRequestIndexViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Đề xuất xoá học viên";
+    var pager = new PagerModel(Model.Requests, new Dictionary<string, string?> { ["status"] = Model.Status?.ToString() ?? "all" });
+}
+
+<div class="page-header">
+    <div>
+        <h2>Đề xuất xoá học viên</h2>
+        <p>Giảng viên không được xoá học viên. Họ gửi đề xuất kèm lý do; duyệt thì học viên bị xoá mềm khỏi lớp (dữ liệu vẫn giữ, có ghi nhật ký).</p>
+    </div>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div>
+            <label for="status">Trạng thái</label>
+            <select id="status" name="status" class="form-select">
+                <option value="all" selected="@(Model.Status is null)">Tất cả</option>
+                <option value="@RequestStatus.Pending" selected="@(Model.Status == RequestStatus.Pending)">Chờ duyệt</option>
+                <option value="@RequestStatus.Approved" selected="@(Model.Status == RequestStatus.Approved)">Đã duyệt</option>
+                <option value="@RequestStatus.Rejected" selected="@(Model.Status == RequestStatus.Rejected)">Bị từ chối</option>
+            </select>
+        </div>
+        <div><button type="submit" class="btn btn-primary">Lọc</button></div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Requests.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">📭</div>Không có đề xuất nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Lớp</th><th>Học viên</th><th>Giảng viên đề xuất</th><th>Lý do</th><th>Trạng thái</th><th style="min-width:300px">Xử lý</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Requests.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Classes" asp-action="Details" asp-route-id="@r.ClassId">@r.ClassCode</a></td>
+                        <td>@r.LearnerName <div class="text-muted small">@r.LearnerUserName</div></td>
+                        <td>@r.RequestedByName <div class="text-muted small">@r.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div></td>
+                        <td>@r.Reason</td>
+                        <td>
+                            @StatusBadges.Request(r.Status)
+                            @if (r.ReviewedAt is not null)
+                            {
+                                <div class="text-muted small">@r.ReviewedByName · @r.ReviewedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                            }
+                            @if (!string.IsNullOrEmpty(r.ReviewNote)) { <div class="small">@r.ReviewNote</div> }
+                        </td>
+                        <td>
+                            @if (r.Status == RequestStatus.Pending)
+                            {
+                                <form asp-action="Review" asp-route-id="@r.RequestId" method="post" class="d-flex flex-wrap gap-1">
+                                    <input name="note" class="form-control form-control-sm" placeholder="Ghi chú (bắt buộc khi từ chối)" maxlength="500" />
+                                    <button type="submit" name="approve" value="true" class="btn btn-sm btn-outline-danger"
+                                            data-confirm-click="Duyệt và xoá @r.LearnerName khỏi lớp @r.ClassCode?">Duyệt xoá</button>
+                                    <button type="submit" name="approve" value="false" class="btn btn-sm btn-outline-secondary">Từ chối</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>

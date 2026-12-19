@@ -79,7 +79,7 @@ public class ExaminationService(
 
     public async Task<(OperationResult Result, int AttemptId)> StartAsync(int examId, string learnerId, CancellationToken ct = default)
     {
-        var exam = await db.Exams.AsNoTracking().Include(e => e.Rules)
+        var exam = await db.Exams.AsNoTracking().Include(e => e.Rules).Include(e => e.Questions)
             .FirstOrDefaultAsync(e => e.ExamId == examId && e.IsPublished, ct);
         if (exam is null)
         {

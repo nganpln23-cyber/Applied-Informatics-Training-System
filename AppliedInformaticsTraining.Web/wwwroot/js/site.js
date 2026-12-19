@@ -10,6 +10,35 @@
         var message = e.target.getAttribute && e.target.getAttribute('data-confirm');
         if (message && !window.confirm(message)) {
             e.preventDefault();
+            return;
+        }
+        // A submitted form is saved: the "Quay lại" warning below no longer applies.
+        if ((e.target.method || '').toLowerCase() === 'post') { unsaved = false; }
+    });
+
+    // <button data-confirm-click="..."> asks before that one button submits (for forms with several buttons).
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-confirm-click]') : null;
+        if (btn && !window.confirm(btn.getAttribute('data-confirm-click'))) {
+            e.preventDefault();
+        }
+    });
+
+    // ---- "Quay lại" with unsaved changes (Views/Shared/_NavButtons.cshtml, WarnUnsaved = true) ----
+    // Typing in a POST form marks the page as unsaved. A page may also provide window.aitHasUnsaved()
+    // (the exam page does) to decide itself.
+    var unsaved = false;
+    document.addEventListener('input', function (e) {
+        var form = e.target.form;
+        if (form && (form.method || '').toLowerCase() === 'post') { unsaved = true; }
+    });
+    document.addEventListener('click', function (e) {
+        var link = e.target.closest ? e.target.closest('[data-warn-unsaved="true"]') : null;
+        if (!link) { return; }
+        var hasUnsaved = typeof window.aitHasUnsaved === 'function' ? window.aitHasUnsaved() : unsaved;
+        if (hasUnsaved && !window.confirm(link.getAttribute('data-warn-message') ||
+            'Bạn có thay đổi chưa lưu. Rời trang này thì các thay đổi sẽ mất. Vẫn quay lại?')) {
+            e.preventDefault();
         }
     });
 

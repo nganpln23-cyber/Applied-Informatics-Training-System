@@ -1,6 +1,6 @@
 ﻿@model ModuleIndexViewModel
 @{
-    ViewData["Title"] = "Học phần";
+    ViewData["Title"] = "Môn học";
     var f = Model.Filter;
     var pager = new PagerModel(Model.Modules, new Dictionary<string, string?>
     {
@@ -10,15 +10,15 @@
 }
 
 <div class="page-header">
-    <div><h2>Học phần</h2><p>Học phần nhóm các chủ đề liên quan (ví dụ: Soạn thảo văn bản).</p></div>
-    <a class="btn btn-primary" asp-action="Create">+ Thêm học phần</a>
+    <div><h2>Môn học</h2><p>Môn học nhóm các chủ đề liên quan (ví dụ: Soạn thảo văn bản).</p></div>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm môn học</a>
 </div>
 
 <div class="panel">
     <form method="get" class="filter-bar">
         <div class="grow">
             <label for="Search">Tìm kiếm</label>
-            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Tên hoặc mô tả học phần" />
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Tên hoặc mô tả môn học" />
         </div>
         <div>
             <label for="Status">Trạng thái</label>
@@ -38,13 +38,13 @@
 <div class="panel flush">
     @if (Model.Modules.Items.Count == 0)
     {
-        <div class="empty-state"><div class="icon">📚</div>Không tìm thấy học phần nào. <a asp-action="Create">Tạo học phần đầu tiên</a>.</div>
+        <div class="empty-state"><div class="icon">📚</div>Không tìm thấy môn học nào. <a asp-action="Create">Tạo môn học đầu tiên</a>.</div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table table-ait">
-                <thead><tr><th>Học phần</th><th>Chủ đề</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+                <thead><tr><th>Môn học</th><th>Chủ đề</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
                 <tbody>
                 @foreach (var m in Model.Modules.Items)
                 {

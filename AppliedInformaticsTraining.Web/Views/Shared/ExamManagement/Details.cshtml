@@ -1,0 +1,240 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model ExamDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var can = Model.Can;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi");
+    var hasActions = can.CanEdit || can.CanSubmit || can.CanWithdraw || can.CanReopen || can.CanDelete;
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Title @StatusBadges.Exam(Model.Status)</h2>
+        <p>
+            Tạo bởi <strong>@Model.CreatedBy</strong> ngày @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")
+            @if (Model.AssignedTo is not null) { <span>· giao cho <strong>@Model.AssignedTo</strong> soạn</span> }
+            @if (Model.Reviewer is not null) { <span>· người duyệt thay: <strong>@Model.Reviewer</strong></span> }
+        </p>
+    </div>
+</div>
+
+@if (Model.Status == ExamStatus.Rejected && Model.RejectReason is not null)
+{
+    <div class="flash flash-error" role="alert">⚠ <span><strong>Bị từ chối</strong>@(Model.ReviewedBy is null ? "" : $" bởi {Model.ReviewedBy}"): @Model.RejectReason. Hãy sửa đề rồi gửi duyệt lại.</span></div>
+}
+@if (can.ReviewBlockedReason is not null && Model.Status == ExamStatus.PendingReview)
+{
+    <div class="flash flash-info" role="status">ℹ <span>@can.ReviewBlockedReason</span></div>
+}
+@if (Model.AssignmentNote is not null || Model.DueDate is not null)
+{
+    <div class="panel">
+        <div class="panel-title">Yêu cầu soạn đề</div>
+        @if (Model.AssignmentNote is not null) { <p class="mb-1">@Model.AssignmentNote</p> }
+        @if (Model.DueDate is { } due) { <div class="small @(due.Date < DateTime.Today && Model.Status is ExamStatus.Draft or ExamStatus.Rejected ? "text-danger" : "text-muted")">Hạn nộp đề: @due.ToString("dd/MM/yyyy")</div> }
+    </div>
+}
+
+@if (hasActions)
+{
+    <div class="panel d-flex flex-wrap gap-2 align-items-center">
+        @if (can.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.ExamId" class="btn btn-outline-primary">Sửa đề</a>
+        }
+        @if (can.CanSubmit)
+        {
+            <form asp-action="Submit" asp-route-id="@Model.ExamId" method="post" data-confirm="Gửi đề này đi duyệt? Trong lúc chờ duyệt sẽ không sửa được.">
+                <button type="submit" class="btn btn-primary">@(Model.Status == ExamStatus.Rejected ? "Gửi duyệt lại" : "Gửi duyệt")</button>
+            </form>
+        }
+        @if (can.CanWithdraw)
+        {
+            <form asp-action="Withdraw" asp-route-id="@Model.ExamId" method="post" data-confirm="Rút đề về nháp để sửa tiếp?">
+                <button type="submit" class="btn btn-outline-secondary">Rút lại</button>
+            </form>
+        }
+        @if (can.CanReopen)
+        {
+            <form asp-action="Reopen" asp-route-id="@Model.ExamId" method="post" data-confirm="Mở lại đề để sửa? Đề sẽ về Nháp và phải được duyệt lại.">
+                <button type="submit" class="btn btn-outline-secondary">Mở lại để sửa</button>
+            </form>
+        }
+        @if (can.CanDelete)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.ExamId" method="post" class="ms-auto" data-confirm="Xoá đề thi này? Không thể hoàn tác.">
+                <button type="submit" class="btn btn-outline-danger">Xoá đề</button>
+            </form>
+        }
+    </div>
+}
+
+@if (can.CanReview)
+{
+    <div class="panel">
+        <div class="panel-title">Duyệt đề</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <form asp-action="Approve" asp-route-id="@Model.ExamId" method="post" data-confirm="Duyệt đề thi này?">
+                    <label for="note" class="form-label">Nhận xét (không bắt buộc)</label>
+                    <input id="note" name="note" class="form-control mb-2" maxlength="1000" />
+                    <button type="submit" class="btn btn-success">Duyệt</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form asp-action="Reject" asp-route-id="@Model.ExamId" method="post">
+                    <label for="reason" class="form-label">Lý do từ chối (bắt buộc)</label>
+                    <textarea id="reason" name="reason" class="form-control mb-2" rows="2" required minlength="5" maxlength="1000"></textarea>
+                    <button type="submit" class="btn btn-outline-danger">Từ chối</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.IsAdmin && (can.CanAssignReviewer || can.CanPublish || can.CanUnpublish))
+{
+    <div class="panel">
+        <div class="panel-title">Quản trị viên</div>
+        <div class="row g-4">
+            @if (can.CanAssignReviewer)
+            {
+                <div class="col-lg-5">
+                    <form asp-action="AssignReviewer" asp-route-id="@Model.ExamId" method="post">
+                        <label for="reviewerId" class="form-label">Giao giảng viên duyệt thay</label>
+                        <select id="reviewerId" name="reviewerId" class="form-select mb-2">
+                            <option value="">— Quản trị viên tự duyệt —</option>
+                            @foreach (var r in Model.ReviewerOptions)
+                            {
+                                <option value="@r.Value" selected="@(r.Value == Model.ReviewerId)">@r.Text</option>
+                            }
+                        </select>
+                        <div class="form-hint mb-2">Không hiện người tạo / soạn đề: họ không được tự duyệt.</div>
+                        <button type="submit" class="btn btn-outline-primary">Lưu người duyệt</button>
+                    </form>
+                </div>
+            }
+            @if (can.CanPublish)
+            {
+                <div class="col-lg-7">
+                    <form asp-action="Publish" asp-route-id="@Model.ExamId" method="post">
+                        <label class="form-label">@(Model.Status == ExamStatus.Published ? "Lớp được phát hành (có thể đổi)" : "Phát hành cho lớp")</label>
+                        @if (Model.ClassOptions.Count == 0)
+                        {
+                            <div class="text-muted small mb-2">Chưa có lớp học nào. Hãy tạo lớp trước.</div>
+                        }
+                        <div class="d-flex flex-wrap gap-3 mb-2">
+                            @foreach (var c in Model.ClassOptions)
+                            {
+                                <label class="form-check" title="@c.Name">
+                                    <input class="form-check-input" type="checkbox" name="classIds" value="@c.ClassId" checked="@c.Selected"
+                                           disabled="@(c.IsLocked && !c.Selected)" />
+                                    <span class="form-check-label">@c.Code @if (c.IsLocked) { <span class="badge-soft badge-locked">đã khoá</span> }</span>
+                                </label>
+                            }
+                        </div>
+                        <button type="submit" class="btn btn-primary">@(Model.Status == ExamStatus.Published ? "Cập nhật lớp" : "Phát hành")</button>
+                    </form>
+                    @if (can.CanUnpublish)
+                    {
+                        <form asp-action="Unpublish" asp-route-id="@Model.ExamId" method="post" class="mt-2"
+                              data-confirm="Gỡ phát hành? Học viên sẽ không vào thi được nữa; kết quả cũ vẫn giữ.">
+                            <button type="submit" class="btn btn-outline-warning">Gỡ phát hành</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <div class="panel-title">Thông tin đề</div>
+            <dl class="row mb-0 small">
+                <dt class="col-6">Cách chọn câu hỏi</dt><dd class="col-6">@Model.SelectionMode.ToDisplay()</dd>
+                <dt class="col-6">Số câu</dt><dd class="col-6">@Model.QuestionCount</dd>
+                <dt class="col-6">Thời lượng</dt><dd class="col-6">@Model.DurationMinutes phút</dd>
+                <dt class="col-6">Điểm đạt</dt><dd class="col-6">@Model.PassScore.ToString("0.#")%</dd>
+                <dt class="col-6">Số lượt tối đa</dt><dd class="col-6">@(Model.MaxAttempts?.ToString() ?? "Không giới hạn")</dd>
+                <dt class="col-6">Lượt đã làm</dt><dd class="col-6"><a asp-action="Attempts" asp-route-id="@Model.ExamId">@Model.AttemptCount</a></dd>
+                <dt class="col-6">Tệp đề</dt>
+                <dd class="col-6">
+                    @if (Model.AttachmentName is not null)
+                    {
+                        <a asp-action="Attachment" asp-route-id="@Model.ExamId">@UiIcons.Get("download") @Model.AttachmentName</a>
+                    }
+                    else { <span class="text-muted">Không có</span> }
+                </dd>
+                @if (Model.SubmittedAt is { } s) { <dt class="col-6">Gửi duyệt lúc</dt><dd class="col-6">@s.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd> }
+                @if (Model.ReviewedBy is not null) { <dt class="col-6">Người duyệt</dt><dd class="col-6">@Model.ReviewedBy · @Model.ReviewedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd> }
+                @if (Model.PublishedAt is { } p) { <dt class="col-6">Phát hành lúc</dt><dd class="col-6">@p.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd> }
+                <dt class="col-6">Lớp</dt><dd class="col-6">@(Model.PublishedClasses.Count == 0 ? "Chưa có" : string.Join(", ", Model.PublishedClasses))</dd>
+            </dl>
+            @if (!string.IsNullOrEmpty(Model.Description)) { <p class="small mt-2 mb-0">@Model.Description</p> }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel flush h-100">
+            <div class="panel-title px-3 pt-3">Nội dung đề</div>
+            @if (Model.SelectionMode == ExamSelectionMode.Manual)
+            {
+                @if (Model.Questions.Count == 0) { <div class="empty-state">Chưa chọn câu hỏi nào.</div> }
+                else
+                {
+                    <div class="table-responsive" style="max-height:420px">
+                        <table class="table table-ait mb-0 small">
+                            <thead><tr><th>#</th><th>Câu hỏi</th><th>Chủ đề</th><th>Độ khó</th></tr></thead>
+                            <tbody>
+                            @foreach (var q in Model.Questions)
+                            {
+                                <tr><td>@q.Number</td><td>@q.Content</td><td>@q.TopicName</td><td>@q.Difficulty.ToDisplay()</td></tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+            else
+            {
+                @if (Model.Rules.Count == 0) { <div class="empty-state">Chưa có ma trận đề. Người soạn cần thêm chủ đề và số câu.</div> }
+                else
+                {
+                    <table class="table table-ait mb-0 small">
+                        <thead><tr><th>Chủ đề</th><th>Độ khó</th><th>Số câu (ngẫu nhiên)</th></tr></thead>
+                        <tbody>
+                        @foreach (var r in Model.Rules)
+                        {
+                            <tr><td>@r.TopicName</td><td>@(r.Difficulty?.ToDisplay() ?? "Bất kỳ")</td><td>@r.QuestionCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="panel flush mt-3">
+    <div class="panel-title px-3 pt-3">@UiIcons.Get("history") Lịch sử duyệt đề</div>
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 small align-middle">
+            <thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Người thực hiện</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+            @foreach (var h in Model.History)
+            {
+                <tr>
+                    <td class="text-nowrap">@h.At.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@h.Action.ToDisplay()@if (h.TargetUser is not null) { <span> → <strong>@h.TargetUser</strong></span> }</td>
+                    <td>@h.Actor</td>
+                    <td class="text-nowrap">@if (h.FromStatus != h.ToStatus) { @StatusBadges.Exam(h.FromStatus) <span>→</span> } @StatusBadges.Exam(h.ToStatus)</td>
+                    <td>@h.Note</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

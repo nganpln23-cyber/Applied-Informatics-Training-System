@@ -1,6 +1,6 @@
 ﻿@model ModuleDetailsViewModel
 @{
-    ViewData["Title"] = "Chi tiết học phần";
+    ViewData["Title"] = "Chi tiết môn học";
 }
 
 <div class="page-header">
@@ -10,7 +10,7 @@
     </div>
     <div class="d-flex gap-2">
         <a asp-controller="Topics" asp-action="Create" asp-route-moduleId="@Model.ModuleId" class="btn btn-primary">+ Thêm chủ đề</a>
-        <a asp-action="Edit" asp-route-id="@Model.ModuleId" class="btn btn-outline-primary">Sửa học phần</a>
+        <a asp-action="Edit" asp-route-id="@Model.ModuleId" class="btn btn-outline-primary">Sửa môn học</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
     </div>
 </div>
@@ -19,7 +19,7 @@
     <h3 class="panel-title">Chủ đề (@Model.Topics.Count)</h3>
     @if (Model.Topics.Count == 0)
     {
-        <div class="empty-state">Học phần này chưa có chủ đề.</div>
+        <div class="empty-state">Môn học này chưa có chủ đề.</div>
     }
     else
     {

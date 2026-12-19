@@ -1,0 +1,56 @@
+@* Exam list shared by Index (my / all exams) and Reviews (waiting for my review). *@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model PaginatedList<ExamListItemViewModel>
+@{
+    var isAdmin = ViewData["IsAdmin"] as bool? == true;
+    var empty = ViewData["EmptyText"] as string ?? "Chưa có đề thi nào.";
+}
+<div class="panel flush">
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle">
+            <thead>
+                <tr><th>Đề thi</th><th>Câu hỏi</th><th>Thời lượng</th><th>Lượt làm</th><th>Trạng thái</th><th>Người soạn</th><th style="width:170px">Thao tác</th></tr>
+            </thead>
+            <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7"><div class="empty-state">@empty</div></td></tr>
+            }
+            @foreach (var e in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        <a asp-action="Details" asp-route-id="@e.ExamId" class="text-decoration-none">@e.Title</a>
+                        <div class="small text-muted fw-normal">
+                            @e.SelectionMode.ToDisplay() · tạo ngày @e.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")
+                            @if (e.HasAttachment) { <span> · có tệp đề</span> }
+                            @if (e.DueDate is { } due && e.Status is ExamStatus.Draft or ExamStatus.Rejected)
+                            {
+                                <span class="@(due.Date < DateTime.Today ? "text-danger" : null)"> · hạn nộp @due.ToString("dd/MM/yyyy")</span>
+                            }
+                        </div>
+                    </td>
+                    <td>@e.QuestionCount</td>
+                    <td>@e.DurationMinutes phút</td>
+                    <td><a asp-action="Attempts" asp-route-id="@e.ExamId">@e.AttemptCount</a></td>
+                    <td>@StatusBadges.Exam(e.Status)</td>
+                    <td>
+                        @(e.AssignedTo ?? e.CreatedBy)
+                        @if (e.AssignedTo is not null) { <div class="small text-muted">được giao bởi @e.CreatedBy</div> }
+                        @if (e.Reviewer is not null) { <div class="small text-muted">người duyệt thay: @e.Reviewer</div> }
+                    </td>
+                    <td>
+                        <div class="row-actions d-flex flex-wrap gap-1">
+                            <a asp-action="Details" asp-route-id="@e.ExamId" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                            @if (e.Status is ExamStatus.Draft or ExamStatus.Rejected)
+                            {
+                                <a asp-action="Edit" asp-route-id="@e.ExamId" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

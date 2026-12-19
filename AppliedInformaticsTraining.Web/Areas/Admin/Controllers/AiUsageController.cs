@@ -10,7 +10,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Admin.Controllers;
 /// <summary>AI usage log (Member 5): who used the assistant, tokens, fallbacks and rate-limit hits.</summary>
 [Area("Admin")]
 [Authorize(Roles = AppRoles.Admin)]
-public class AiUsageController(IAssistantService assistant, IOptions<AIOptions> options) : Controller
+public class AiUsageController(IAssistantService assistant, IAiTextProvider provider, IOptions<AIOptions> options) : Controller
 {
     public async Task<IActionResult> Index([FromQuery] AIUsageFilter filter, CancellationToken ct) =>
         View(new AIUsageIndexViewModel
@@ -19,7 +19,7 @@ public class AiUsageController(IAssistantService assistant, IOptions<AIOptions> 
             Summary = await assistant.GetUsageSummaryAsync(ct),
             Logs = await assistant.GetUsageAsync(filter, 20, ct),
             AiConfigured = assistant.IsConfigured,
-            Model = options.Value.Model,
+            Model = $"{provider.Name} · {provider.Model}",
             MaxRequestsPerHour = options.Value.MaxRequestsPerHour
         });
 }

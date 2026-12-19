@@ -114,7 +114,11 @@ public static class ExamDemoSeeder
             QuestionCount = rules.Sum(r => r.QuestionCount),
             IsPublished = true,
             CreatedById = author.Id,
-            Rules = rules
+            Rules = rules,
+            Status = ExamStatus.Published,
+            PublishedById = author.Id,
+            PublishedAt = DateTime.UtcNow,
+            History = [new ExamReviewHistory { Action = ExamReviewAction.Published, FromStatus = ExamStatus.Draft, ToStatus = ExamStatus.Published, ActorId = author.Id, Note = "Dữ liệu demo" }]
         });
         await db.SaveChangesAsync();
         logger.LogInformation("Seeded the Member 3 demo exam.");

@@ -1,0 +1,105 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model ClassFormViewModel
+@{
+    var isEdit = Model.ClassId is not null;
+    ViewData["Title"] = isEdit ? "Sửa lớp học" : "Tạo lớp học";
+    var days = new (DayOfWeek Day, string Label)[]
+    {
+        (DayOfWeek.Monday, "Thứ 2"), (DayOfWeek.Tuesday, "Thứ 3"), (DayOfWeek.Wednesday, "Thứ 4"), (DayOfWeek.Thursday, "Thứ 5"),
+        (DayOfWeek.Friday, "Thứ 6"), (DayOfWeek.Saturday, "Thứ 7"), (DayOfWeek.Sunday, "Chủ nhật")
+    };
+}
+
+<div class="page-header">
+    <div><h2>@ViewData["Title"]</h2><p>Thời khoá biểu được tạo tự động theo các thứ học trong tuần, mặc định 15 buổi. Sau đó có thể sửa từng buổi.</p></div>
+</div>
+
+<div class="panel form-card">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.ClassId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" placeholder="VD: THVP-K01" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="VD: Tin học văn phòng - Khoá 01" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ModuleId" class="form-label"></label>
+                <select asp-for="ModuleId" asp-items="Model.Modules" class="form-select"><option value="0">-- Chọn môn học --</option></select>
+                <span asp-validation-for="ModuleId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="InstructorId" class="form-label"></label>
+                <select asp-for="InstructorId" asp-items="Model.Instructors" class="form-select"><option value="">-- Chọn giảng viên --</option></select>
+                <span asp-validation-for="InstructorId" class="text-danger"></span>
+                <div class="form-hint">Mỗi lớp có đúng một giảng viên phụ trách.</div>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EndDate" class="form-label"></label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+                <div class="form-hint">Hết ngày này, lớp tự khoá: học viên chỉ xem được, không nộp bài mới.</div>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SessionCount" class="form-label"></label>
+                <input asp-for="SessionCount" class="form-control" min="1" max="60" />
+                <span asp-validation-for="SessionCount" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Các thứ học trong tuần</label>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var d in days)
+                    {
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="StudyDays" value="@d.Day" checked="@Model.StudyDays.Contains(d.Day)" />
+                            <span class="form-check-label">@d.Label</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="StudyDays" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StartTime" class="form-label"></label>
+                <input asp-for="StartTime" type="time" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EndTime" class="form-label"></label>
+                <input asp-for="EndTime" type="time" class="form-control" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Room" class="form-label"></label>
+                <input asp-for="Room" class="form-control" placeholder="VD: P.A203" />
+            </div>
+            @if (isEdit)
+            {
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="RegenerateSessions" class="form-check-input" />
+                        <label asp-for="RegenerateSessions" class="form-check-label"></label>
+                        <div class="form-hint">Tạo lại toàn bộ buổi học theo ngày, thứ và giờ ở trên. Các chỉnh sửa từng buổi trước đó sẽ mất.</div>
+                        <span asp-validation-for="RegenerateSessions" class="text-danger"></span>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Lưu thay đổi" : "Tạo lớp học")</button>
+            <a asp-action="@(isEdit ? "Details" : "Index")" asp-route-id="@Model.ClassId" class="btn btn-outline-secondary">Huỷ</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <div>
-        <h2>Luyện tập theo học phần và chủ đề</h2>
+        <h2>Luyện tập theo môn học và chủ đề</h2>
         <p>Trả lời câu hỏi theo tốc độ của bạn. Mỗi câu được kiểm tra ngay và hiện giải thích. Kết quả luyện tập được tính vào tiến độ của chủ đề.</p>
     </div>
     <a class="btn btn-primary" href="/Practice?mode=review">
@@ -17,7 +17,7 @@
 
 @if (Model.Modules.Count == 0)
 {
-    <div class="panel"><div class="empty-state">Chưa có học phần nào.</div></div>
+    <div class="panel"><div class="empty-state">Chưa có môn học nào.</div></div>
 }
 
 @foreach (var m in Model.Modules)

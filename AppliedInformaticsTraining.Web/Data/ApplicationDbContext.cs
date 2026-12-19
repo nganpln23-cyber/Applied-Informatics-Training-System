@@ -34,6 +34,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PracticalSubmission> PracticalSubmissions => Set<PracticalSubmission>();
     public DbSet<SubmissionChecklistScore> SubmissionChecklistScores => Set<SubmissionChecklistScore>();
 
+    // Classes: subject -> classes, one instructor, enrolled learners, timetable, lock / soft delete.
+    public DbSet<CourseClass> Classes => Set<CourseClass>();
+    public DbSet<ClassEnrollment> ClassEnrollments => Set<ClassEnrollment>();
+    public DbSet<ClassSession> ClassSessions => Set<ClassSession>();
+    public DbSet<EnrollmentRemovalRequest> EnrollmentRemovalRequests => Set<EnrollmentRemovalRequest>();
+
+    // Exam approval workflow (B5)
+    public DbSet<ExamQuestion> ExamQuestions => Set<ExamQuestion>();
+    public DbSet<ExamClass> ExamClasses => Set<ExamClass>();
+    public DbSet<ExamReviewHistory> ExamReviewHistory => Set<ExamReviewHistory>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

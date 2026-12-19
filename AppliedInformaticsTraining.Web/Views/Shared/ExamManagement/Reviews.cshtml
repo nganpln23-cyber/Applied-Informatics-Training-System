@@ -1,0 +1,23 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Exams
+@model PaginatedList<ExamListItemViewModel>
+@{
+    ViewData["Title"] = "Đề cần duyệt";
+    var isAdmin = ViewData["IsAdmin"] as bool? == true;
+    ViewData["EmptyText"] = "Không có đề thi nào đang chờ bạn duyệt.";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi");
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>Đề cần duyệt</h2>
+        <p>@(isAdmin
+               ? "Mọi đề đang chờ duyệt, trừ đề do chính bạn tạo hoặc soạn. Có thể giao một giảng viên khác duyệt thay ở trang chi tiết đề."
+               : "Các đề quản trị viên giao cho bạn duyệt thay. Duyệt xong, quản trị viên sẽ phát hành cho lớp.")</p>
+    </div>
+</div>
+
+<partial name="~/Views/Shared/ExamManagement/_ExamTable.cshtml" model="Model" view-data="ViewData" />
+
+<partial name="_Pager" model='new PagerModel(Model, new Dictionary<string, string?>())' />

@@ -36,6 +36,16 @@ public interface IExamGenerationService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Manual selection mode: 1-200 distinct questions; when <paramref name="requireEligible"/> is true every question
+    /// must still be published, in an active topic, with at least two options and a correct one. Errors use "QuestionIds".
+    /// </summary>
+    Task<OperationResult> ValidateManualAsync(IReadOnlyCollection<int> questionIds, bool requireEligible = true,
+        CancellationToken ct = default);
+
+    /// <summary>Published, usable questions for the manual picker, grouped by module / topic.</summary>
+    Task<IReadOnlyList<ViewModels.Exams.QuestionPickItem>> GetPickableQuestionsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Picks random questions for every rule (specific difficulty first, then "any"), never the same question twice,
     /// then shuffles questions/options when the exam asks for it. Returns snapshots ready to be added to an attempt.
     /// </summary>

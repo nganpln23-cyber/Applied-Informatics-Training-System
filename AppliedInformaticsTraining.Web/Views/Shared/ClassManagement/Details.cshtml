@@ -1,0 +1,178 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model ClassDetailsViewModel
+@{
+    ViewData["Title"] = $"Lớp {Model.Code}";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách lớp");
+}
+
+<partial name="_NavButtons" model="nav" />
+
+<div class="page-header">
+    <div>
+        <h2>@Model.Code · @Model.Name @StatusBadges.ClassLock(Model.IsLocked, Model.LockMode, Model.LockReason)</h2>
+        <p>
+            Môn học <strong>@Model.ModuleName</strong> · Giảng viên <strong>@Model.InstructorName</strong> ·
+            @Model.StartDate.ToString("dd/MM/yyyy") – @Model.EndDate.ToString("dd/MM/yyyy") · @Model.SessionCount buổi
+        </p>
+        @if (!string.IsNullOrEmpty(Model.LockReason))
+        {
+            <p class="text-muted small mb-0">Ghi chú khoá / mở: @Model.LockReason</p>
+        }
+    </div>
+    @if (Model.IsAdmin)
+    {
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.ClassId">Sửa lớp</a>
+    }
+</div>
+
+@if (Model.IsAdmin)
+{
+    <div class="panel">
+        <div class="panel-title">@UiIcons.Get("lock") Khoá / mở lớp</div>
+        <p class="text-muted small">
+            Khoá lớp giữ nguyên điểm và bài nộp; học viên chỉ xem được, không nộp bài mới. Mặc định lớp tự khoá sau ngày kết thúc
+            (@Model.EndDate.ToString("dd/MM/yyyy")). Khoá / mở thủ công sẽ ghi đè quy tắc theo ngày.
+        </p>
+        <form asp-action="SetLock" asp-route-id="@Model.ClassId" method="post" class="filter-bar">
+            <div>
+                <label for="mode">Trạng thái</label>
+                <select id="mode" name="mode" class="form-select">
+                    <option value="@ClassLockMode.Auto" selected="@(Model.LockMode == ClassLockMode.Auto)">Tự động theo ngày kết thúc</option>
+                    <option value="@ClassLockMode.Locked" selected="@(Model.LockMode == ClassLockMode.Locked)">Khoá thủ công</option>
+                    <option value="@ClassLockMode.Unlocked" selected="@(Model.LockMode == ClassLockMode.Unlocked)">Mở thủ công</option>
+                </select>
+            </div>
+            <div class="grow">
+                <label for="reason">Ghi chú (không bắt buộc)</label>
+                <input id="reason" name="reason" class="form-control" maxlength="500" value="@Model.LockReason" />
+            </div>
+            <div><button type="submit" class="btn btn-primary">Cập nhật</button></div>
+        </form>
+    </div>
+}
+
+<div class="panel flush">
+    <div class="panel-title px-3 pt-3">@UiIcons.Get("users") Học viên (@Model.Learners.Count)</div>
+    @if (!Model.IsLocked)
+    {
+        <form asp-action="Enroll" asp-route-id="@Model.ClassId" method="post" class="filter-bar px-3">
+            <div class="grow">
+                <label for="userNames">Thêm học viên</label>
+                <textarea id="userNames" name="userNames" class="form-control" rows="2" required
+                          placeholder="Tên đăng nhập hoặc e-mail, mỗi người một dòng hoặc cách nhau bằng dấu phẩy"></textarea>
+            </div>
+            <div><button type="submit" class="btn btn-primary">Thêm vào lớp</button></div>
+        </form>
+    }
+    @if (Model.Learners.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">👥</div>Lớp chưa có học viên.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Học viên</th><th>Ngày vào lớp</th><th>Trạng thái</th><th style="min-width:340px">Thao tác</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.Learners)
+                {
+                    <tr>
+                        <td><div class="fw-semibold">@l.FullName</div><div class="text-muted small">@l.UserName · @l.Email</div></td>
+                        <td class="text-nowrap">@l.EnrolledAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @StatusBadges.EnrollmentLock(l.IsLocked, l.LockReason)
+                            @if (l.PendingRequestId is not null)
+                            {
+                                <span class="badge-soft badge-warn" title="@l.PendingReason">Đề xuất xoá: chờ duyệt</span>
+                            }
+                        </td>
+                        <td>
+                            @if (Model.IsAdmin)
+                            {
+                                <div class="row-actions">
+                                    <form asp-action="LockLearner" asp-route-id="@Model.ClassId" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="enrollmentId" value="@l.EnrollmentId" />
+                                        <input type="hidden" name="locked" value="@((!l.IsLocked).ToString().ToLowerInvariant())" />
+                                        @if (!l.IsLocked)
+                                        {
+                                            <input name="reason" class="form-control form-control-sm" placeholder="Lý do khoá" maxlength="500" />
+                                        }
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(l.IsLocked ? "Mở khoá" : "Khoá")</button>
+                                    </form>
+                                    <form asp-action="RemoveLearner" asp-route-id="@Model.ClassId" method="post" class="d-flex gap-1"
+                                          data-confirm="Xoá @l.FullName khỏi lớp @Model.Code? Chỉ dùng khi thêm nhầm. Thao tác được ghi nhật ký.">
+                                        <input type="hidden" name="enrollmentId" value="@l.EnrollmentId" />
+                                        <input name="reason" class="form-control form-control-sm" placeholder="Lý do xoá (bắt buộc)" required minlength="5" maxlength="500" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xoá</button>
+                                    </form>
+                                </div>
+                            }
+                            else if (l.PendingRequestId is null)
+                            {
+                                <form asp-action="RequestRemoval" asp-route-id="@Model.ClassId" method="post" class="d-flex gap-1"
+                                      data-confirm="Gửi đề xuất xoá @l.FullName khỏi lớp? Quản trị viên sẽ duyệt.">
+                                    <input type="hidden" name="enrollmentId" value="@l.EnrollmentId" />
+                                    <input name="reason" class="form-control form-control-sm" placeholder="Lý do (bắt buộc)" required minlength="5" maxlength="500" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Đề xuất xoá</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Đang chờ quản trị viên duyệt</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="panel flush">
+    <div class="panel-title px-3 pt-3">@UiIcons.Get("calendar") Thời khoá biểu</div>
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle">
+            <thead><tr><th>Buổi</th><th>Ngày</th><th>Giờ</th><th>Phòng</th><th>Nội dung</th>@if (Model.IsAdmin) { <th></th> }</tr></thead>
+            <tbody>
+            @foreach (var s in Model.Sessions)
+            {
+                <tr>
+                    <td>@s.SessionNumber</td>
+                    <td class="text-nowrap">@ViText.DayOfWeek(s.Date.DayOfWeek), @s.Date.ToString("dd/MM/yyyy")</td>
+                    <td class="text-nowrap">@s.StartTime.ToString("HH:mm") – @s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.Room</td>
+                    <td>@s.Content</td>
+                    @if (Model.IsAdmin)
+                    {
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="EditSession" asp-route-id="@s.SessionId">Sửa</a></td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Removed.Count > 0)
+{
+    <div class="panel flush">
+        <div class="panel-title px-3 pt-3">Lịch sử xoá học viên</div>
+        <div class="table-responsive">
+            <table class="table table-ait mb-0">
+                <thead><tr><th>Học viên</th><th>Thời điểm</th><th>Người xoá</th><th>Lý do</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Removed)
+                {
+                    <tr>
+                        <td>@r.FullName <span class="text-muted small">(@r.UserName)</span></td>
+                        <td class="text-nowrap">@r.DeletedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@r.DeletedByName</td>
+                        <td>@r.DeleteReason</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

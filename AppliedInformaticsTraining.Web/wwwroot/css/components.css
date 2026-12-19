@@ -338,6 +338,12 @@
     color: #b45309;
 }
 
+/* Exam "Đã phát hành": Office blue, so it reads differently from the green "Đã duyệt". */
+.badge-published {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
 /* ---------- Flash messages ---------- */
 .flash {
     border-radius: 10px;
@@ -591,4 +597,36 @@ body.auth {
 
 .input-validation-error {
     border-color: #dc3545;
+}
+
+/* ---------- Back / next navigation (Views/Shared/_NavButtons.cshtml) ----------
+   Same place and look on every page: "Quay lại" on the left, "Tiếp theo" on the right, icon + text. */
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-nav .ui-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.btn-nav-next {
+    margin-left: auto;
+}
+
+.nav-buttons.nav-buttons-bottom {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--ait-line, #dde7f3);
 }

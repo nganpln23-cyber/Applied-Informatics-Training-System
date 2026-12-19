@@ -1,0 +1,17 @@
+@* Shared back / next bar. Usage: <partial name="_NavButtons" model="new NavButtonsModel(Url.Action(...))" /> *@
+@model NavButtonsModel
+<nav class="nav-buttons" aria-label="Điều hướng trang">
+    @if (!string.IsNullOrEmpty(Model.BackUrl))
+    {
+        <a href="@Model.BackUrl" class="btn btn-outline-secondary btn-nav btn-nav-back" title="@Model.BackText"
+           data-warn-unsaved="@(Model.WarnUnsaved ? "true" : null)">
+            @UiIcons.Get("arrow-left")<span>@Model.BackText</span>
+        </a>
+    }
+    @if (!string.IsNullOrEmpty(Model.NextUrl))
+    {
+        <a href="@Model.NextUrl" class="btn btn-primary btn-nav btn-nav-next" title="@Model.NextText">
+            <span>@Model.NextText</span>@UiIcons.Get("arrow-right")
+        </a>
+    }
+</nav>

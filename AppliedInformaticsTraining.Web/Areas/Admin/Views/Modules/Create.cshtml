@@ -1,15 +1,15 @@
 ﻿@model ModuleFormViewModel
 @{
-    ViewData["Title"] = "Thêm học phần";
+    ViewData["Title"] = "Thêm môn học";
 }
 
-<div class="page-header"><div><h2>Tạo học phần</h2></div></div>
+<div class="page-header"><div><h2>Tạo môn học</h2></div></div>
 
 <div class="panel form-card">
     <form asp-action="Create" method="post">
         <partial name="_Form" model="Model" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Tạo học phần</button>
+            <button type="submit" class="btn btn-primary">Tạo môn học</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>

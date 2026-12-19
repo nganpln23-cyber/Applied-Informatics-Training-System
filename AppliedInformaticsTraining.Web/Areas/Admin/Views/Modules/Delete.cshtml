@@ -1,20 +1,20 @@
 ﻿@model ModuleDetailsViewModel
 @{
-    ViewData["Title"] = "Xoá học phần";
+    ViewData["Title"] = "Xoá môn học";
 }
 
-<div class="page-header"><div><h2>Xoá học phần</h2></div></div>
+<div class="page-header"><div><h2>Xoá môn học</h2></div></div>
 
 <div class="panel form-card">
     <div class="flash flash-error">⚠ <span>Bạn có chắc muốn xoá vĩnh viễn <strong>@Model.Name</strong>? Thao tác này không thể hoàn tác.</span></div>
     @if (Model.Topics.Count > 0)
     {
-        <div class="flash flash-info">ℹ <span>Học phần này còn @Model.Topics.Count chủ đề nên chưa thể xoá. Bạn có thể ngừng kích hoạt học phần thay vì xoá.</span></div>
+        <div class="flash flash-info">ℹ <span>Môn học này còn @Model.Topics.Count chủ đề nên chưa thể xoá. Bạn có thể ngừng kích hoạt môn học thay vì xoá.</span></div>
     }
     <form asp-action="Delete" method="post">
         <input type="hidden" name="id" value="@Model.ModuleId" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-danger" disabled="@(Model.Topics.Count > 0)">Xoá học phần</button>
+            <button type="submit" class="btn btn-danger" disabled="@(Model.Topics.Count > 0)">Xoá môn học</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
         </div>
     </form>

@@ -1,0 +1,47 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model SessionEditViewModel
+@{
+    ViewData["Title"] = $"Sửa buổi {Model.SessionNumber}";
+}
+
+<div class="page-header"><div><h2>@ViewData["Title"]</h2></div></div>
+
+<div class="panel form-card">
+    <form asp-action="EditSession" asp-route-id="@Model.SessionId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="ClassId" />
+        <input type="hidden" asp-for="SessionNumber" />
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" type="date" class="form-control" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StartTime" class="form-label"></label>
+                <input asp-for="StartTime" type="time" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EndTime" class="form-label"></label>
+                <input asp-for="EndTime" type="time" class="form-control" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Room" class="form-label"></label>
+                <input asp-for="Room" class="form-control" />
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Content" class="form-label"></label>
+                <input asp-for="Content" class="form-control" placeholder="VD: Định dạng văn bản trong Word" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a asp-action="Details" asp-route-id="@Model.ClassId" class="btn btn-outline-secondary">Huỷ</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -7,7 +7,7 @@
 <div class="page-header"><div><h2>Xoá chủ đề</h2></div></div>
 
 <div class="panel form-card">
-    <div class="flash flash-error">⚠ <span>Xoá vĩnh viễn chủ đề <strong>@Model.Name</strong> (học phần: @moduleName)? Chủ đề còn được câu hỏi hoặc bài thực hành sử dụng thì không thể xoá; hãy ngừng kích hoạt thay vì xoá.</span></div>
+    <div class="flash flash-error">⚠ <span>Xoá vĩnh viễn chủ đề <strong>@Model.Name</strong> (môn học: @moduleName)? Chủ đề còn được câu hỏi hoặc bài thực hành sử dụng thì không thể xoá; hãy ngừng kích hoạt thay vì xoá.</span></div>
     <form asp-action="Delete" method="post">
         <input type="hidden" name="id" value="@Model.TopicId" />
         <div class="form-actions">

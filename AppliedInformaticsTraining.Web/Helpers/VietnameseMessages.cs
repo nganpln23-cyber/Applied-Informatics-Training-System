@@ -125,7 +125,7 @@ public class VietnameseDisplayNameProvider : IDisplayMetadataProvider
         ["IsPublished"] = "Xuất bản",
         ["MaxAttempts"] = "Số lượt làm tối đa",
         ["MaxScore"] = "Điểm tối đa",
-        ["ModuleId"] = "Học phần",
+        ["ModuleId"] = "Môn học",
         ["Name"] = "Tên",
         ["NewPassword"] = "Mật khẩu mới",
         ["Notes"] = "Ghi chú",

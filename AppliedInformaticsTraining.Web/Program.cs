@@ -3,6 +3,7 @@ using AppliedInformaticsTraining.Web.Helpers;
 using AppliedInformaticsTraining.Web.Middleware;
 using AppliedInformaticsTraining.Web.Models;
 using AppliedInformaticsTraining.Web.Services.Implementations;
+using AppliedInformaticsTraining.Web.Services.Implementations.AiProviders;
 using AppliedInformaticsTraining.Web.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -97,6 +98,10 @@ builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddSingleton<IAppEmailSender, LoggingEmailSender>();
 
+// ---------- Classes: enrollments, timetable, lock / removal ----------
+builder.Services.AddScoped<IClassService, ClassService>();
+builder.Services.AddScoped<IClassAccessService, ClassAccessService>();
+
 // ---------- Question Bank ----------
 builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();
 builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
@@ -108,7 +113,14 @@ builder.Services.Configure<AIOptions>(builder.Configuration.GetSection(AIOptions
 builder.Services.AddScoped<IAdaptivePracticeService, AdaptivePracticeService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-builder.Services.AddSingleton<AIClientProvider>();
+// AI provider chosen by "AI:Provider" (Anthropic | Gemini); see docs/AI_API_REPORT.md.
+builder.Services.AddHttpClient(GeminiTextProvider.HttpClientName);
+builder.Services.AddSingleton<AnthropicTextProvider>();
+builder.Services.AddSingleton<GeminiTextProvider>();
+builder.Services.AddSingleton<IAiTextProvider>(sp =>
+    string.Equals(builder.Configuration["AI:Provider"], AIProviders.Gemini, StringComparison.OrdinalIgnoreCase)
+        ? sp.GetRequiredService<GeminiTextProvider>()
+        : sp.GetRequiredService<AnthropicTextProvider>());
 builder.Services.AddScoped<IAssistantService, AIService>();
 
 // ---------- Practice mode, examinations and automatic grading (Member 3) ----------
