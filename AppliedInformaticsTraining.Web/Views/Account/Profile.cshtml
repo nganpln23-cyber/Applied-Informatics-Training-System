@@ -1,0 +1,68 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+    Layout = "_ManageLayout";
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "?" : char.ToUpperInvariant(Model.FullName.Trim()[0]).ToString();
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel text-center">
+            <span class="avatar avatar-lg mb-3">@initial</span>
+            <h2 class="h5 mb-1">@Model.FullName</h2>
+            <div class="text-muted mb-2">@@@Model.UserName</div>
+            @if (!string.IsNullOrEmpty(Model.Role))
+            {
+                <span class="badge-soft badge-@Model.Role.ToLowerInvariant()">@Model.Role</span>
+            }
+            <hr />
+            <dl class="detail-list text-start" style="grid-template-columns:100px 1fr">
+                <dt>Member since</dt>
+                <dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</dd>
+                <dt>Last sign-in</dt>
+                <dd>@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "—")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel form-card">
+            <h2 class="panel-title">Personal information</h2>
+            <form asp-action="Profile" method="post">
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" value="@Model.UserName" disabled />
+                    <div class="form-hint">Your username cannot be changed.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" type="tel" autocomplete="tel" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

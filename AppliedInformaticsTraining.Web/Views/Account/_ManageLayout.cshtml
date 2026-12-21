@@ -1,0 +1,19 @@
+﻿@* Nested layout for Profile / Change password: wraps the page in the layout of the signed-in user's role. *@
+@{
+    Layout = User.IsInRole(AppRoles.Admin) ? "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"
+           : User.IsInRole(AppRoles.Instructor) ? "~/Areas/Instructor/Views/Shared/_InstructorLayout.cshtml"
+           : "~/Views/Shared/_LearnerLayout.cshtml";
+
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="manage-tabs">
+    <a asp-area="" asp-controller="Account" asp-action="Profile" class="@(currentAction == "Profile" ? "active" : "")">Profile</a>
+    <a asp-area="" asp-controller="Account" asp-action="ChangePassword" class="@(currentAction == "ChangePassword" ? "active" : "")">Change password</a>
+</div>
+
+@RenderBody()
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

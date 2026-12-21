@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="dashboard">
@@ -25,7 +26,7 @@
             <a href="/Examination/History">My Attempts</a>
             <a href="/Progress">My Progress</a>
             <a href="/Progress/Achievements">Achievements</a>
-            <a href="/Identity/Account/Manage">Profile</a>
+            <a href="/Account/Profile">Profile</a>
         </nav>
     </aside>
     <div class="main">
@@ -35,6 +36,7 @@
             <partial name="_LoginPartial" />
         </header>
         <main role="main" class="content">
+            <partial name="_Flash" />
             @RenderBody()
         </main>
     </div>

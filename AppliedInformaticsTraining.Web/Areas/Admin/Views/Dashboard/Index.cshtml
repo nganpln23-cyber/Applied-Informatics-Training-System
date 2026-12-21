@@ -1,0 +1,107 @@
+﻿@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var users = Model.Users;
+    double Pct(int part) => users.Total == 0 ? 0 : Math.Round(part * 100.0 / users.Total, 1);
+}
+
+<div class="page-header">
+    <div>
+        <h2>Administration overview</h2>
+        <p>Accounts, learning structure and recent activity at a glance.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="Users" asp-action="Create">+ New user</a>
+        <a class="btn btn-outline-primary" asp-controller="Modules" asp-action="Create">+ New module</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total users</div>
+        <div class="kpi-value">@users.Total</div>
+        <div class="kpi-note">@users.NewLast7Days new in the last 7 days</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Active accounts</div>
+        <div class="kpi-value">@users.Active</div>
+        <div class="kpi-note">@users.Inactive deactivated</div>
+    </div>
+    <div class="kpi-card kpi-violet">
+        <div class="kpi-label">Modules</div>
+        <div class="kpi-value">@Model.Catalog.Modules</div>
+        <div class="kpi-note">@Model.Catalog.ActiveModules active</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Topics</div>
+        <div class="kpi-value">@Model.Catalog.Topics</div>
+        <div class="kpi-note">@Model.Catalog.ActiveTopics active</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <h3 class="panel-title">Users by role</h3>
+            <div class="role-bar" role="img" aria-label="Distribution of users by role">
+                <span style="width:@Pct(users.Admins).ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#7c3aed"></span>
+                <span style="width:@Pct(users.Instructors).ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#0284c7"></span>
+                <span style="width:@Pct(users.Learners).ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#16a34a"></span>
+            </div>
+            <div class="legend">
+                <span><i style="background:#7c3aed"></i>Administrators: @users.Admins</span>
+                <span><i style="background:#0284c7"></i>Instructors: @users.Instructors</span>
+                <span><i style="background:#16a34a"></i>Learners: @users.Learners</span>
+            </div>
+            <hr />
+            <h3 class="panel-title">Newest accounts</h3>
+            @if (Model.RecentUsers.Count == 0)
+            {
+                <div class="empty-state">No users yet.</div>
+            }
+            else
+            {
+                foreach (var u in Model.RecentUsers)
+                {
+                    <div class="cell-user mb-2">
+                        <span class="avatar">@(string.IsNullOrEmpty(u.FullName) ? "?" : u.FullName.Substring(0, 1).ToUpperInvariant())</span>
+                        <div class="flex-grow-1">
+                            <a class="name text-decoration-none" asp-controller="Users" asp-action="Details" asp-route-id="@u.Id">@u.FullName</a>
+                            <div class="sub">@@@u.UserName · @u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
+                        </div>
+                        <span class="badge-soft badge-@u.Role.ToLowerInvariant()">@u.Role</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="panel flush h-100">
+            <h3 class="panel-title">Recent activity <a class="small fw-normal" asp-controller="AuditLogs" asp-action="Index">View all</a></h3>
+            @if (Model.RecentLogs.Count == 0)
+            {
+                <div class="empty-state">No activity recorded yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-ait mt-2">
+                        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Target</th></tr></thead>
+                        <tbody>
+                        @foreach (var log in Model.RecentLogs)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@log.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                                <td>@(log.UserName ?? "—")</td>
+                                <td>@log.Action</td>
+                                <td>@(log.Target ?? "—")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

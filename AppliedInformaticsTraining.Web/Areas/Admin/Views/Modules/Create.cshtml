@@ -1,0 +1,20 @@
+﻿@model ModuleFormViewModel
+@{
+    ViewData["Title"] = "New module";
+}
+
+<div class="page-header"><div><h2>Create module</h2></div></div>
+
+<div class="panel form-card">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create module</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

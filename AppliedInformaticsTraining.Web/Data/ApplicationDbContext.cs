@@ -1,8 +1,33 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using AppliedInformaticsTraining.Web.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppliedInformaticsTraining.Web.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+/// <summary>The single shared DbContext of the team. Add new DbSet properties here (do not create another context).</summary>
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
 {
+    public DbSet<Module> Modules => Set<Module>();
+    public DbSet<Topic> Topics => Set<Topic>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Picks up every IEntityTypeConfiguration<T> in Data/Configurations (all members).
+        builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        // Safety rule for the whole team: deleting a Module or Topic must never silently cascade-delete
+        // questions, exercises or attempts that reference it. Referenced rows block the delete instead.
+        foreach (var foreignKey in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+        {
+            var principal = foreignKey.PrincipalEntityType.ClrType;
+            if (principal == typeof(Topic) || principal == typeof(Module))
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
+    }
 }

@@ -1,0 +1,9 @@
+﻿@* PLACEHOLDER - the real learner dashboard belongs to Member 5 and replaces this file. *@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="panel">
+    <h2 class="panel-title">Welcome, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</h2>
+    <p class="mb-0 text-muted">Your learner dashboard will appear here (topic progress, recent attempts, practical task status).</p>
+</div>

@@ -1,0 +1,93 @@
+﻿@model TopicIndexViewModel
+@{
+    ViewData["Title"] = "Topics";
+    var f = Model.Filter;
+    var pager = new PagerModel(Model.Topics, new Dictionary<string, string?>
+    {
+        ["ModuleId"] = f.ModuleId?.ToString(),
+        ["Search"] = f.Search,
+        ["Status"] = f.Status
+    });
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="page-header">
+    <div><h2>Topics</h2><p>Questions and practical exercises are attached to topics.</p></div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-moduleId="@f.ModuleId">+ New topic</a>
+</div>
+
+<div class="panel">
+    <form method="get" class="filter-bar">
+        <div>
+            <label for="ModuleId">Module</label>
+            <select id="ModuleId" name="ModuleId" class="form-select">
+                <option value="">All modules</option>
+                @foreach (var option in Model.ModuleOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == f.ModuleId?.ToString())">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div class="grow">
+            <label for="Search">Search</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Topic name or description" />
+        </div>
+        <div>
+            <label for="Status">Status</label>
+            <select id="Status" name="Status" class="form-select">
+                <option value="">All</option>
+                <option value="active" selected="@(f.Status == "active")">Active</option>
+                <option value="inactive" selected="@(f.Status == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel flush">
+    @if (Model.Topics.Items.Count == 0)
+    {
+        <div class="empty-state"><div class="icon">🗂️</div>No topics found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ait">
+                <thead><tr><th>Module</th><th>#</th><th>Topic</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var t in Model.Topics.Items)
+                {
+                    <tr>
+                        <td>@t.ModuleName</td>
+                        <td>@t.DisplayOrder</td>
+                        <td>
+                            <div class="fw-semibold">@t.Name</div>
+                            @if (!string.IsNullOrEmpty(t.Description))
+                            {
+                                <div class="text-muted small">@(t.Description.Length > 90 ? t.Description.Substring(0, 90) + "…" : t.Description)</div>
+                            }
+                        </td>
+                        <td><span class="badge-soft @(t.IsActive ? "badge-active" : "badge-inactive")">@(t.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@t.TopicId">Edit</a>
+                                <form asp-action="ToggleActive" method="post">
+                                    <input type="hidden" name="id" value="@t.TopicId" />
+                                    <input type="hidden" name="active" value="@((!t.IsActive).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(t.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@t.TopicId">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="pager" />
+</div>
