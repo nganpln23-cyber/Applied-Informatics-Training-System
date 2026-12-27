@@ -14,6 +14,7 @@
     var submitting = false;
     var saving = false;
     var current = 1;
+    var saveSoon = null;
 
     function selectionOf(section) {
         return Array.prototype.map.call(section.querySelectorAll('input[type=radio]:checked, input[type=checkbox][name^="aq-"]:checked'),
@@ -64,10 +65,10 @@
             answers[id] = selectionOf(s);
             delete dirty[id];
         });
-        setStatus('Saving…');
+        setStatus('Đang lưu…');
         try {
             var res = await fetch('/Examination/Save', {
-                method: 'POST',
+                method: 'POST', keepalive: true, // still sent when the page is being left
                 headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
                 body: JSON.stringify({ attemptId: attemptId, answers: answers })
             });
@@ -124,6 +125,8 @@
         if (!e.target.classList.contains('flag-toggle')) {
             dirty[section.dataset.aq] = true;
             setStatus('Có thay đổi chưa lưu…');
+            clearTimeout(saveSoon);
+            saveSoon = setTimeout(save, 500); // save right after a change, not only every autosave interval
         }
         refreshPalette();
     });

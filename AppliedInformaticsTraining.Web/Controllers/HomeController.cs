@@ -27,6 +27,11 @@ public class HomeController : Controller
         return View(model);
     }
 
+    /// <summary>Page for empty 4xx answers (UseStatusCodePagesWithReExecute in Program.cs); keeps the original status code.</summary>
+    [IgnoreAntiforgeryToken]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult StatusPage(int code = 404) => View(code);
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(string? id = null)
     {

@@ -97,7 +97,7 @@
                                 </div>
                                 <div class="d-flex gap-2 align-items-center">
                                     <div class="flex-grow-1">
-                                        <input name="Checklists[@i].Points" value="@Model.Checklists[i].Points" step="any" min="0" class="form-control form-control-sm" placeholder="Điểm" required />
+                                        <input name="Checklists[@i].Points" value="@Model.Checklists[i].Points.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" step="any" min="0" class="form-control form-control-sm" placeholder="Điểm" required />
                                     </div>
                                     <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
                                 </div>
@@ -148,7 +148,7 @@
                             </div>
                             <div class="d-flex gap-2 align-items-center">
                                 <div class="flex-grow-1">
-                                    <input name="Checklists[${idx}].Points" value="1" type="number" step="0.25" min="0.1" class="form-control form-control-sm" required />
+                                    <input name="Checklists[${idx}].Points" value="1" type="number" step="any" min="0.1" class="form-control form-control-sm" required />
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
                             </div>
@@ -180,7 +180,7 @@
         (function () {
             var app = document.getElementById("OfficeApp"), block = document.getElementById("sheet-template-block");
             if (!app || !block) return;
-            function sync() { block.hidden = app.value !== "Excel" \&\& app.value !== "2"; }
+            function sync() { block.hidden = app.value !== "Excel" && app.value !== "2"; }
             app.addEventListener("change", sync); sync();
         })();
     </script>

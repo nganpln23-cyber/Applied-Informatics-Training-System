@@ -74,7 +74,7 @@
             updateStats();
 
             feedback.className = 'practice-feedback ' + (data.isCorrect ? 'is-correct' : 'is-wrong');
-            title.textContent = data.isCorrect ? '✔ Correct!' : '✘ Not quite. The correct answer is highlighted.';
+            title.textContent = data.isCorrect ? '✔ Chính xác!' : '✘ Chưa đúng. Đáp án đúng đã được tô màu.';
             var explanation = feedback.querySelector('.explanation');
             if (data.explanation) { explanation.hidden = false; explanation.textContent = 'Giải thích: ' + data.explanation; }
 

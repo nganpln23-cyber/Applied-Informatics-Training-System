@@ -1,12 +1,16 @@
 ﻿@{
     ViewData["Title"] = "Không có quyền truy cập";
+    // Signed-in users keep their own menu, so they can go on to another section.
+    if (User.IsInRole(AppRoles.Admin)) { Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; }
+    else if (User.IsInRole(AppRoles.Instructor)) { Layout = "~/Areas/Instructor/Views/Shared/_InstructorLayout.cshtml"; }
+    else if (User.IsInRole(AppRoles.Learner)) { Layout = "_LearnerLayout"; }
 }
 
 <div class="auth-icon">🔒</div>
 <h1 class="text-center">Không có quyền truy cập</h1>
 <p class="auth-sub text-center">Bạn không có quyền mở trang này.</p>
 
-<div class="d-grid gap-2">
+<div class="d-grid gap-2 mx-auto" style="max-width:360px">
     @if (User.Identity?.IsAuthenticated == true)
     {
         <a asp-controller="Account" asp-action="Dashboard" class="btn btn-primary">Về trang tổng quan</a>

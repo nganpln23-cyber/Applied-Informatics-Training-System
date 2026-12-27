@@ -108,7 +108,7 @@
                         <div class="row g-2">
                             <div class="col-md-4">
                                 <label class="form-label small mb-1">Điểm chấm</label>
-                                <input asp-for="ChecklistScores[i].AwardedPoints" type="number" step="0.25" min="0" max="@Model.ChecklistScores[i].MaxPoints" class="form-control form-control-sm" required />
+                                <input asp-for="ChecklistScores[i].AwardedPoints" type="number" step="0.01" min="0" max="@Model.ChecklistScores[i].MaxPoints.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
                             </div>
                             <div class="col-md-8">
                                 <label class="form-label small mb-1">Ghi chú tiêu chí</label>

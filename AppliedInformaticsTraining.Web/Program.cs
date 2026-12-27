@@ -158,6 +158,8 @@ else
 
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+// Empty 4xx answers (page not found, not allowed to see it, expired form) get a page with the user's menu.
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 

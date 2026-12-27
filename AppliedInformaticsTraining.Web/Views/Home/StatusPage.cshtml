@@ -1,0 +1,21 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Không tìm thấy trang" : "Không thực hiện được yêu cầu";
+    // Signed-in users keep their own menu, so they can go on to another section.
+    Layout = User.IsInRole(AppRoles.Admin) ? "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"
+        : User.IsInRole(AppRoles.Instructor) ? "~/Areas/Instructor/Views/Shared/_InstructorLayout.cshtml"
+        : User.IsInRole(AppRoles.Learner) ? "_LearnerLayout"
+        : "_PublicLayout";
+}
+
+<div class="panel text-center" style="max-width:560px;margin:40px auto">
+    <h2 class="h4">@ViewData["Title"]</h2>
+    <p class="text-muted">
+        @(Model == 404
+            ? "Trang không tồn tại, đã bị xoá, hoặc bạn không có quyền xem nội dung này."
+            : "Phiên làm việc có thể đã hết hạn hoặc dữ liệu gửi lên không hợp lệ. Hãy tải lại trang rồi thử lại.")
+    </p>
+    <a class="btn btn-primary" href="@(User.Identity?.IsAuthenticated == true ? "/Account/Dashboard" : "/")">
+        @(User.Identity?.IsAuthenticated == true ? "Về trang tổng quan" : "Về trang chủ")
+    </a>
+</div>

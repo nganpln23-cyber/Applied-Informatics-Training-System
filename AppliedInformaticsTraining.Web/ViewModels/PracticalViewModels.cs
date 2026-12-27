@@ -77,7 +77,7 @@ namespace AppliedInformaticsTraining.Web.ViewModels
         public string ExerciseTitle { get; set; } = string.Empty;
         public string LearnerName { get; set; } = string.Empty;
         public DateTime SubmittedAt { get; set; }
-        public string SubmittedFileName { get; set; } = string.Empty;
+        public string? SubmittedFileName { get; set; }
 
         /// <summary>Online answer (Quill Delta JSON), loaded from the database; never posted back.</summary>
         [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
