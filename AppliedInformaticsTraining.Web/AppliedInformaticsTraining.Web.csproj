@@ -18,4 +18,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
   </ItemGroup>
 
+  <!-- MOS lessons and questions, read by Data/MosContentSeeder.cs -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Mos\*" />
+    <!-- Starter files of the exams done in Office (OfficeExams) -->
+    <EmbeddedResource Include="Data\Mos\Projects\*" LogicalName="OfficeExam/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

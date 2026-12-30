@@ -46,6 +46,7 @@ public static class DbInitializer
             await LessonSeeder.SeedAsync(db, userManager, logger);                 // demo theory lessons with illustrations
             await StudyGameSeeder.SeedAsync(db, userManager, logger);              // demo review games (GĐ12)
             await StudyGameSeeder.SeedQuizQuestionsAsync(db, userManager, logger); // enough questions for the quick quiz
+            await MosContentSeeder.SeedAsync(db, userManager, logger);             // MOS topics, lessons, questions, mock exams (new and existing databases)
         }
     }
 

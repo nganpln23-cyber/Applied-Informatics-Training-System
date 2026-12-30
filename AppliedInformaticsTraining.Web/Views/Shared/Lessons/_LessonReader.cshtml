@@ -5,24 +5,29 @@
     var n = Model.Slide.Number;
     string SlideUrl(int s) => Url.Action(null, new { id = Model.LessonId, slide = s })!;
     var pct = (int)Math.Round(n * 100.0 / Model.SlideCount);
+    var app = StudyArt.App(Model.ModuleName, Model.TopicName);
     var isLast = n == Model.SlideCount;
 }
 
-<div class="lesson-reader">
+<div class="lesson-reader study @StudyArt.Tone(app)">
     <div class="lesson-head">
-        <div class="text-muted small">@Model.ModuleName · @Model.TopicName</div>
-        <h2 class="mb-1">@Model.Title</h2>
+        <span class="app-badge app-badge-lg">@StudyArt.Badge(app, 1)</span>
+        <div class="flex-grow-1">
+        <div class="eyebrow">@Model.ModuleName · @Model.TopicName</div>
+        <h2>@Model.Title</h2>
         <div class="d-flex align-items-center gap-2">
-            <div class="lesson-progress flex-grow-1" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"
+            <div class="study-bar flex-grow-1" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"
                  aria-label="Tiến độ bài học"><span style="width:@pct%"></span></div>
             <span class="small text-muted text-nowrap">Slide @n / @Model.SlideCount</span>
             @if (Model.IsCompleted) { <span class="badge-soft badge-active">Đã hoàn thành</span> }
+        </div>
         </div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-9">
-            <article class="panel lesson-slide">
+            <article class="study-box lesson-slide">
+                <span class="eyebrow">Slide @n</span>
                 <h3 class="lesson-slide-title">@Model.Slide.Title</h3>
                 @if (Model.Slide.Content != null)
                 {
@@ -65,12 +70,12 @@
             </nav>
         </div>
         <div class="col-lg-3">
-            <div class="panel">
-                <h3 class="panel-title">Nội dung bài</h3>
+            <div class="road-rail">
+                <div class="road-rail-head"><span class="eyebrow">Nội dung bài</span><strong>@Model.SlideCount slide</strong></div>
                 <ol class="lesson-outline">
                     @for (var i = 0; i < Model.SlideTitles.Count; i++)
                     {
-                        <li class="@(i + 1 == n ? "current" : null)"><a href="@SlideUrl(i + 1)">@Model.SlideTitles[i]</a></li>
+                        <li class="@(i + 1 == n ? "current" : i + 1 < n ? "seen" : null)"><a aria-current="@(i + 1 == n ? "step" : null)" href="@SlideUrl(i + 1)">@Model.SlideTitles[i]</a></li>
                     }
                 </ol>
             </div>

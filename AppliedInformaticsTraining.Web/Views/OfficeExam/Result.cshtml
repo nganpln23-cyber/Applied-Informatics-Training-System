@@ -1,0 +1,10 @@
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model OfficeExamResult
+@{
+    ViewData["Title"] = "Kết quả thi";
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề", Url.Action("Details", new { id = Model.Attempt.ExamKey }), "Thi lại đề này");
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/office-exam.css" asp-append-version="true" /> }
+<partial name="_NavButtons" model="nav" />
+<div class="page-header"><div><h2>@Model.Title</h2><p>Bắt đầu lúc @Model.Attempt.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"), nộp lúc @Model.Attempt.SubmittedAt!.Value.ToLocalTime().ToString("HH:mm")</p></div></div>
+<partial name="_OfficeExamResult" model="Model" />

@@ -5,47 +5,33 @@
     ViewData["Title"] = "Thi nhanh & xếp hạng";
     var topics = Model.Modules.SelectMany(m => m.Topics.Select(t => (Module: m.Name, Topic: t)))
         .Where(x => x.Topic.QuizQuestions >= Model.QuizMinQuestions).ToList();
+    var hero = new StudyHeroModel("Trả lời thật nhanh,", "leo bảng xếp hạng.",
+        $"Mỗi lượt tối đa {IQuickQuizService.QuestionCount} câu ngẫu nhiên, {IQuickQuizService.SecondsPerQuestion} giây cho mỗi câu. Điểm = 100 × số câu đúng + thưởng thời gian (tối đa 2 điểm cho mỗi giây còn lại). Bảng xếp hạng lấy lượt tốt nhất của mỗi bạn trong lớp.",
+        "hero-games", []);
 }
-
-<div class="page-header">
-    <div>
-        <h2>Thi nhanh & xếp hạng</h2>
-        <p>
-            Mỗi lượt gồm tối đa @IQuickQuizService.QuestionCount câu hỏi ngẫu nhiên của chủ đề, @IQuickQuizService.SecondsPerQuestion giây cho mỗi câu.
-            Điểm = 100 × số câu đúng + thưởng thời gian (tối đa 2 điểm cho mỗi giây còn lại). Bảng xếp hạng lấy lượt tốt nhất của mỗi bạn trong lớp.
-        </p>
-    </div>
-</div>
+<div class="study">
+<partial name="_StudyHero" model="hero" />
 
 @if (topics.Count == 0)
 {
-    <div class="panel"><div class="empty-state"><div class="icon">⚡</div>Chưa có chủ đề nào đủ câu hỏi để thi nhanh (cần ít nhất @Model.QuizMinQuestions câu một đáp án).</div></div>
+    <div class="study-box"><div class="empty-state"><img src="@StudyArt.Url("quiz")" alt="" class="empty-art" />Chưa có chủ đề nào đủ câu hỏi để thi nhanh (cần ít nhất @Model.QuizMinQuestions câu một đáp án).</div></div>
 }
-else
+<div class="tile-grid">
+@foreach (var (module, t) in topics)
 {
-    <div class="panel flush">
-        <div class="table-responsive">
-            <table class="table table-ait mb-0 align-middle">
-                <thead><tr><th>Chủ đề</th><th>Môn</th><th>Số câu trong ngân hàng</th><th>Điểm tốt nhất của bạn</th><th></th></tr></thead>
-                <tbody>
-                @foreach (var (module, t) in topics)
-                {
-                    <tr>
-                        <td class="fw-semibold">@t.Name</td>
-                        <td class="small text-muted">@module</td>
-                        <td>@t.QuizQuestions</td>
-                        <td>@(t.QuizBestScore?.ToString() ?? "–")</td>
-                        <td>
-                            <div class="row-actions">
-                                <form asp-action="Start" method="post"><input type="hidden" name="topicId" value="@t.TopicId" />
-                                    <button class="btn btn-sm btn-primary" type="submit">@UiIcons.Get("zap") Thi ngay</button></form>
-                                <a asp-action="Leaderboard" asp-route-topicId="@t.TopicId" class="btn btn-sm btn-outline-primary">@UiIcons.Get("trophy") Xếp hạng</a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+    <article class="tile @StudyArt.Tone(StudyArt.App(module))">
+        <div class="tile-art"><img src="@StudyArt.Url("quiz")" alt="" loading="lazy" /></div>
+        <div class="tile-body">
+            <span class="eyebrow">@module</span>
+            <h4>@t.Name</h4>
+            <p class="tile-meta">@t.QuizQuestions câu trong ngân hàng · điểm tốt nhất của bạn: <strong>@(t.QuizBestScore?.ToString() ?? "chưa có")</strong></p>
+            <div class="tile-actions">
+                <form asp-action="Start" method="post" class="flex-grow-1"><input type="hidden" name="topicId" value="@t.TopicId" />
+                    <button class="btn btn-primary w-100" type="submit">@UiIcons.Get("zap") Thi ngay</button></form>
+                <a asp-action="Leaderboard" asp-route-topicId="@t.TopicId" class="btn btn-outline-primary">@UiIcons.Get("trophy") Xếp hạng</a>
+            </div>
         </div>
-    </div>
+    </article>
 }
+</div>
+</div>

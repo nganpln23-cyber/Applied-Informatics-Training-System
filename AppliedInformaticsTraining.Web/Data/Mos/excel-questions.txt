@@ -1,0 +1,530 @@
+@topic MOS 1. Trang tính và sổ tính
+E Đưa dữ liệu từ tệp .csv vào trang tính và chọn được dấu ngăn cột bằng lệnh nào?
+* Data > From Text/CSV
+- Insert > Table
+- Data > Sort
+- Home > Paste
+> Cửa sổ xem trước cho chọn Delimiter và bảng mã.
+M Nhập tệp CSV thì chữ tiếng Việt bị lỗi. Cần đổi gì ở cửa sổ xem trước?
+* File Origin thành 65001: Unicode (UTF-8)
+- Delimiter thành Tab
+- Phông chữ của trang tính
+- Định dạng ô thành Text
+> Chữ bị lỗi do sai bảng mã, không phải do dấu ngăn.
+E Muốn tới ngay ô D500, gõ địa chỉ vào đâu?
+* Name Box
+- Thanh công thức
+- Tên sheet
+- Thanh trạng thái
+> Name Box nằm bên trái thanh công thức, gõ rồi nhấn Enter.
+E Cuộn xuống mà vẫn thấy hàng tiêu đề số 1. Dùng lệnh nào?
+* Freeze Top Row
+- Print Titles
+- Split Cells
+- Hide
+> Freeze Top Row ở thẻ View. Print Titles chỉ có tác dụng khi in.
+M Cần giữ cố định hàng 1 đến 2 và cột A. Chọn ô nào trước khi bấm Freeze Panes?
+* B3
+- A1
+- A3
+- B2
+> Freeze Panes giữ các hàng phía trên và các cột bên trái ô đang chọn.
+M Hàng tiêu đề phải xuất hiện ở đầu mỗi trang in. Dùng lệnh nào?
+* Page Layout > Print Titles
+- View > Freeze Panes
+- Insert > Header & Footer
+- Page Layout > Breaks
+> Nhập hàng vào ô Rows to repeat at top.
+E Chỉ in vùng A1:F30. Dùng lệnh nào?
+* Print Area > Set Print Area
+- Freeze Panes
+- Define Name
+- Hide Columns
+> Set Print Area lưu vùng in cùng với sổ tính.
+M Bảng rộng quá, cột cuối bị in sang trang khác. Cách gọn nhất để mọi cột nằm trên một trang?
+* Đặt Width = 1 page trong Scale to Fit
+- Xoá bớt cột
+- Đặt Height = 1 page
+- Bật Gridlines
+> Width điều khiển số trang theo chiều ngang.
+M Cần xem mọi công thức trong sheet thay cho kết quả. Dùng lệnh nào?
+* Formulas > Show Formulas
+- Formulas > Name Manager
+- View > Formula Bar
+- Data > What-If Analysis
+> Bấm lại lần nữa để hiện kết quả.
+E Bấm vào ô A5 để mở trang web của trường. Dùng lệnh nào?
+* Insert > Link
+- Data > From Web
+- Review > New Note
+- Insert > Text Box
+> Phím tắt là Ctrl + K.
+M Đồng nghiệp cần trao đổi qua lại về một con số ngay trong ô. Nên dùng gì?
+* New Comment
+- New Note
+- Text Box
+- Header
+> Comment có ô trả lời. Note chỉ là ghi chú đơn.
+M Lưu sổ tính có ba sheet sang CSV. Kết quả thế nào?
+* Chỉ sheet đang mở được lưu, mất định dạng
+- Cả ba sheet được lưu, giữ định dạng
+- Cả ba sheet gộp vào một sheet
+- Công thức được giữ nguyên
+> CSV là tệp chữ thuần, chỉ chứa giá trị của một sheet.
+H Muốn xem hai phần xa nhau của cùng một sổ tính trong hai cửa sổ đặt cạnh nhau. Làm thế nào?
+* View > New Window rồi Arrange All
+- View > Freeze Panes
+- Insert > Object
+- File > Export
+> New Window mở thêm cửa sổ của cùng tệp, sửa ở cửa sổ nào cũng đổi chung một tệp.
+H Những nội dung nào chèn được vào header bằng nút có sẵn? Chọn tất cả đáp án đúng.
+* Số trang
+* Tên sheet
+* Ngày hiện tại
+- Biểu đồ
+- Kết quả của hàm SUM
+> Thẻ Header & Footer có Page Number, Sheet Name, Current Date, File Name, Picture.
+
+@topic MOS 2. Ô và vùng dữ liệu
+E Chép kết quả của công thức sang chỗ khác mà không mang theo công thức. Chọn kiểu dán nào?
+* Values
+- Formulas
+- Formats
+- Transpose
+> Paste Special > Values chỉ dán giá trị.
+E Danh sách đang nằm theo cột, cần đổi thành hàng. Chọn kiểu dán nào?
+* Transpose
+- Column widths
+- Values
+- Skip blanks
+> Transpose đổi hàng thành cột và ngược lại.
+M Tăng mọi giá trong cột C thêm 10% mà không dùng cột phụ. Làm thế nào?
+* Chép ô chứa 1,1 rồi Paste Special > Multiply lên cột C
+- Paste Special > Add với ô chứa 10
+- Đổi định dạng sang Percentage
+- Fill Series với bước 10
+> Multiply nhân từng ô với giá trị đang chép.
+M Kéo công thức xuống nhưng không được đổi màu nền của các ô bên dưới. Sau khi kéo chọn gì?
+* Fill Without Formatting
+- Fill Formatting Only
+- Copy Cells
+- Flash Fill
+> Tuỳ chọn hiện ở nút Auto Fill Options.
+E Nội dung dài tự xuống dòng trong cùng ô. Bật gì?
+* Wrap Text
+- Merge & Center
+- Shrink to Fit
+- Orientation
+> Wrap Text tăng chiều cao hàng để hiện đủ chữ.
+M Gộp A1:C1 khi cả ba ô đều có dữ liệu. Giá trị nào được giữ?
+* Giá trị ở A1
+- Giá trị ở C1
+- Cả ba giá trị ghép lại
+- Không giá trị nào
+> Chỉ ô trên cùng bên trái được giữ, Excel có cảnh báo trước.
+E Ô hiện #####. Nguyên nhân thường gặp?
+* Cột quá hẹp để hiện số hoặc ngày
+- Công thức sai tên hàm
+- Chia cho 0
+- Ô bị khoá
+> Kéo rộng cột hoặc bấm đúp mép cột.
+M Ô chứa 0,125 được định dạng Percentage với 0 chữ số thập phân, màn hình hiện 13%. Giá trị thật dùng để tính là bao nhiêu?
+* 0,125
+- 0,13
+- 13
+- 12
+> Định dạng số chỉ đổi cách hiển thị.
+M Nút Clear nào xoá màu nền, viền, định dạng số nhưng giữ dữ liệu?
+* Clear Formats
+- Clear Contents
+- Clear All
+- Clear Comments and Notes
+> Clear All xoá cả nội dung.
+M Tên vùng nào hợp lệ trong Excel?
+* Don_Gia
+- Don Gia
+- 2026Gia
+- A1
+> Tên không có dấu cách, không bắt đầu bằng số, không trùng địa chỉ ô.
+E Đặt tên nhanh nhất cho vùng đang chọn bằng cách nào?
+* Gõ tên vào Name Box rồi nhấn Enter
+- Đổi tên sheet
+- Gõ tên vào ô đầu của vùng
+- Thêm ghi chú
+> Quản lý các tên đã đặt ở Formulas > Name Manager.
+E Biểu đồ nhỏ nằm gọn trong một ô gọi là gì?
+* Sparkline
+- Data Bar
+- Icon Set
+- Chart Sheet
+> Sparkline có ba loại Line, Column và Win/Loss.
+M Tô nổi bật các điểm dưới 5 tự động khi số liệu đổi. Dùng gì?
+* Conditional Formatting > Highlight Cells Rules > Less Than
+- Cell Styles > Bad
+- Fill Color
+- Filter by Color
+> Cell Styles và Fill Color là màu cố định, không tự đổi theo số liệu.
+M Hàm nào tạo dãy 1 đến 20 theo cột trong một công thức?
+* =SEQUENCE(20)
+- =SEQUENCE(1,20)
+- =RANDBETWEEN(1,20)
+- =COUNT(20)
+> Tham số đầu là số hàng. SEQUENCE(1,20) tạo một hàng 20 cột.
+H Bạn dùng RANDBETWEEN để bốc thăm, nhưng số đổi mỗi lần sửa ô khác. Làm sao giữ cố định?
+* Chép rồi Paste Special > Values lên chính vùng đó
+- Khoá bằng dấu $
+- Đổi định dạng sang Text
+- Đặt tên cho vùng
+> RANDBETWEEN tính lại mỗi khi trang tính tính toán. Dán Values bỏ công thức.
+H Bạn nhóm ba sheet rồi gõ tiêu đề vào A1. Điều gì xảy ra?
+* A1 của cả ba sheet có tiêu đề
+- Chỉ sheet đang mở có tiêu đề
+- Excel báo lỗi
+- Ba sheet được gộp thành một
+> Khi nhóm sheet, thao tác nhập và định dạng áp dụng cho mọi sheet trong nhóm.
+
+@topic MOS 3. Bảng dữ liệu
+E Phím tắt đổi vùng dữ liệu thành Table là gì?
+* Ctrl + T
+- Ctrl + B
+- Ctrl + G
+- Ctrl + D
+> Nhớ đánh dấu My table has headers nếu có tiêu đề.
+M Bỏ tính năng Table nhưng giữ dữ liệu và màu. Dùng lệnh nào?
+* Convert to Range
+- Clear All
+- Delete Table Rows
+- Remove Duplicates
+> Convert to Range nằm trên thẻ Table Design.
+M Hiện trung bình ở cuối bảng mà không tự gõ công thức. Dùng gì?
+* Total Row rồi chọn Average
+- Banded Rows
+- Quick Layout
+- Header Row
+> Mỗi ô của Total Row có danh sách hàm để chọn.
+E Muốn chỉ thấy học viên lớp K12, dùng chức năng nào?
+* Filter
+- Sort
+- Freeze Panes
+- Convert to Range
+> Filter ẩn các hàng không khớp, dữ liệu vẫn còn.
+M Chỉ hiện đơn hàng từ 500 đến 1000. Chọn gì trong Number Filters?
+* Between
+- Equals
+- Top 10
+- Above Average
+> Between nhận cận dưới và cận trên.
+M Sắp theo Phòng ban, trong mỗi phòng theo Lương giảm dần. Làm thế nào?
+* Sort by Phòng ban, Add Level, Then by Lương, Largest to Smallest
+- Sort by Lương, Add Level, Then by Phòng ban
+- Lọc Phòng ban rồi Sort một lần
+- Chỉ Sort Lương
+> Mức đầu là tiêu chí chính.
+M Bạn chỉ chọn cột Điểm rồi sắp xếp. Excel hỏi, nên chọn gì để không lệch dữ liệu?
+* Expand the selection
+- Continue with the current selection
+- Cancel rồi xoá cột
+- Sort left to right
+> Expand the selection để các cột cùng di chuyển theo hàng.
+E Muốn các hàng của bảng có màu xen kẽ, bật tuỳ chọn nào?
+* Banded Rows
+- First Column
+- Filter Button
+- Total Row
+> Nằm trong nhóm Table Style Options.
+M Con trỏ ở ô cuối cùng của bảng (không có Total Row). Nhấn phím nào để thêm hàng mới?
+* Tab
+- Enter
+- F4
+- Delete
+> Tab ở ô cuối tạo hàng mới thuộc bảng.
+H Công thức nào cộng cả cột Thành tiền của bảng tên BanHang?
+* =SUM(BanHang[Thành tiền])
+- =SUM(BanHang.Thành tiền)
+- =SUM([BanHang]Thành tiền)
+- =SUM(Thành tiền@BanHang)
+> Tham chiếu có cấu trúc viết dạng TênBảng[TênCột].
+H Xoá một dòng trong bảng mà không ảnh hưởng dữ liệu nằm bên phải bảng. Dùng gì?
+* Delete > Table Rows
+- Delete > Entire Row
+- Hide Rows
+- Clear Contents
+> Entire Row xoá cả hàng của sheet, gồm dữ liệu ngoài bảng.
+H Muốn sắp các ô theo thứ tự Thứ Hai, Thứ Ba, Thứ Tư... thay vì theo chữ cái. Chọn gì ở Order?
+* Custom List
+- A to Z
+- Cell Color
+- Smallest to Largest
+> Custom List cho dùng hoặc tự thêm danh sách thứ tự riêng.
+
+@topic MOS 4. Công thức và hàm
+E Công thức nào tính tổng B2 đến B10?
+* =SUM(B2:B10)
+- =SUM(B2,B10)
+- =TOTAL(B2:B10)
+- =ADD(B2:B10)
+> Dấu hai chấm chỉ một vùng liên tục. Dấu phẩy chỉ cộng hai ô rời.
+E Địa chỉ nào không đổi khi chép công thức đi bất cứ đâu?
+* $C$5
+- C5
+- $C5
+- C$5
+> Có dấu $ trước cả cột và hàng là tuyệt đối.
+M C2 có công thức =A2*$F$1. Chép xuống C5 thì công thức thành gì?
+* =A5*$F$1
+- =A2*$F$1
+- =A5*$F$4
+- =D2*$F$1
+> A2 tương đối nên đổi theo hàng, $F$1 giữ nguyên.
+M Bảng nhân: số ở cột A (từ A2) và hàng 1 (từ B1). Công thức nào ở B2 kéo được cả hai chiều?
+* =$A2*B$1
+- =A2*B1
+- =$A$2*$B$1
+- =A$2*$B1
+> Khoá cột A cho số nhân ở cột, khoá hàng 1 cho số nhân ở hàng.
+E Đang gõ địa chỉ ô trong công thức, phím nào thêm dấu $?
+* F4
+- F2
+- F9
+- F5
+> Nhấn nhiều lần để chuyển giữa bốn dạng địa chỉ.
+M Cột A chứa tên học viên (chữ). Hàm nào đếm được số học viên?
+* COUNTA
+- COUNT
+- COUNTBLANK
+- SUM
+> COUNT chỉ đếm ô có số nên trả về 0 với cột chữ.
+M Vùng B2:B6 có các giá trị 8, trống, 6, "vắng", 10. =COUNT(B2:B6) cho kết quả nào?
+* 3
+- 4
+- 5
+- 2
+> COUNT chỉ đếm 8, 6, 10. COUNTA cho 4, COUNTBLANK cho 1.
+M Vùng B2:B5 có 10, trống, 0, 5. =AVERAGE(B2:B5) cho kết quả nào?
+* 5
+- 3,75
+- 7,5
+- 15
+> Ô trống bị bỏ qua, ô số 0 được tính: (10+0+5)/3 = 5.
+E Hàm nào trả về giá trị lớn nhất của một vùng?
+* MAX
+- MIN
+- COUNT
+- LEN
+> MAX lớn nhất, MIN nhỏ nhất.
+M Hiện "Đạt" khi C2 từ 5 trở lên, ngược lại hiện "Chưa đạt". Công thức nào đúng?
+* =IF(C2>=5,"Đạt","Chưa đạt")
+- =IF(C2>5,"Đạt","Chưa đạt")
+- =IF(C2>=5,Đạt,Chưa đạt)
+- =IF("C2>=5","Đạt","Chưa đạt")
+> "Từ 5 trở lên" gồm cả 5 nên dùng >=. Chữ phải nằm trong ngoặc kép.
+M Ô A2 chứa THVP-2026-015. Công thức nào cho 2026?
+* =MID(A2,6,4)
+- =MID(A2,5,4)
+- =LEFT(A2,4)
+- =RIGHT(A2,4)
+> Số 2 đầu tiên của 2026 là ký tự thứ 6, tính cả dấu gạch.
+E Hàm nào đổi "hà nội" thành "HÀ NỘI"?
+* UPPER
+- LOWER
+- LEN
+- LEFT
+> UPPER viết hoa hết, LOWER viết thường hết.
+E =LEN("Tin học") cho kết quả nào?
+* 7
+- 6
+- 2
+- 8
+> LEN đếm cả dấu cách: 3 + 1 + 3 = 7.
+M Ghép họ, đệm, tên ở A2:C2, cách nhau dấu cách, bỏ qua ô trống. Công thức nào phù hợp nhất?
+* =TEXTJOIN(" ",TRUE,A2:C2)
+- =CONCAT(A2:C2)
+- =TEXTJOIN(" ",FALSE,A2:C2)
+- =A2&B2&C2
+> TRUE bỏ qua ô trống nên không bị thừa dấu cách.
+M Tạo danh sách các lớp không trùng từ C2:C100. Công thức nào đúng?
+* =UNIQUE(C2:C100)
+- =SORT(C2:C100)
+- =COUNTA(C2:C100)
+- =CONCAT(C2:C100)
+> UNIQUE trả về mỗi giá trị một lần và tràn xuống các ô dưới.
+H =SORT(A2:C20,3,-1) làm gì?
+* Trả về vùng A2:C20 xếp giảm dần theo cột thứ ba
+- Trả về vùng xếp tăng dần theo cột thứ ba
+- Trả về ba hàng cuối
+- Sắp xếp lại chính dữ liệu gốc
+> -1 là giảm dần. Dữ liệu gốc không đổi.
+H Công thức UNIQUE báo #SPILL!. Nguyên nhân thường gặp?
+* Có ô trong vùng tràn đang chứa dữ liệu
+- Gõ sai tên hàm
+- Chia cho 0
+- Cột quá hẹp
+> Xoá hoặc dời dữ liệu cản đường, công thức sẽ tràn bình thường.
+H Ghép đúng lỗi với nguyên nhân. Chọn tất cả phát biểu đúng.
+* #NAME? xuất hiện khi gõ sai tên hàm
+* #DIV/0! xuất hiện khi chia cho ô trống
+* #REF! xuất hiện khi ô được tham chiếu bị xoá
+- #VALUE! xuất hiện khi cột quá hẹp
+- ##### xuất hiện khi thiếu dấu ngoặc
+> #VALUE! do sai kiểu dữ liệu, ##### do cột hẹp.
+
+@topic MOS 5. Biểu đồ
+E So sánh doanh thu của 5 chi nhánh trong một tháng, loại biểu đồ nào phù hợp nhất?
+* Clustered Column
+- Scatter
+- Line
+- Win/Loss
+> Biểu đồ cột phù hợp để so sánh các mục rời.
+E Muốn thấy xu hướng nhiệt độ qua 12 tháng, chọn loại nào?
+* Line
+- Pie
+- Doughnut
+- Treemap
+> Biểu đồ đường thể hiện thay đổi theo thời gian.
+M Biểu đồ đang nằm trên sheet dữ liệu, cần chuyển sang một chart sheet riêng. Dùng lệnh nào?
+* Chart Design > Move Chart > New sheet
+- Cắt rồi dán sang sheet mới
+- Format > Send to Back
+- View > New Window
+> Dán sang sheet mới vẫn là biểu đồ nổi, không phải chart sheet.
+M Các tháng đang ở chú giải, cần đưa xuống trục ngang. Dùng gì?
+* Switch Row/Column
+- Change Chart Type
+- Chart Styles
+- Quick Layout
+> Switch Row/Column hoán đổi chuỗi và nhãn trục.
+E Hiện con số cụ thể trên từng cột của biểu đồ. Thêm thành phần nào?
+* Data Labels
+- Legend
+- Gridlines
+- Axis Titles
+> Thêm từ nút + hoặc Add Chart Element.
+M Thêm số liệu Quý 4 vào biểu đồ đang có. Dùng lệnh nào?
+* Select Data > Add
+- Add Chart Element > Trendline
+- Change Colors
+- Insert > Sparklines
+> Có thể kéo rộng khung màu quanh vùng dữ liệu để thêm.
+M Biểu đồ tròn chỉ hiện đúng khi có mấy chuỗi số liệu?
+* Một
+- Hai
+- Ba
+- Không giới hạn
+> Pie thể hiện các phần của một tổng, chỉ vẽ một chuỗi.
+M Đề yêu cầu áp dụng "Layout 3" cho biểu đồ. Tìm ở đâu?
+* Chart Design > Quick Layout
+- Chart Design > Chart Styles
+- Page Layout > Themes
+- Format > Shape Styles
+> Quick Layout chứa bố cục, Chart Styles chứa kiểu màu.
+H Vùng A1:C6 có hàng 6 là tổng. Muốn so sánh từng mục, nên chọn vùng nào trước khi chèn biểu đồ?
+* A1:C5
+- A1:C6
+- B2:C6
+- A6:C6
+> Giữ tiêu đề để có nhãn, bỏ hàng tổng vì cột tổng sẽ lấn át các mục.
+H Thêm mô tả cho người dùng trình đọc màn hình vào biểu đồ. Cách nào đúng?
+* Chọn biểu đồ, Format > Alt Text
+- Thêm Chart Title
+- Thêm Data Table
+- Đổi tên sheet
+> Alt Text dành riêng cho trình đọc màn hình.
+
+@topic MOS 6. Bộ hàm nâng cao (Expert)
+E Đếm số học viên ở "Hà Nội" trong B2:B50 bằng công thức nào?
+* =COUNTIF(B2:B50,"Hà Nội")
+- =COUNTA(B2:B50,"Hà Nội")
+- =SUMIF(B2:B50,"Hà Nội")
+- =COUNT(B2:B50)
+> COUNTIF nhận vùng rồi tới điều kiện.
+E Cộng doanh thu ở C2:C50 của các dòng có B là "Hà Nội". Công thức nào đúng?
+* =SUMIF(B2:B50,"Hà Nội",C2:C50)
+- =SUMIF(C2:C50,"Hà Nội",B2:B50)
+- =SUM(B2:B50,"Hà Nội",C2:C50)
+- =COUNTIF(B2:B50,"Hà Nội",C2:C50)
+> Ở SUMIF, vùng điều kiện đứng đầu và vùng tính tổng đứng cuối.
+M Trong SUMIFS, vùng tính tổng nằm ở vị trí nào?
+* Đầu tiên
+- Cuối cùng
+- Thứ hai
+- Vị trí nào cũng được
+> SUMIFS khác SUMIF: vùng tính tổng đứng đầu rồi tới các cặp vùng, điều kiện.
+M Đếm các ô lớn hơn giá trị ở F1. Điều kiện viết thế nào?
+* ">"&F1
+- ">F1"
+- >F1
+- "F1>"
+> ">F1" là so với chữ F1. Phải nối dấu so sánh với giá trị ô bằng &.
+E Trong VLOOKUP, tham số cuối là FALSE nghĩa là gì?
+* Khớp chính xác
+- Khớp gần đúng
+- Tìm từ dưới lên
+- Không phân biệt cột
+> TRUE hoặc bỏ trống là khớp gần đúng, cần dữ liệu xếp tăng dần.
+M Bảng ở A2:C10, tìm mã ở E2 và lấy cột thứ ba, công thức kéo xuống được. Chọn công thức đúng.
+* =VLOOKUP(E2,$A$2:$C$10,3,FALSE)
+- =VLOOKUP(E2,A2:C10,3,FALSE)
+- =VLOOKUP($A$2:$C$10,E2,3,FALSE)
+- =VLOOKUP(E2,$A$2:$C$10,C,FALSE)
+> Bảng phải khoá bằng $ để không trôi khi kéo xuống.
+M Cột cần lấy nằm bên trái cột tìm. Hàm nào làm được trực tiếp?
+* XLOOKUP
+- VLOOKUP
+- HLOOKUP
+- SUMIF
+> VLOOKUP chỉ lấy cột ở bên phải cột tìm. INDEX kết hợp MATCH cũng làm được.
+M XLOOKUP không tìm thấy thì hiện "Không có". Viết "Không có" ở tham số thứ mấy?
+* Thứ tư
+- Thứ hai
+- Thứ ba
+- Thứ năm
+> Thứ tự: giá trị tìm, vùng tìm, vùng trả về, nếu không thấy.
+M =MATCH("SP03",A2:A10,0) trả về gì khi SP03 nằm ở ô A4?
+* 3
+- 4
+- SP03
+- A4
+> MATCH trả về vị trí trong vùng. A4 là ô thứ ba của A2:A10.
+M "Đậu" khi cả B2 và C2 từ 5 trở lên. Công thức nào đúng?
+* =IF(AND(B2>=5,C2>=5),"Đậu","Rớt")
+- =IF(OR(B2>=5,C2>=5),"Đậu","Rớt")
+- =IF(B2:C2>=5,"Đậu","Rớt")
+- =AND(IF(B2>=5),IF(C2>=5))
+> AND đúng khi mọi điều kiện đúng.
+H =IF(C2>=5,"Trung bình",IF(C2>=8,"Giỏi","Yếu")) với C2 = 9 cho kết quả nào?
+* Trung bình
+- Giỏi
+- Yếu
+- Lỗi #VALUE!
+> 9>=5 đúng ngay ở điều kiện đầu nên dừng. Phải xét mức cao trước.
+M Trong IFS, viết điều kiện nào ở cuối để nhận mọi trường hợp còn lại?
+* TRUE
+- ELSE
+- FALSE
+- OTHER
+> IFS không có tham số "ngược lại", dùng TRUE làm điều kiện cuối.
+E Hàm nào luôn trả về ngày hiện tại, không kèm giờ?
+* TODAY
+- NOW
+- WEEKDAY
+- WORKDAY
+> NOW trả về cả ngày và giờ.
+M Tính ngày giao hàng sau 5 ngày làm việc kể từ A2, bỏ Thứ Bảy và Chủ nhật. Dùng công thức nào?
+* =WORKDAY(A2,5)
+- =A2+5
+- =WEEKDAY(A2,5)
+- =TODAY()+5
+> A2+5 tính cả ngày cuối tuần.
+H Vay 120 triệu, lãi 12% một năm, trả đều hằng tháng trong 24 tháng. Công thức nào tính tiền trả mỗi tháng?
+* =PMT(12%/12,24,120000000)
+- =PMT(12%,24,120000000)
+- =PMT(12%/12,2,120000000)
+- =NPER(12%/12,24,120000000)
+> Lãi suất và số kỳ phải cùng đơn vị tháng. Kết quả âm vì là tiền trả ra.
+H Những công thức nào lấy đúng giá ở cột C theo mã trong E2 (mã ở cột A)? Chọn tất cả đáp án đúng.
+* =XLOOKUP(E2,A2:A10,C2:C10)
+* =INDEX(C2:C10,MATCH(E2,A2:A10,0))
+* =VLOOKUP(E2,A2:C10,3,FALSE)
+- =HLOOKUP(E2,A2:C10,3,FALSE)
+- =MATCH(E2,C2:C10,0)
+> HLOOKUP tìm theo hàng đầu, MATCH chỉ trả về vị trí.

@@ -1,0 +1,43 @@
+@using AppliedInformaticsTraining.Web.OfficeExams
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model OfficeExamResults
+@{ ViewData["Title"] = "Kết quả thi trên file Office"; }
+<div class="page-header"><div><h2>Kết quả thi trên file Office</h2><p>Học viên làm bài trong Word, Excel, PowerPoint; hệ thống chấm từng yêu cầu trên tệp đã nộp.</p></div></div>
+<form method="get" class="filter-bar panel">
+    <div class="grow"><label for="search">Học viên</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Họ tên hoặc tên đăng nhập" /></div>
+    <div>
+        <label for="examKey">Đề</label>
+        <select id="examKey" name="examKey" class="form-select">
+            <option value="">Tất cả</option>
+            @foreach (var e in OfficeExamCatalog.All) { <option value="@e.Key" selected="@(Model.ExamKey == e.Key)">@e.App</option> }
+        </select>
+    </div>
+    <div class="d-flex align-items-end gap-2"><button class="btn btn-outline-primary">Lọc</button><a asp-action="Index" class="btn btn-link">Đặt lại</a></div>
+</form>
+<div class="panel flush">
+    <div class="table-responsive">
+        <table class="table table-ait mb-0 align-middle">
+            <thead><tr><th>Học viên</th><th>Đề</th><th>Bắt đầu</th><th>Yêu cầu đúng</th><th>Điểm</th><th>Kết quả</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Items.Items.Count == 0) { <tr><td colspan="7"><div class="empty-state">Chưa có bài thi nào phù hợp.</div></td></tr> }
+            @foreach (var a in Model.Items.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@a.LearnerName <span class="text-muted fw-normal">@a.UserName</span></td>
+                    <td>@OfficeExamCatalog.Find(a.ExamKey)?.App</td>
+                    <td>@a.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    @if (a.SubmittedAt is null) { <td colspan="3" class="text-muted">Đang làm bài</td><td></td> }
+                    else
+                    {
+                        <td>@a.CorrectTasks / @a.TotalTasks</td>
+                        <td>@a.Score</td>
+                        <td><span class="badge-soft @(a.Score >= OfficeExam.PassScore ? "badge-active" : "badge-inactive")">@(a.Score >= OfficeExam.PassScore ? "Đạt" : "Chưa đạt")</span></td>
+                        <td><a asp-action="Attempt" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Xem bài</a></td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Items, new Dictionary<string, string?> { ["search"] = Model.Search, ["examKey"] = Model.ExamKey })' />

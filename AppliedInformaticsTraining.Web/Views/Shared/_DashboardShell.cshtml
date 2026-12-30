@@ -12,7 +12,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - @roleLabel · Tin học ứng dụng</title>
+    <title>@ViewData["Title"] - @roleLabel · Tin học văn phòng</title>
     <partial name="_ThemeHead" />
     @RenderSection("Styles", required: false)
 </head>
@@ -21,8 +21,8 @@
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
     <aside class="sidebar" aria-label="Menu chính">
         <a class="sidebar-brand" href="/">
-            <span class="brand-mark">AI</span>
-            <span class="brand-text">Tin học ứng dụng<small>@roleLabel</small></span>
+            <img class="brand-mark" src="~/images/brand/logo-th.svg" alt="" />
+            <span class="brand-text">Tin học văn phòng<small>@roleLabel</small></span>
         </a>
         <nav class="sidebar-nav">
             @foreach (var item in items)
@@ -30,8 +30,10 @@
                 if (item.Section is not null && item.Section != lastSection)
                 {
                     lastSection = item.Section;
-                    <div class="sidebar-section">@item.Section</div>
+                    <div class="sidebar-section">@item.Section@if (item.Section == AppNavigation.LearnerTrees) { <button type="button" data-nav-collapse>Thu gọn tất cả</button> }</div>
+                    if (item.Section == AppNavigation.LearnerTrees) { @await Component.InvokeAsync("LearnerMenu") }
                 }
+                if (item.Section == AppNavigation.LearnerTrees) { continue; }
                 var isActive = ReferenceEquals(item, active);
                 <a href="@item.Href" class="@(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)" title="@item.Label">
                     @UiIcons.Get(item.Icon)
@@ -40,7 +42,7 @@
             }
         </nav>
         <div class="sidebar-foot">
-            <span class="nav-label">Tin học ứng dụng · 2026</span>
+            <span class="nav-label">Tin học văn phòng · 2026</span>
         </div>
     </aside>
     <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>

@@ -1,4 +1,4 @@
-﻿@using AppliedInformaticsTraining.Web.Services.Implementations
+@using AppliedInformaticsTraining.Web.Services.Implementations
 <ul class="navbar-nav user-menu">
     @if (User.Identity?.IsAuthenticated == true)
     {
@@ -13,20 +13,22 @@
                  : AppRoles.Learner;
         var initial = char.ToUpperInvariant(displayName.Trim()[0]).ToString();
 
-        <li class="nav-item d-flex align-items-center me-2">
-            <span class="user-chip">
+        <li class="nav-item dropdown">
+            <button type="button" class="user-chip user-chip-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản của @displayName">
                 <span class="avatar">@initial</span>
                 <span class="d-none d-md-inline">@displayName</span>
-                <span class="badge-soft badge-@role.ToLowerInvariant() d-none d-sm-inline">@ViText.Role(role)</span>
-            </span>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Profile">Hồ sơ</a>
-        </li>
-        <li class="nav-item">
-            <form class="d-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="btn btn-sm btn-outline-secondary">Đăng xuất</button>
-            </form>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end user-dropdown">
+                <div class="user-dropdown-head">
+                    <span class="avatar">@initial</span>
+                    <div><strong>@displayName</strong><small>@ViText.Role(role)</small></div>
+                </div>
+                <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">@UiIcons.Get("user") Hồ sơ</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword">@UiIcons.Get("lock") Đổi mật khẩu</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="dropdown-item">@UiIcons.Get("logout") Đăng xuất</button>
+                </form>
+            </div>
         </li>
     }
     else

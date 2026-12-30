@@ -1,0 +1,24 @@
+@using AppliedInformaticsTraining.Web.ViewComponents
+@model IReadOnlyList<MenuTree>
+@foreach (var tree in Model)
+{
+    <details class="nav-tree" open="@tree.IsOpen">
+        <summary title="@tree.Label">@UiIcons.Get(tree.Icon)<span class="nav-label">@tree.Label</span>@UiIcons.Get("chevron", "ui-icon nav-chevron")</summary>
+        <div class="nav-tree-body">
+            <a href="@tree.Href" class="@(tree.IsAllActive ? "active" : null)" aria-current="@(tree.IsAllActive ? "page" : null)">@tree.AllLabel</a>
+            @foreach (var g in tree.Groups)
+            {
+                <details class="nav-app @g.Tone" open="@g.IsOpen">
+                    <summary><i class="nav-dot" aria-hidden="true"></i><span>@g.Name</span><small>@g.Items.Count</small>@UiIcons.Get("chevron", "ui-icon nav-chevron")</summary>
+                    <div class="nav-leaves">
+                        @foreach (var i in g.Items)
+                        {
+                            <a href="@i.Href" title="@i.Label" class="@(i.IsActive ? "active" : null)" aria-current="@(i.IsActive ? "page" : null)"><span>@i.Label</span>@if (i.IsDone) { @UiIcons.Get("check", "ui-icon nav-done") }</a>
+                        }
+                        @if (g.Items.Count == 0) { <em>Chưa có bài cho lớp của bạn</em> }
+                    </div>
+                </details>
+            }
+        </div>
+    </details>
+}

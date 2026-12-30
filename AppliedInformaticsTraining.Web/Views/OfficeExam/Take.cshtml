@@ -1,0 +1,100 @@
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model OfficeExamTake
+@{
+    ViewData["Title"] = Model.Exam.Title;
+    var projects = Model.Exam.Projects;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề");
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/office-exam.css" asp-append-version="true" /> }
+<partial name="_NavButtons" model="nav" />
+
+<div id="office-exam" class="exam-layout study @StudyArt.Tone(Model.Exam.App)" data-attempt="@Model.AttemptId" data-remaining="@Model.RemainingSeconds" data-uploaded="@Model.Files.Count" data-total="@projects.Count">
+    <div class="exam-main">
+        @for (var i = 0; i < projects.Count; i++)
+        {
+            var (p, number) = (projects[i], i + 1);
+            var file = Model.Files.GetValueOrDefault(number);
+            <section class="study-box office-project" id="du-an-@number" data-project="@number" hidden="@(i > 0)" aria-labelledby="ten-du-an-@number">
+                <span class="eyebrow">Dự án @number / @projects.Count</span>
+                <h2 id="ten-du-an-@number">@p.Title</h2>
+                <p>@p.Intro</p>
+                <a class="btn btn-primary" asp-action="Starter" asp-route-id="@Model.AttemptId" asp-route-project="@number">@UiIcons.Get("download") Tải tệp dự án @number</a>
+
+                <ol class="office-tasks">
+                    @for (var t = 0; t < p.Tasks.Count; t++)
+                    {
+                        <li>
+                            <p>@p.Tasks[t].Text</p>
+                            <div class="office-marks">
+                                <label><input type="checkbox" data-mark="done-@number-@t" /> Đã làm</label>
+                                <label><input type="checkbox" data-mark="review-@number-@t" /> Xem lại sau</label>
+                            </div>
+                        </li>
+                    }
+                </ol>
+
+                <form asp-action="Upload" asp-route-id="@Model.AttemptId" method="post" enctype="multipart/form-data" class="office-upload @(file is null ? "" : "has-file")">
+                    <input type="hidden" name="project" value="@number" />
+                    <div>
+                        @if (file is null)
+                        {
+                            <strong>Chưa có tệp nào được tải lên</strong>
+                            <p>Lưu tệp trong @Model.Exam.App rồi chọn tệp đó ở đây.</p>
+                        }
+                        else
+                        {
+                            <strong>Đã nhận: @file.OriginalFileName</strong>
+                            <p>Lúc @file.UploadedAt.ToLocalTime().ToString("HH:mm:ss"). Tải lên lại nếu bạn sửa thêm.</p>
+                        }
+                    </div>
+                    <label class="btn @(file is null ? "btn-primary" : "btn-outline-primary")">
+                        @UiIcons.Get("upload") <span>@(file is null ? "Tải bài lên" : "Thay tệp khác")</span>
+                        <input type="file" name="file" class="visually-hidden" accept="@System.IO.Path.GetExtension(p.File)" />
+                    </label>
+                    <noscript><button class="btn btn-primary">Gửi tệp</button></noscript>
+                </form>
+
+                <div class="d-flex justify-content-between mt-3">
+                    <button type="button" class="btn btn-outline-secondary btn-nav" data-go="@(number - 1)" disabled="@(number == 1)">@UiIcons.Get("arrow-left")<span>Dự án trước</span></button>
+                    <button type="button" class="btn btn-outline-secondary btn-nav" data-go="@(number + 1)" disabled="@(number == projects.Count)"><span>Dự án sau</span>@UiIcons.Get("arrow-right")</button>
+                </div>
+            </section>
+        }
+    </div>
+
+    <aside class="exam-side panel">
+        <div class="exam-timer" role="timer" aria-live="off">
+            <div class="small text-muted">Thời gian còn lại</div>
+            <div id="timer" class="timer-value">--:--</div>
+        </div>
+        <nav class="office-list" aria-label="Dự án">
+            @for (var i = 0; i < projects.Count; i++)
+            {
+                <button type="button" data-go="@(i + 1)" class="@(Model.Files.ContainsKey(i + 1) ? "has-file" : "")">
+                    <strong>@(i + 1)</strong><span>@projects[i].Title<small><span data-done="@(i + 1)">0</span>/@projects[i].Tasks.Count đã làm · @(Model.Files.ContainsKey(i + 1) ? "đã có tệp" : "chưa có tệp")</small></span>
+                </button>
+            }
+        </nav>
+        <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#confirm-submit">Nộp bài</button>
+    </aside>
+</div>
+
+<div class="modal fade" id="confirm-submit" tabindex="-1" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="confirm-title">Nộp bài thi?</h5></div>
+            <div class="modal-body">
+                <p class="mb-0">
+                    @if (Model.Files.Count < projects.Count) { <text>Còn @(projects.Count - Model.Files.Count) dự án chưa có tệp, các dự án đó sẽ không có điểm. </text> }
+                    Sau khi nộp, bạn không sửa bài được nữa.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Làm tiếp</button>
+                <form id="submit-form" asp-action="Submit" asp-route-id="@Model.AttemptId" method="post"><button class="btn btn-primary">Nộp ngay</button></form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <script src="~/js/office-exam.js" asp-append-version="true"></script> }

@@ -1,0 +1,159 @@
+@using System.Globalization
+@using AppliedInformaticsTraining.Web.ViewModels.Classes
+@model TimetableViewModel
+@{
+    var inv = CultureInfo.InvariantCulture;
+    string D(DateTime d, string format = "dd/MM/yyyy") => d.ToString(format, inv);
+    string T(TimeOnly t) => t.ToString("HH:mm", inv);
+    // Links go back to the hosting page and scroll to the timetable again.
+    var classId = Model.IsSingleClass ? null : Model.ClassId;
+    string Page(string query) => $"{ViewContext.HttpContext.Request.PathBase}{ViewContext.HttpContext.Request.Path}?{query}{(classId is null ? "" : $"&classId={classId}")}#thoi-khoa-bieu";
+    string Week(DateTime d) => Page("week=" + D(d, "yyyy-MM-dd"));
+    string? ClassUrl(TimetableEntry e) => Model.IsSingleClass ? null : Url.Action("Details", Model.IsInstructor ? "Classes" : "MyClasses", new { id = e.ClassId });
+    var days = Enumerable.Range(0, 7).Select(i => Model.WeekStart.AddDays(i)).ToList();
+    // A day with overlapping sessions gets a wider column, so the blocks stay readable side by side.
+    var columns = string.Join(' ', days.Select(d =>
+    {
+        var lanes = Model.Entries.Where(e => e.Date.Date == d).Select(e => e.LaneCount).DefaultIfEmpty(1).Max();
+        return lanes == 1 ? "minmax(76px, 1fr)" : $"minmax({lanes * 76}px, {lanes}fr)";
+    }));
+    var thisWeek = Model.Today >= Model.WeekStart && Model.Today < Model.WeekStart.AddDays(7);
+}
+
+<style media="print">@@page { size: A4 landscape; margin: 8mm; }</style>
+
+<section class="panel timetable" id="thoi-khoa-bieu" aria-labelledby="tt-title">
+    <h3 class="panel-title" id="tt-title">@UiIcons.Get("calendar") Thời khoá biểu</h3>
+    <nav class="tt-tabs" aria-label="Cách xem">
+        <a href="@Week(Model.WeekStart)" class="@(Model.IsList ? null : "active")" aria-current="@(Model.IsList ? null : "page")">@UiIcons.Get("calendar") Dạng tuần</a>
+        <a href="@Page("view=list")" class="@(Model.IsList ? "active" : null)" aria-current="@(Model.IsList ? "page" : null)">@UiIcons.Get("menu") Toàn khoá</a>
+    </nav>
+
+    <form method="get" action="#thoi-khoa-bieu" class="tt-bar" data-auto-submit>
+        @if (Model.IsList) { <input type="hidden" name="view" value="list" /> }
+        @if (!Model.IsSingleClass)
+        {
+            <select name="classId" class="form-select" aria-label="Lớp">
+                <option value="">Thời khoá biểu cá nhân (tất cả lớp)</option>
+                @foreach (var (id, text) in Model.Classes)
+                {
+                    <option value="@id" selected="@(id == Model.ClassId)">@text</option>
+                }
+            </select>
+        }
+        @if (!Model.IsList)
+        {
+            <select name="week" class="form-select" aria-label="Tuần">
+                @foreach (var w in Model.Weeks)
+                {
+                    <option value="@D(w, "yyyy-MM-dd")" selected="@(w == Model.WeekStart)">Tuần @D(w) – @D(w.AddDays(6))@(w <= Model.Today && Model.Today < w.AddDays(7) ? " (tuần này)" : "")</option>
+                }
+            </select>
+        }
+        <noscript><button class="btn btn-primary">Xem</button></noscript>
+        <button type="button" class="btn btn-outline-primary" data-print>In</button>
+        @if (!Model.IsList)
+        {
+            if (!thisWeek) { <a class="btn btn-outline-primary" href="@Week(Model.Today)">Tuần này</a> }
+            <label class="tt-evening"><input type="checkbox" class="form-check-input" id="tt-evening" checked /> Buổi tối</label>
+        }
+        <span class="tt-legend"><i></i> Trùng lịch</span>
+    </form>
+
+    @if (Model.IsList)
+    {
+        if (Model.Entries.Count == 0)
+        {
+            <div class="empty-state">Chưa có buổi học nào.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-ait mb-0 align-middle">
+                    <thead><tr><th>Ngày</th><th>Giờ</th>@if (!Model.IsSingleClass) { <th>Môn học</th><th>Lớp</th> }<th>Buổi</th><th>Phòng</th>@if (!Model.IsInstructor) { <th>Giảng viên</th> }<th>Nội dung</th></tr></thead>
+                    <tbody>
+                    @foreach (var e in Model.Entries)
+                    {
+                        <tr class="@(e.Date < Model.Today ? "text-muted" : null)">
+                            <td class="text-nowrap">@ViText.DayOfWeek(e.Date.DayOfWeek), @D(e.Date)</td>
+                            <td class="text-nowrap">@T(e.Start) – @T(e.End) @if (e.IsConflict) { <span class="badge-soft badge-warn">Trùng lịch</span> }</td>
+                            @if (!Model.IsSingleClass)
+                            {
+                                <td>@e.ModuleName</td>
+                                <td><a href="@ClassUrl(e)">@e.ClassCode</a></td>
+                            }
+                            <td>@e.SessionNumber</td>
+                            <td>@e.Room</td>
+                            @if (!Model.IsInstructor) { <td>@e.InstructorName</td> }
+                            <td>@e.Content</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        if (Model.Entries.Count == 0)
+        {
+            <p class="tt-empty">Tuần này không có buổi học nào.
+                @if (Model.NextSessionDate is { } next) { <a href="@Week(next)">Xem buổi gần nhất, ngày @D(next)</a> }
+            </p>
+        }
+        <div class="tt-scroll">
+            <div class="tt-grid" style="--days:@columns">
+                <a class="tt-head tt-move" style="grid-area:1/1" href="@Week(Model.WeekStart.AddDays(-7))" aria-label="Tuần trước" title="Tuần trước">@UiIcons.Get("arrow-left")</a>
+                @for (var i = 0; i < 7; i++)
+                {
+                    <div class="tt-head @(days[i] == Model.Today ? "is-today" : null)" style="grid-area:1/@(i + 2)"><strong>@ViText.DayOfWeek(days[i].DayOfWeek)</strong> <span>@D(days[i], "dd/MM")</span></div>
+                }
+                <a class="tt-head tt-move" style="grid-area:1/9" href="@Week(Model.WeekStart.AddDays(7))" aria-label="Tuần sau" title="Tuần sau">@UiIcons.Get("arrow-right")</a>
+                @foreach (var p in TimetablePeriod.All)
+                {
+                    var eve = p.IsEvening ? "tt-eve" : null;
+                    <div class="tt-side @eve" style="grid-area:@(p.Number + 1)/1">Tiết @p.Number</div>
+                    @for (var i = 0; i < 7; i++)
+                    {
+                        <div class="tt-cell @eve @(days[i] == Model.Today ? "is-today" : null)" style="grid-area:@(p.Number + 1)/@(i + 2)"></div>
+                    }
+                    <div class="tt-side @eve" style="grid-area:@(p.Number + 1)/9">@T(p.Start)</div>
+                }
+                @foreach (var e in Model.Entries)
+                {
+                    <a class="tt-block @(e.IsConflict ? "is-conflict" : null) @(e.FirstPeriod >= TimetablePeriod.FirstEvening ? "tt-eve" : null)" href="@ClassUrl(e)" title="@e.Content"
+                       style="grid-area:@(e.FirstPeriod + 1)/@((e.Date - Model.WeekStart).Days + 2)/@(e.LastPeriod + 2);--lane:@e.Lane;--lanes:@e.LaneCount">
+                        <span class="visually-hidden">@ViText.DayOfWeek(e.Date.DayOfWeek), @(e.IsConflict ? "trùng lịch, " : "")</span>
+                        <strong>@e.ModuleName</strong>
+                        <span><b>Lớp:</b> @e.ClassCode (buổi @e.SessionNumber)</span>
+                        @if (!string.IsNullOrWhiteSpace(e.Room)) { <span><b>Phòng:</b> @e.Room</span> }
+                        @if (!Model.IsInstructor) { <span><b>GV:</b> @e.InstructorName</span> }
+                        <span class="tt-time">@UiIcons.Get("clock") @T(e.Start) → @T(e.End)</span>
+                    </a>
+                }
+            </div>
+        </div>
+
+        @* Phones: the same week as a list of days instead of a nine-column grid *@
+        <div class="tt-agenda">
+            <div class="tt-agenda-move">
+                <a class="btn btn-outline-primary" href="@Week(Model.WeekStart.AddDays(-7))" aria-label="Tuần trước">@UiIcons.Get("arrow-left")</a>
+                <strong>@D(Model.WeekStart, "dd/MM") – @D(Model.WeekStart.AddDays(6), "dd/MM/yyyy")</strong>
+                <a class="btn btn-outline-primary" href="@Week(Model.WeekStart.AddDays(7))" aria-label="Tuần sau">@UiIcons.Get("arrow-right")</a>
+            </div>
+            @foreach (var day in Model.Entries.GroupBy(e => e.Date.Date))
+            {
+                <h3>@ViText.DayOfWeek(day.Key.DayOfWeek) <span>@D(day.Key, "dd/MM")@(day.Key == Model.Today ? " · hôm nay" : "")</span></h3>
+                @foreach (var e in day)
+                {
+                    <a class="tt-block @(e.IsConflict ? "is-conflict" : null)" href="@ClassUrl(e)">
+                        <strong>@e.ModuleName</strong>
+                        <span class="tt-time">@UiIcons.Get("clock") @T(e.Start) → @T(e.End) · Tiết @e.FirstPeriod–@e.LastPeriod@(e.IsConflict ? " · Trùng lịch" : "")</span>
+                        <span><b>Lớp:</b> @e.ClassCode (buổi @e.SessionNumber)@(string.IsNullOrWhiteSpace(e.Room) ? "" : $" · Phòng {e.Room}")</span>
+                        @if (!Model.IsInstructor) { <span><b>GV:</b> @e.InstructorName</span> }
+                    </a>
+                }
+            }
+        </div>
+    }
+</section>

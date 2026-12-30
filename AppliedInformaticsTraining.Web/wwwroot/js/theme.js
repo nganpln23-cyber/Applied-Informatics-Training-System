@@ -14,6 +14,21 @@
         store('ait-sidebar', collapsed ? 'collapsed' : 'open');
     });
 
+    // ---- Menu trees (learner): "collapse all", and open the full menu when a tree is clicked in the icon-only rail ----
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest) return;
+        if (e.target.closest('[data-nav-collapse]')) {
+            all('.sidebar-nav details[open]').forEach(function (d) { d.open = false; });
+            return;
+        }
+        var summary = e.target.closest('.nav-tree > summary');
+        if (summary && root.classList.contains('sidebar-collapsed') && window.innerWidth >= 992) {
+            root.classList.remove('sidebar-collapsed');
+            store('ait-sidebar', 'open');
+            if (summary.parentNode.open) e.preventDefault(); // already open: only widen the menu
+        }
+    });
+
     // ---- Thin progress bar while the next page loads ----
     var bar = document.querySelector('.page-progress');
     function startBar() { if (bar) { bar.classList.remove('is-done'); bar.classList.add('is-loading'); } }
@@ -132,6 +147,12 @@
                 card.addEventListener('mouseleave', function () { card.style.transform = ''; });
             });
         }
+
+        // ---- Print button and filter forms that submit when a list changes ----
+        all('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+        all('form[data-auto-submit]').forEach(function (f) {
+            f.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') f.submit(); });
+        });
 
         // ---- Tabs: [data-tabs] > [data-tab="x"]  shows  [data-tab-panel="x"] ----
         all('[data-tabs]').forEach(function (tabs) {

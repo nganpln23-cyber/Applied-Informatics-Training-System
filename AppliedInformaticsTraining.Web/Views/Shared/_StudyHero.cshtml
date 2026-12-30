@@ -1,0 +1,22 @@
+@* Dark banner of the study pages: two-line title, short lead, up to three figures, one or two actions and an illustration. *@
+@model StudyHeroModel
+<section class="study-hero">
+    <div class="study-hero-text">
+        <h2>@Model.Title <em>@Model.Accent</em></h2>
+        <p>@Model.Lead</p>
+        @if (Model.Stats.Count > 0)
+        {
+            <dl class="study-hero-stats">
+                @foreach (var (value, label) in Model.Stats) { <div><dt>@label</dt><dd>@value</dd></div> }
+            </dl>
+        }
+        @if (Model.ActionText is not null || Model.SecondText is not null)
+        {
+            <div class="study-hero-actions">
+                @if (Model.ActionText is not null) { <a class="btn-pill btn-pill-white" href="@Model.ActionUrl"><span>@Model.ActionText</span>@UiIcons.Get("arrow-right")</a> }
+                @if (Model.SecondText is not null) { <a class="btn-pill btn-pill-line" href="@Model.SecondUrl">@Model.SecondText</a> }
+            </div>
+        }
+    </div>
+    <img class="study-hero-art" src="@StudyArt.Url(Model.Art)" alt="" width="450" height="340" />
+</section>

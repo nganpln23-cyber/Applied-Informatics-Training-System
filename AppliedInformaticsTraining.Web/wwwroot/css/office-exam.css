@@ -1,0 +1,46 @@
+/* Exams done in Office files: project page, project list and marked result. Loaded after study.css / exam.css. */
+#ket-qua { margin-top: 24px; }
+.office-project > p { max-width: 70ch; }
+.office-tasks { list-style: none; counter-reset: task; margin: 24px 0; padding: 0; }
+.office-tasks > li { counter-increment: task; position: relative; padding: 14px 0 14px 52px; border-top: 1px solid var(--st-line); }
+.office-tasks > li::before { content: counter(task); position: absolute; left: 0; top: 13px; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); font-weight: 800; }
+.office-tasks p { margin: 0; max-width: 72ch; padding-top: 4px; }
+.office-marks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 4px; font-size: 14px; color: #51647d; }
+.office-marks label { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; }
+.office-tasks > li:has([data-mark^="done"]:checked)::before { background: var(--tone); color: #fff; }
+.office-tasks > li:has([data-mark^="review"]:checked)::before { box-shadow: 0 0 0 3px var(--st-sun); }
+
+.office-upload { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px; border-radius: 18px; background: var(--tone-soft); }
+.office-upload p { margin: 0; font-size: 14px; color: #51647d; }
+.office-upload strong { overflow-wrap: anywhere; }
+.office-upload label:focus-within { outline: 3px solid var(--st-sun); outline-offset: 2px; }
+.office-upload.is-sending label { pointer-events: none; opacity: .65; }
+
+.office-list { display: grid; gap: 6px; margin-bottom: 14px; }
+.office-list button { display: flex; gap: 11px; align-items: center; width: 100%; padding: 9px; border: 1px solid transparent; border-radius: 14px; background: none; text-align: left; color: var(--st-navy); font-weight: 600; font-size: 14px; line-height: 1.35; }
+.office-list button:hover { background: #f1f6fd; }
+.office-list button.current { border-color: var(--tone); background: var(--tone-soft); }
+.office-list strong { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #e9eff7; }
+.office-list .has-file strong { background: var(--tone); color: #fff; }
+.office-list small { display: block; font-weight: 500; color: #51647d; }
+
+.office-score { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: center; }
+.office-score-value { font-size: 58px; line-height: 1.1; font-weight: 800; color: var(--tone); font-variant-numeric: tabular-nums; margin-right: 10px; }
+.office-score-value small { font-size: 20px; color: #51647d; }
+.office-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.office-skills li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 1fr) 44px; gap: 12px; align-items: center; font-size: 14.5px; }
+.office-skills b { text-align: right; font-variant-numeric: tabular-nums; }
+.office-bar { height: 10px; border-radius: 9px; background: #e9eff7; overflow: hidden; }
+.office-bar i { display: block; height: 100%; background: var(--tone); }
+.office-tasks.is-marked > li.is-done::before { background: #e3f3e8; color: #1d6b3d; }
+.office-tasks.is-marked > li.is-missed::before { background: #fdeae3; color: #a93413; }
+.is-done .office-mark { color: #1d6b3d; }
+.is-missed .office-mark { color: #a93413; }
+.office-tasks .office-how { color: #51647d; font-size: 14.5px; }
+
+@media (max-width: 991px) {
+  .office-score { grid-template-columns: 1fr; }
+  .office-list { display: flex; overflow-x: auto; margin-bottom: 8px; }
+  .office-list button { width: auto; flex: none; padding: 5px; }
+  .office-list button > span { display: none; }
+}

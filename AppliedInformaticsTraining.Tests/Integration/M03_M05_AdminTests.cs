@@ -412,4 +412,28 @@ public class M05_ClassTests(AppFixture app) : TestBase(app)
         Assert.True(FlashExtensions.HasFlashError(await c.FollowAsync(r)));
         Assert.False(await Db(db => db.ClassEnrollments.AnyAsync(e => e.ClassId == classId && e.LearnerId == TestData.Id(TestData.Gv03))));
     }
+
+    [Theory, Trait("Priority", "P1")]
+    [InlineData("07:00", "09:20", 1, 3)]
+    [InlineData("09:50", "12:10", 4, 6)]
+    [InlineData("07:30", "10:30", 1, 4)]
+    [InlineData("13:00", "16:00", 7, 9)]
+    [InlineData("22:00", "23:00", 16, 16)]
+    public void TC_CLS_011_TimetablePeriods(string start, string end, int first, int last) =>
+        Assert.Equal((first, last), AppliedInformaticsTraining.Web.Services.Implementations.TimetableService.PeriodsOf(TimeOnly.Parse(start), TimeOnly.Parse(end)));
+
+    [Fact, Trait("Priority", "P1")]
+    public async Task TC_CLS_012_TimetableShowsOnlyOwnClasses()
+    {
+        var first = await Db(db => db.ClassSessions.Where(s => s.ClassId == TestData.L01).OrderBy(s => s.Date).Select(s => s.Date).FirstAsync());
+        var hv = await As(TestData.Hv01);
+        var week = await hv.GetHtmlAsync($"/MyClasses?week={first:yyyy-MM-dd}");
+        Assert.Contains("tt-block", week);
+        Assert.Contains("tt-block", await hv.GetHtmlAsync($"/MyClasses/Details/{TestData.L01}"));
+        // a class of somebody else cannot be opened through the filter
+        var all = await hv.GetHtmlAsync($"/MyClasses?view=list&classId={TestData.L02}");
+        Assert.Contains($"/MyClasses/Details/{TestData.L01}", all);
+        Assert.DoesNotContain($"/MyClasses/Details/{TestData.L02}\"", all);
+        Assert.Contains($"/Instructor/Classes/Details/{TestData.L01}", await (await As(TestData.Gv01)).GetHtmlAsync("/Instructor/Classes?view=list"));
+    }
 }

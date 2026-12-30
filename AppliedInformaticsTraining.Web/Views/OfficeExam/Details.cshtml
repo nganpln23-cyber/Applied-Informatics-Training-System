@@ -1,0 +1,43 @@
+@using AppliedInformaticsTraining.Web.OfficeExams
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model OfficeExamCard
+@{
+    ViewData["Title"] = Model.Exam.Title;
+    var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề");
+}
+<partial name="_NavButtons" model="nav" />
+<div class="study">
+<div class="study-box exam-intro @StudyArt.Tone(Model.Exam.App)">
+    <div class="tile-art"><img src="@StudyArt.Image(Model.Exam.App)" alt="" /></div>
+    <div>
+        <h2>@Model.Exam.Title</h2>
+        <ul class="fact-boxes">
+            <li><strong>@Model.Exam.Projects.Count</strong> dự án</li>
+            <li><strong>@Model.Exam.TaskCount</strong> yêu cầu</li>
+            <li><strong>@OfficeExam.DurationMinutes</strong> phút</li>
+            <li><strong>@OfficeExam.PassScore/@OfficeExam.MaxScore</strong> điểm đạt</li>
+        </ul>
+        <ul class="rule-list">
+            <li>Bạn cần Microsoft @Model.Exam.App bản 2019 trở lên trên máy tính. Bản web và ứng dụng khác có thể thiếu lệnh hoặc lưu khác đi.</li>
+            <li>Với mỗi dự án: tải tệp, mở bằng @Model.Exam.App, bấm <strong>Enable Editing</strong>, làm 7 yêu cầu, lưu lại rồi tải tệp lên.</li>
+            <li>Bạn làm các dự án theo thứ tự tuỳ ý và tải lên lại bao nhiêu lần cũng được. Lần tải lên cuối cùng được chấm.</li>
+            <li>Đồng hồ chạy tiếp kể cả khi bạn đóng trang. Hết giờ, các tệp đã tải lên được chấm; dự án chưa tải tệp không có điểm.</li>
+            <li>Điểm bằng số yêu cầu làm đúng quy ra thang 1000. Kết quả từng yêu cầu chỉ hiện sau khi nộp bài.</li>
+        </ul>
+        @if (Model.Running is { } run)
+        {
+            <a class="btn btn-primary btn-lg" asp-action="Take" asp-route-id="@run.Id">Tiếp tục bài đang làm</a>
+        }
+        else if (Model.CanStart)
+        {
+            <form asp-action="Start" asp-route-id="@Model.Exam.Key" method="post" onsubmit="this.querySelector('button').disabled = true;">
+                <button type="submit" class="btn btn-primary btn-lg">Bắt đầu thi</button>
+            </form>
+        }
+        else
+        {
+            <div class="flash flash-info"><span>Lớp của bạn đã khoá nên không làm bài mới được.</span></div>
+        }
+    </div>
+</div>
+</div>

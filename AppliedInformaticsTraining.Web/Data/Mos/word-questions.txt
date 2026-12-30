@@ -1,0 +1,434 @@
+@topic MOS 1. Quản lý tài liệu
+E Bạn cần xem dàn ý và nhảy nhanh tới từng tiêu đề của một báo cáo 40 trang. Nên dùng gì?
+* Thẻ Headings trong ngăn Navigation
+- Thẻ Pages trong hộp thoại In
+- Nút Show/Hide ¶
+- Lệnh Word Count
+> Ngăn Navigation (Ctrl + F) có thẻ Headings, bấm vào tiêu đề là nhảy tới phần đó.
+E Phím tắt nào mở thẻ Go To để nhảy tới một trang, bảng hoặc bookmark?
+* Ctrl + G
+- Ctrl + H
+- Ctrl + K
+- Ctrl + J
+> Ctrl + G mở Go To. Ctrl + H là thay thế, Ctrl + K là liên kết, Ctrl + J là căn đều.
+M Bạn muốn bấm vào chữ "Xem phụ lục" thì tới tiêu đề "Phụ lục" trong cùng tài liệu. Trong hộp thoại Insert Hyperlink cần chọn mục nào?
+* Place in This Document
+- Existing File or Web Page
+- Create New Document
+- E-mail Address
+> Place in This Document liệt kê các tiêu đề và bookmark của tài liệu đang mở.
+E Nút ¶ trên thẻ Home có tác dụng gì?
+* Hiện dấu cách, dấu tab, dấu hết đoạn và các ký tự ẩn khác
+- Xoá mọi đoạn trống
+- Thêm một đoạn mới
+- Đổi hướng chữ
+> Show/Hide chỉ đổi cách hiển thị, không sửa nội dung.
+M Tên bookmark nào sau đây hợp lệ?
+* BangGia_2026
+- Bang Gia 2026
+- 2026BangGia
+- Bang-Gia!
+> Tên bookmark phải bắt đầu bằng chữ cái, không có dấu cách và ký tự đặc biệt, được dùng dấu gạch dưới.
+E Thêm chữ "BẢN NHÁP" mờ phía sau văn bản trên mọi trang bằng lệnh nào?
+* Design > Watermark
+- Insert > Text Box
+- Design > Page Color
+- Home > Text Effects
+> Watermark nằm trong nhóm Page Background của thẻ Design.
+M Trang bìa không được có header, các trang sau vẫn có. Cách làm gọn nhất?
+* Chọn Different First Page trong thẻ Header & Footer
+- Xoá header ở trang đầu
+- Đặt chữ header của trang bìa thành màu trắng
+- Tăng lề trên của trang bìa
+> Xoá header ở trang đầu sẽ làm mất header ở mọi trang cùng section. Different First Page tách riêng trang đầu.
+M Một bộ kiểu làm thay đổi cùng lúc phông, màu, khoảng cách của mọi đoạn có style. Bộ kiểu đó nằm ở đâu?
+* Design > Document Formatting
+- Layout > Page Setup
+- Insert > Quick Parts
+- View > Views
+> Style Set nằm trong nhóm Document Formatting trên thẻ Design.
+M Trước khi gửi tài liệu cho khách, bạn cần tìm và xoá tên tác giả, nhận xét và chữ ẩn. Dùng công cụ nào?
+* Inspect Document
+- Check Accessibility
+- Check Compatibility
+- Editor
+> Inspect Document tìm dữ liệu ẩn và thông tin cá nhân, cho xoá theo từng nhóm.
+M Công cụ nào báo rằng một hình trong tài liệu chưa có alt text?
+* Check Accessibility
+- Inspect Document
+- Check Compatibility
+- Word Count
+> Accessibility Checker tìm những chỗ gây khó cho người dùng trình đọc màn hình.
+E Khách hàng cần xem tài liệu với bố cục giữ nguyên trên mọi máy. Nên lưu dạng nào?
+* PDF
+- TXT
+- RTF
+- DOTX
+> PDF giữ nguyên trình bày. TXT mất định dạng, DOTX là tệp mẫu.
+M Đề yêu cầu thêm từ khoá "tuyển sinh" vào thuộc tính của tài liệu Word. Nhập vào ô nào ở File > Info?
+* Tags
+- Author
+- Status
+- Company
+> Trong Word, từ khoá của tài liệu hiển thị ở ô Tags.
+M Bạn chỉ cần in trang 2, 3, 4 và 7. Gõ gì vào ô Pages?
+* 2-4,7
+- 2:4;7
+- 2/3/4/7
+- 2+4+7
+> Dấu gạch nối là khoảng liên tục, dấu phẩy ngăn các trang rời.
+H Đề yêu cầu viền trang chỉ xuất hiện ở section 2. Sau khi chọn kiểu viền, cần chỉnh ô nào?
+* Apply to: This section
+- Art
+- Options > Margin
+- Setting: None
+> Ô Apply to quyết định phạm vi: cả tài liệu, section này hoặc chỉ trang đầu của section.
+H Những việc nào làm được trong ngăn hoặc hộp thoại mở từ Find? Chọn tất cả đáp án đúng.
+* Tìm chữ phân biệt hoa thường
+* Nhảy tới một bảng hoặc trang
+- Đổi khổ giấy
+- Thêm watermark
+> Hộp thoại Find and Replace có thẻ Find với Match case và thẻ Go To. Khổ giấy ở thẻ Layout, watermark ở thẻ Design.
+H Tài liệu có nội dung được đánh dấu Hidden. Phát biểu nào đúng theo thiết lập mặc định của Word?
+* Chữ ẩn hiện ra khi bật ¶ nhưng không được in
+- Chữ ẩn luôn được in
+- Chữ ẩn bị xoá khi lưu tệp
+- Chữ ẩn chỉ thấy khi mở bằng mật khẩu
+> Hidden chỉ ẩn chữ. Muốn in phải bật Print hidden text trong tuỳ chọn hiển thị.
+
+@topic MOS 2. Văn bản, đoạn và section
+E Cần đổi mọi chữ "khóa học" thành "khoá học" trong cả tài liệu. Cách nhanh nhất?
+* Ctrl + H rồi Replace All
+- Ctrl + F rồi sửa từng chỗ
+- Format Painter
+- Clear All Formatting
+> Replace All trong hộp thoại Find and Replace thay toàn bộ trong một lần.
+M Bạn thay "an" thành "AN" nhưng "ban", "lan" cũng bị đổi. Cần bật tuỳ chọn nào?
+* Find whole words only
+- Match case
+- Use wildcards
+- Ignore white-space characters
+> Find whole words only chỉ khớp nguyên từ, không khớp phần bên trong từ khác.
+E Chèn ký hiệu © bằng cách nào?
+* Insert > Symbol
+- Insert > Icons
+- Insert > Equation
+- Design > Watermark
+> Symbol chứa ký hiệu đặc biệt. Gõ (c) cũng được AutoCorrect đổi thành ©.
+E Bạn muốn chép định dạng của một tiêu đề sang năm tiêu đề khác nằm rải rác. Làm thế nào?
+* Bấm đúp Format Painter rồi quét từng tiêu đề
+- Bấm một lần Format Painter rồi quét năm lần
+- Copy rồi Paste từng tiêu đề
+- Bấm Clear All Formatting năm lần
+> Bấm đúp giữ Format Painter bật cho tới khi nhấn Esc. Bấm một lần chỉ dùng được một lần.
+E Lệnh nào đưa đoạn chữ đang có nhiều định dạng về dạng mặc định?
+* Clear All Formatting
+- Cut
+- Change Case
+- Show/Hide ¶
+> Clear All Formatting trên nhóm Font xoá định dạng, giữ nguyên nội dung.
+M Trong danh mục tài liệu tham khảo, dòng đầu sát lề, các dòng sau thụt vào 1 cm. Đây là kiểu thụt nào?
+* Hanging
+- First line
+- Indent Left
+- Mirror indents
+> Hanging giữ dòng đầu và thụt các dòng còn lại. First line thì ngược lại.
+M Đề yêu cầu giãn dòng đúng 20 pt. Trong ô Line spacing chọn gì?
+* Exactly
+- Multiple
+- Double
+- 1.5 lines
+> Exactly nhận số pt cố định. Multiple nhận hệ số như 1.15.
+E Phím tắt nào căn đều văn bản hai bên lề?
+* Ctrl + J
+- Ctrl + E
+- Ctrl + L
+- Ctrl + R
+> J là Justify. E giữa, L trái, R phải.
+M Muốn mọi đoạn dùng style Heading 1 đổi sang màu xanh cùng lúc, cách đúng là gì?
+* Bấm chuột phải vào Heading 1, chọn Modify và đổi màu
+- Chọn từng tiêu đề rồi đổi màu
+- Đổi Page Color
+- Dùng Text Highlight Color
+> Sửa style là sửa mọi đoạn dùng style đó.
+E Phím tắt ngắt sang trang mới là gì?
+* Ctrl + Enter
+- Shift + Enter
+- Alt + Enter
+- Ctrl + Tab
+> Ctrl + Enter chèn ngắt trang. Shift + Enter chỉ xuống dòng trong cùng đoạn.
+M Cần một trang nằm ngang giữa tài liệu dọc. Phải tạo gì trước và sau trang đó?
+* Ngắt section kiểu Next Page
+- Ngắt trang thường
+- Ngắt cột
+- Hai đoạn trống
+> Hướng giấy là thuộc tính của section, nên trang ngang phải nằm trong section riêng.
+M Bản tin có hai cột, bạn muốn tiêu đề phụ bắt đầu ở đầu cột thứ hai. Chèn gì?
+* Column break
+- Page break
+- Odd Page break
+- Text Wrapping break
+> Column break đẩy phần sau con trỏ sang cột kế tiếp.
+M Muốn có đường kẻ đứng giữa hai cột chữ, bật tuỳ chọn nào trong More Columns?
+* Line between
+- Equal column width
+- Spacing
+- Apply to
+> Line between vẽ đường kẻ giữa các cột.
+H Section 2 cần header khác section 1. Trước khi sửa header của section 2 phải làm gì?
+* Tắt Link to Previous
+- Bật Different Odd & Even Pages
+- Xoá section break
+- Bấm Update Field
+> Link to Previous còn bật thì sửa header section 2 sẽ đổi luôn section 1.
+H Trong ô Find what, mã nào đại diện cho dấu hết đoạn?
+* ^p
+- ^t
+- ^m
+- ^s
+> ^p là hết đoạn, ^t là tab, ^m là ngắt trang, ^s là dấu cách không ngắt.
+H Những lệnh nào tạo ra section mới? Chọn tất cả đáp án đúng.
+* Breaks > Next Page
+* Breaks > Continuous
+* Breaks > Odd Page
+- Breaks > Page
+- Breaks > Column
+> Nhóm Section Breaks gồm Next Page, Continuous, Even Page, Odd Page. Page và Column không tạo section.
+
+@topic MOS 3. Bảng và danh sách
+E Danh sách tên, lớp, điểm đang ngăn cách bằng dấu tab. Chuyển thành bảng bằng lệnh nào?
+* Insert > Table > Convert Text to Table
+- Insert > Table > Excel Spreadsheet
+- Insert > Text Box
+- Layout > Columns
+> Convert Text to Table tạo cột theo dấu ngăn cách.
+M Khi chuyển chữ thành bảng, mọi dữ liệu dồn vào một cột. Nguyên nhân hay gặp nhất?
+* Chọn sai dấu ngăn ở Separate text at
+- Chưa lưu tài liệu
+- Phông chữ quá lớn
+- Chưa bật Repeat Header Rows
+> Word chia cột theo dấu ngăn đã chọn, ví dụ tab, dấu phẩy.
+E Gộp ba ô ở hàng đầu thành một ô bằng lệnh nào?
+* Merge Cells
+- Split Cells
+- AutoFit
+- Distribute Columns
+> Merge Cells gộp các ô đang chọn.
+M Bảng dài ba trang, cần hàng tiêu đề tự xuất hiện ở đầu mỗi trang. Dùng gì?
+* Repeat Header Rows
+- Chép hàng tiêu đề vào đầu mỗi trang
+- Đưa tiêu đề vào header của trang
+- Split Table
+> Repeat Header Rows nằm ở nhóm Data của thẻ Table Layout. Con trỏ phải ở hàng đầu.
+M Lệnh nào biến một bảng thành hai bảng, bắt đầu từ hàng có con trỏ?
+* Split Table
+- Split Cells
+- Delete Rows
+- Convert to Text
+> Split Table tách bảng. Split Cells chỉ tách ô.
+M Muốn chữ trong mọi ô cách viền ô 0,3 cm, chỉnh ở đâu?
+* Cell Margins
+- Paragraph Spacing
+- Table Styles
+- Page Margins
+> Cell Margins đặt lề bên trong ô của cả bảng.
+M Đề yêu cầu có khoảng hở 0,1 cm giữa các ô. Cần bật tuỳ chọn nào?
+* Allow spacing between cells
+- Automatically resize to fit contents
+- Distribute Rows
+- Banded Rows
+> Tuỳ chọn này nằm trong Cell Margins (Table Options).
+E Muốn mọi cột trong bảng rộng bằng nhau, dùng lệnh nào?
+* Distribute Columns
+- AutoFit Contents
+- Merge Cells
+- Split Cells
+> Distribute Columns chia đều chiều rộng.
+M Sắp xếp bảng theo Lớp rồi theo Tên. Cần thiết lập thế nào trong hộp thoại Sort?
+* Sort by Lớp, Then by Tên
+- Sort by Tên, Then by Lớp
+- Sắp theo Lớp hai lần
+- Chỉ Sort by Tên
+> Mức đầu tiên là tiêu chí chính, Then by dùng khi mức đầu bằng nhau.
+M Sau khi sắp xếp, hàng tiêu đề bị trộn vào giữa bảng. Bạn đã quên gì?
+* Chọn Header row
+- Chọn Descending
+- Chọn Type: Date
+- Bật Banded Rows
+> Chọn Header row để Word không sắp xếp hàng đầu.
+E Đang ở một mục của danh sách, phím nào đưa mục đó xuống cấp thấp hơn?
+* Tab
+- Enter
+- Esc
+- Backspace
+> Tab xuống cấp, Shift + Tab lên cấp.
+M Danh sách thứ hai nối tiếp số 6, 7, 8. Muốn bắt đầu từ 1, chọn lệnh nào khi bấm chuột phải vào số?
+* Restart at 1
+- Continue Numbering
+- Adjust List Indents
+- Bullets
+> Restart at 1 tách danh sách và đánh lại từ đầu.
+M Muốn dùng logo của trường làm dấu đầu dòng, vào đâu?
+* Bullets > Define New Bullet > Picture
+- Insert > Icons
+- Numbering > Set Numbering Value
+- Design > Themes
+> Define New Bullet có ba nút Symbol, Picture, Font.
+M Muốn số thứ tự hiện thành "Bước 1:", "Bước 2:", dùng gì?
+* Define New Number Format
+- Define New Bullet
+- Set Numbering Value
+- Change Case
+> Trong Number format, thêm chữ "Bước " trước số và dấu hai chấm sau số.
+H Chuyển bảng trở lại thành chữ, các cột cách nhau bằng dấu chấm phẩy. Làm thế nào?
+* Table Layout > Convert to Text, chọn Other và gõ ;
+- Xoá bảng rồi gõ lại
+- Copy bảng rồi dán Keep Text Only
+- Insert > Table > Convert Text to Table
+> Convert to Text cho chọn dấu ngăn: đoạn, tab, dấu phẩy hoặc ký tự khác. Dán Keep Text Only luôn dùng tab.
+H Lệnh nào có trong nhóm AutoFit của bảng? Chọn tất cả đáp án đúng.
+* AutoFit Contents
+* AutoFit Window
+* Fixed Column Width
+- Merge Cells
+- Repeat Header Rows
+> Ba lựa chọn của AutoFit là theo nội dung, theo bề rộng trang và cố định bề rộng cột.
+
+@topic MOS 4. Tham chiếu
+E Chú thích nằm ở cuối trang chứa chữ được chú thích gọi là gì?
+* Footnote
+- Endnote
+- Caption
+- Comment
+> Footnote ở cuối trang, endnote ở cuối tài liệu hoặc section.
+E Muốn Word tạo mục lục tự động, các tiêu đề cần có gì?
+* Style Heading
+- Chữ in đậm
+- Chữ in hoa
+- Đánh số thủ công
+> Mục lục tự động lấy các đoạn có style Heading 1, 2, 3.
+M Bạn vừa sửa tên một tiêu đề. Mục lục chưa đổi theo. Cần làm gì?
+* Update Table > Update entire table
+- Update Table > Update page numbers only
+- Lưu và đóng tài liệu
+- Xoá style của tiêu đề
+> Update page numbers only không cập nhật tên tiêu đề.
+M Đề yêu cầu số chú thích dạng i, ii, iii. Chỉnh ở đâu?
+* Hộp thoại Footnote and Endnote, ô Number format
+- Home > Numbering
+- Insert > Page Number
+- References > Insert Citation
+> Mở hộp thoại bằng mũi tên góc nhóm Footnotes.
+H Cần đổi toàn bộ footnote thành endnote. Cách nào đúng?
+* Mở hộp thoại Footnote and Endnote, bấm Convert
+- Xoá từng footnote rồi gõ lại
+- Dùng Replace All
+- Đổi Location thành Below text
+> Convert chuyển đổi tất cả trong một lần.
+H Trong Custom Table of Contents, tuỳ chọn nào quyết định dấu chấm nối tên mục với số trang?
+* Tab leader
+- Show levels
+- Formats
+- Right align page numbers
+> Tab leader cho chọn dấu chấm, gạch hoặc không có.
+
+@topic MOS 5. Hình ảnh và đồ hoạ
+E Vẽ sơ đồ quy trình bốn bước có sẵn mẫu, nên dùng gì?
+* SmartArt
+- Icons
+- Screenshot
+- Watermark
+> SmartArt có nhóm Process cho quy trình.
+M Muốn chèn ảnh chụp chỉ một góc của cửa sổ đang mở, dùng lệnh nào?
+* Insert > Screenshot > Screen Clipping
+- Insert > Pictures > This Device
+- Insert > Icons
+- Picture Format > Crop
+> Screen Clipping cho kéo chọn vùng cần chụp.
+E Muốn chữ bám sát đường viền của hình có dạng tròn, chọn kiểu Wrap Text nào?
+* Tight
+- In Line with Text
+- Top and Bottom
+- Behind Text
+> Tight cho chữ chạy theo đường viền hình.
+M Hình đang bị xem như một ký tự, không kéo tự do được. Kiểu Wrap Text hiện tại là gì?
+* In Line with Text
+- Square
+- In Front of Text
+- Through
+> In Line with Text đặt hình trong dòng chữ. Đổi sang kiểu khác để di chuyển tự do.
+E Alt text dùng để làm gì?
+* Mô tả hình cho người dùng trình đọc màn hình
+- Tăng độ nét của hình
+- Đặt tên tệp hình
+- Hiện chú thích dưới hình khi in
+> Alt text không in ra, dành cho trình đọc màn hình.
+M Hình chỉ là đường trang trí, không mang nội dung. Trong ngăn Alt Text nên làm gì?
+* Chọn Mark as decorative
+- Gõ một dấu cách
+- Chép tên tệp vào
+- Xoá hình
+> Trình đọc màn hình sẽ bỏ qua hình được đánh dấu trang trí.
+M Bạn đã đổi nhiều hiệu ứng trên ảnh và muốn trả về ảnh ban đầu. Dùng lệnh nào?
+* Reset Picture
+- Compress Pictures
+- Change Picture
+- Remove Background
+> Reset Picture bỏ các định dạng đã áp dụng cho ảnh.
+M Thêm một ô ngay sau ô đang chọn trong SmartArt bằng lệnh nào?
+* SmartArt Design > Add Shape > Add Shape After
+- Insert > Shapes
+- SmartArt Design > Change Colors
+- Shape Format > Edit Shape
+> Add Shape thêm ô vào chính sơ đồ và tự sắp lại bố cục.
+H Sau khi chọn Remove Background, phần tóc của người bị xoá mất. Xử lý thế nào?
+* Mark Areas to Keep, tô vùng tóc, rồi Keep Changes
+- Discard All Changes rồi Crop
+- Mark Areas to Remove, tô vùng tóc
+- Tăng Brightness
+> Mark Areas to Keep báo cho Word giữ vùng đã tô.
+H Những đối tượng nào chèn từ nhóm Illustrations của thẻ Insert? Chọn tất cả đáp án đúng.
+* Shapes
+* 3D Models
+* Icons
+- Footnote
+- Watermark
+> Footnote ở thẻ References, Watermark ở thẻ Design.
+
+@topic MOS 6. Cộng tác
+E Muốn góp ý về một đoạn mà không sửa nội dung, dùng lệnh nào?
+* Review > New Comment
+- Insert > Text Box
+- Review > Track Changes
+- References > Insert Footnote
+> Nhận xét nằm ngoài nội dung, người khác trả lời được.
+M Góp ý đã được xử lý nhưng cần giữ lại trao đổi để xem sau. Nên làm gì?
+* Resolve thread
+- Delete
+- Delete All Comments in Document
+- Reject
+> Resolve đánh dấu đã xong mà vẫn giữ nội dung trao đổi.
+E Để Word ghi lại mọi chỉnh sửa từ lúc này, bật chức năng nào?
+* Track Changes
+- Read Mode
+- AutoSave
+- Compare
+> Track Changes, phím tắt Ctrl + Shift + E, ghi lại thêm, xoá, đổi định dạng.
+M Bạn chuyển Display for Review sang No Markup rồi gửi tệp. Người nhận mở ra sẽ thế nào?
+* Vẫn có thể thấy các thay đổi vì chúng chưa được nhận hay từ chối
+- Không còn thay đổi nào trong tệp
+- Tệp tự khoá
+- Mọi nhận xét bị xoá
+> No Markup chỉ đổi cách xem. Phải Accept hoặc Reject thì dấu vết mới hết.
+H Muốn người khác không tắt được việc theo dõi thay đổi, dùng gì?
+* Track Changes > Lock Tracking
+- Mark as Final
+- Show Markup
+- Simple Markup
+> Lock Tracking đặt mật khẩu, khoá cả việc nhận và từ chối thay đổi.
+H Đề yêu cầu nhận tất cả thay đổi và ngừng ghi thay đổi mới bằng một lệnh. Chọn lệnh nào?
+* Accept All Changes and Stop Tracking
+- Accept and Move to Next
+- Accept All Changes Shown
+- Reject All Changes and Stop Tracking
+> Lệnh nằm trong menu của nút Accept trên thẻ Review.

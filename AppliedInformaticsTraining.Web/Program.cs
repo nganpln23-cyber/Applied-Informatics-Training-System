@@ -103,6 +103,7 @@ builder.Services.AddSingleton<IAppEmailSender, LoggingEmailSender>();
 // ---------- Classes: enrollments, timetable, lock / removal ----------
 builder.Services.AddScoped<IClassService, ClassService>();
 builder.Services.AddScoped<IClassAccessService, ClassAccessService>();
+builder.Services.AddScoped<ITimetableService, TimetableService>();
 builder.Services.AddScoped<IPracticeSetService, PracticeSetService>();
 builder.Services.AddScoped<IPracticalAccessService, PracticalAccessService>();
 builder.Services.AddScoped<IInstructorDashboardService, InstructorDashboardService>();
@@ -139,6 +140,7 @@ builder.Services.AddScoped<IExamManagementService, ExamManagementService>();
 // One clock for every time-based rule (exam deadline, submission deadline, class lock), so tests can move time (TC-EXM-004/005, TC-PB-015, TC-LOCK-002).
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IExaminationService, ExaminationService>();
+builder.Services.AddScoped<IOfficeExamService, OfficeExamService>();
 builder.Services.AddScoped<IPracticeService, PracticeService>();
 builder.Services.AddHostedService<ExamExpiryBackgroundService>();
 

@@ -2,67 +2,80 @@
 @model IReadOnlyList<LearnerAssignmentViewModel>
 @{
     ViewData["Title"] = "Bài thực hành";
+    var open = Model.Where(a => a.IsOpen).SelectMany(a => a.Exercises).ToList();
+    var hero = new StudyHeroModel("Thực hành trên", "Word, Excel, PowerPoint.",
+        "Làm các đề giảng viên giao cho lớp: tải file đề nếu có, làm bài rồi nộp để được chấm.", "hero-lessons",
+        Model.Count == 0 ? [] : [(open.Count.ToString(), "bài tập"), (open.Count(e => e.Status is not null).ToString(), "đã nộp"), (open.Count(e => e.Status == SubmissionStatus.Graded).ToString(), "đã chấm")]);
 }
-
-<div class="page-header">
-    <div>
-        <h2>Đề luyện tập thực hành</h2>
-        <p>Các đề luyện tập giảng viên giao cho lớp của bạn. Tải file đề (nếu có), làm bài trên Word / Excel / PowerPoint rồi nộp file để được chấm.</p>
-    </div>
-</div>
+<div class="study">
+<partial name="_StudyHero" model="hero" />
 
 @if (Model.Count == 0)
 {
-    <div class="panel"><div class="empty-state"><div class="icon">📝</div>Lớp của bạn chưa được giao đề luyện tập nào.</div></div>
+    <div class="study-box"><div class="empty-state"><img src="@StudyArt.Url("word-text")" alt="" class="empty-art" />Lớp của bạn chưa được giao đề luyện tập nào.</div></div>
 }
 
+@if (open.Select(e => e.App).Distinct().Count() > 1)
+{
+    <fieldset class="app-filter">
+        <legend class="visually-hidden">Lọc theo ứng dụng</legend>
+        <label><input type="radio" name="app" value="all" checked /> Tất cả</label>
+        @foreach (var app in open.Select(e => e.App).Distinct().Order())
+        {
+            <label class="@StudyArt.Tone(app)"><input type="radio" name="app" value="@((int)app)" /> @app.ToDisplay()</label>
+        }
+    </fieldset>
+}
 @foreach (var a in Model)
 {
-    <div class="panel">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+    <section class="study-section">
+        <header class="study-section-head">
             <div>
-                <h3 class="panel-title mb-1">@a.SetTitle</h3>
-                <div class="small text-muted">
-                    Lớp @a.ClassCode · mở @a.OpenAt.ToString("dd/MM/yyyy HH:mm")
-                    @if (a.DueAt is { } due) { <span>· hạn nộp <strong class="@(a.IsPastDue ? "text-danger" : null)">@due.ToString("dd/MM/yyyy HH:mm")</strong></span> }
-                    · đáp án: @a.SolutionMode.ToDisplay()@if (a.SolutionOpenAt is { } so) { <span> (@so.ToString("dd/MM/yyyy"))</span> }
-                </div>
+                <h3>@a.SetTitle</h3>
+                @if (!string.IsNullOrEmpty(a.Description)) { <p>@a.Description</p> }
+                <ul class="chips">
+                    <li>Lớp @a.ClassCode</li>
+                    <li>Mở @a.OpenAt.ToString("dd/MM/yyyy HH:mm")</li>
+                    @if (a.DueAt is { } due) { <li class="@(a.IsPastDue ? "is-late" : "is-due")">Hạn nộp @due.ToString("dd/MM/yyyy HH:mm")</li> }
+                    <li>Đáp án: @a.SolutionMode.ToDisplay()@if (a.SolutionOpenAt is { } so) { <text> (@so.ToString("dd/MM/yyyy"))</text> }</li>
+                </ul>
             </div>
-            <div class="d-flex gap-1">
+            <div class="ms-auto">
                 @if (!a.IsOpen) { <span class="badge-soft badge-inactive">Chưa mở</span> }
                 else if (a.IsReadOnly) { <span class="badge-soft badge-locked" title="@a.ReadOnlyReason">Chỉ xem</span> }
                 else if (a.IsPastDue) { <span class="badge-soft badge-warn">Đã quá hạn</span> }
                 else { <span class="badge-soft badge-active">Đang mở</span> }
             </div>
-        </div>
-        @if (!string.IsNullOrEmpty(a.Description)) { <p class="small mb-2">@a.Description</p> }
+        </header>
         @if (a.IsOpen)
         {
-            <div class="table-responsive">
-                <table class="table table-ait mb-0 align-middle small">
-                    <thead><tr><th>Bài</th><th>Ứng dụng</th><th>Chủ đề</th><th>Trạng thái</th><th></th></tr></thead>
-                    <tbody>
-                    @foreach (var e in a.Exercises)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@e.Title</td>
-                            <td>@e.App.ToDisplay()</td>
-                            <td>@e.TopicName</td>
-                            <td>
+            <div class="tile-grid">
+                @foreach (var e in a.Exercises)
+                {
+                    var todo = e.Status is null && !a.IsReadOnly && !a.IsPastDue;
+                    <a class="tile @StudyArt.Tone(e.App)" asp-action="Details" asp-route-id="@e.ExerciseId">
+                        <div class="tile-art">
+                            <img src="@StudyArt.Image(e.App, e.Title, e.TopicName)" alt="" loading="lazy" />
+                            <span class="tile-flag">
                                 @if (e.Status is null) { <span class="badge-soft badge-inactive">Chưa nộp</span> }
                                 else if (e.Status == SubmissionStatus.Graded) { <span class="badge-soft badge-active">Đã chấm: @e.Score / @e.MaxScore</span> }
                                 else { <span class="badge-soft badge-warn">Đã nộp, chờ chấm</span> }
-                            </td>
-                            <td class="text-end"><a asp-action="Details" asp-route-id="@e.ExerciseId" class="btn btn-sm btn-outline-primary">@(e.Status is null && !a.IsReadOnly && !a.IsPastDue ? "Làm bài" : "Xem")</a></td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
+                            </span>
+                        </div>
+                        <div class="tile-body">
+                            <span class="eyebrow">@e.App.ToDisplay()</span>
+                            <h4>@e.Title</h4>
+                            <p class="tile-meta">@e.TopicName</p>
+                            <span class="tile-go @(todo ? "is-main" : "")">@(todo ? "Làm bài" : "Xem") @UiIcons.Get("arrow-right")</span>
+                        </div>
+                    </a>
+                }
             </div>
         }
         else
         {
-            <div class="text-muted small">Đề có @a.Exercises.Count bài, mở lúc @a.OpenAt.ToString("dd/MM/yyyy HH:mm").</div>
+            <div class="study-box tile-meta mb-0">Đề có @a.Exercises.Count bài, mở lúc @a.OpenAt.ToString("dd/MM/yyyy HH:mm").</div>
         }
-    </div>
+    </section>
 }
+</div>

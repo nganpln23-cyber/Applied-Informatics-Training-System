@@ -691,8 +691,11 @@ public class M14_RemovalTests(AppFixture app) : TestBase(app)
     }
 
     /// <summary>Text of the table of current learners (the page also lists removed learners in a separate section).</summary>
+    /// <summary>First table of the page, except the history of removed learners ("Người xoá"), which lists them on purpose.</summary>
     private static string LearnerTable(string html) =>
-        AppClient.Parse(html).QuerySelector("table.table-ait tbody")?.TextContent ?? "";
+        AppClient.Parse(html).QuerySelectorAll("table.table-ait")
+            .FirstOrDefault(t => t.QuerySelector("thead")?.TextContent.Contains("Người xoá") != true)
+            ?.QuerySelector("tbody")?.TextContent ?? "";
 
     private Task<ClassEnrollment> EnrollmentAsync(int id) =>
         Db(db => db.ClassEnrollments.IgnoreQueryFilters().AsNoTracking().FirstAsync(e => e.EnrollmentId == id));

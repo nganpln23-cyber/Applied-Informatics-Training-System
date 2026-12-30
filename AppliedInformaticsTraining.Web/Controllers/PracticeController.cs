@@ -21,11 +21,12 @@ public class PracticeController(
     /// /Practice                    - choose a module / topic
     /// /Practice?topicId=5          - practise one topic (links from Member 5's Recommended page)
     /// /Practice?moduleId=2         - mixed questions from one module
+    /// /Practice?mode=mixed         - mixed questions from all modules of the learner's classes
     /// /Practice?mode=review        - adaptive set: due reviews + weak topics
     /// </summary>
     public async Task<IActionResult> Index(string? mode, int? topicId, int? moduleId, int count = 0, CancellationToken ct = default)
     {
-        if (topicId is null && moduleId is null && !string.Equals(mode, "review", StringComparison.OrdinalIgnoreCase))
+        if (topicId is null && moduleId is null && mode?.ToLowerInvariant() is not ("review" or "mixed"))
         {
             return View(await practice.GetCatalogAsync(LearnerId, ct));
         }

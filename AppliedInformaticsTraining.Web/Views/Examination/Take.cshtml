@@ -8,7 +8,7 @@
 @{ var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi", WarnUnsaved: true); }
 <partial name="_NavButtons" model="nav" />
 
-<div id="exam" class="exam-layout" data-attempt-id="@Model.AttemptId" data-remaining="@Model.RemainingSeconds"
+<div id="exam" class="exam-layout study" data-attempt-id="@Model.AttemptId" data-remaining="@Model.RemainingSeconds"
      data-autosave="@Model.AutoSaveSeconds" data-total="@Model.Questions.Count">
 
     <div class="exam-main">
@@ -17,7 +17,7 @@
             var multi = q.QuestionType == QuestionType.MultipleChoice;
             <section class="panel exam-question" id="q@(q.Number)" data-aq="@q.AttemptQuestionId" data-number="@q.Number" hidden="@(q.Number != 1)">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="fw-semibold">Câu @q.Number / @Model.Questions.Count</div>
+                    <div class="question-no"><strong>@q.Number</strong><span>Câu @q.Number / @Model.Questions.Count</span></div>
                     <div class="d-flex gap-2 align-items-center">
                         <span class="badge-soft">@(multi ? "Chọn tất cả đáp án đúng" : "Chọn một đáp án")</span>
                         <label class="small"><input type="checkbox" class="flag-toggle" /> Đánh dấu để xem lại</label>

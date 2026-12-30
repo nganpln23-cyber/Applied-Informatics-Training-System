@@ -39,6 +39,7 @@ public static class UiIcons
         ["inbox"] = "<path d='M3 13.5 5.5 5h13l2.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z'/><path d='M3 13.5h5l1.5 2.5h5l1.5-2.5h5'/>",
         ["upload"] = "<path d='M12 16V4M7 9l5-5 5 5'/><path d='M4 16v3.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V16'/>",
         ["download"] = "<path d='M12 4v12M7 11l5 5 5-5'/><path d='M4 16v3.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V16'/>",
+        ["chevron"] = "<path d='m9 6 6 6-6 6'/>",
         ["check"] = "<path d='m5 12.5 4.5 4.5L19 7.5'/>",
         ["home"] = "<path d='M3 11 12 3.5 21 11'/><path d='M5.5 9.5V20h13V9.5'/><path d='M10 20v-6h4v6'/>",
         ["puzzle"] = "<path d='M10 3.5h4v2.2a1.8 1.8 0 1 0 3.6 0V3.5H20.5V9h-2.2a1.8 1.8 0 1 0 0 3.6h2.2v7.9H14v-2.2a1.8 1.8 0 1 0-3.6 0v2.2H3.5V14h2.2a1.8 1.8 0 1 0 0-3.6H3.5V3.5z'/>",
@@ -57,6 +58,9 @@ public record NavItem(string Href, string Label, string Icon, string? Section = 
 /// <summary>Sidebar menus for the three role layouts (single place to add a page).</summary>
 public static class AppNavigation
 {
+    /// <summary>Section of the learner entries that are grouped by Office application.</summary>
+    public const string LearnerTrees = "Nội dung học";
+
     public static IReadOnlyList<NavItem> For(string role) => role switch
     {
         AppRoles.Admin =>
@@ -75,6 +79,7 @@ public static class AppNavigation
             new("/Admin/PracticeSets", "Đề luyện tập", "layers"),
             new("/Admin/Exams", "Đề thi", "clipboard"),
             new("/Admin/Exams/Reviews", "Duyệt đề thi", "check"),
+            new("/Admin/OfficeExams", "Kết quả thi file Office", "upload"),
             new("/Admin/AuditLogs", "Nhật ký hệ thống", "shield", "Hệ thống"),
             new("/Admin/AiUsage", "Sử dụng AI", "cpu"),
         ],
@@ -90,24 +95,26 @@ public static class AppNavigation
             new("/Instructor/PracticeSets", "Đề luyện tập", "layers"),
             new("/Instructor/Exams", "Đề thi", "clipboard", "Đánh giá"),
             new("/Instructor/Exams/Reviews", "Đề cần duyệt", "check"),
+            new("/Instructor/OfficeExams", "Kết quả thi file Office", "upload"),
             new("/Instructor/Analytics", "Thống kê", "chart"),
             new("/Instructor/StudyGames/Leaderboard", "Xếp hạng thi nhanh", "trophy"),
         ],
         _ =>
         [
             new("/Learner", "Tổng quan", "dashboard", "Tổng quan"),
-            new("/MyClasses", "Lớp của tôi", "school", "Học tập"),
-            new("/Lessons", "Bài học lý thuyết", "book", "Học tập"),
-            new("/StudyGames", "Trò chơi ôn tập", "puzzle"),
-            new("/QuickQuiz", "Thi nhanh & xếp hạng", "zap"),
-            new("/Practice", "Luyện tập", "target"),
+            new("/MyClasses", "Lớp của tôi", "school"),
+            // These three are drawn as trees (Word / Excel / PowerPoint) by the LearnerMenu view component.
+            new("/Lessons", "Bài học", "book", LearnerTrees),
+            new("/PracticalTask", "Bài thực hành", "file", LearnerTrees),
+            new("/StudyGames", "Bài ôn", "puzzle", LearnerTrees),
+            new("/Practice", "Luyện tập", "target", "Luyện và thi tổng hợp"),
             new("/Examination", "Thi thử", "clock"),
-            new("/PracticalTask", "Đề luyện tập thực hành", "file"),
-            new("/Examination/History", "Bài thi của tôi", "history", "Tiến độ"),
+            new("/OfficeExam", "Thi trên file Office", "upload"),
+            new("/QuickQuiz", "Thi nhanh", "zap"),
+            new("/Examination/History", "Bài thi của tôi", "history", "Kết quả"),
             new("/Progress", "Tiến độ của tôi", "trending"),
             new("/Progress/Recommended", "Luyện tập gợi ý", "compass"),
             new("/Progress/Activity", "Lịch sử hoạt động", "activity"),
-            new("/Account/Profile", "Hồ sơ", "user", "Tài khoản"),
         ]
     };
 

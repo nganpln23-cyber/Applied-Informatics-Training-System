@@ -23,7 +23,8 @@ public class ExamExpiryBackgroundService(
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var exams = scope.ServiceProvider.GetRequiredService<IExaminationService>();
-                var graded = await exams.AutoSubmitExpiredAsync(stoppingToken);
+                var graded = await exams.AutoSubmitExpiredAsync(stoppingToken)
+                             + await scope.ServiceProvider.GetRequiredService<IOfficeExamService>().SubmitExpiredAsync(stoppingToken);
                 if (graded > 0)
                 {
                     logger.LogInformation("Auto-submitted {Count} expired exam attempt(s).", graded);

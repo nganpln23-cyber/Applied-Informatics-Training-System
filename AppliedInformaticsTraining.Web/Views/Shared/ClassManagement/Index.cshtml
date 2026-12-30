@@ -101,3 +101,8 @@
     }
     <partial name="_Pager" model="pager" />
 </div>
+
+@if (!Model.IsAdmin)
+{
+    @await Component.InvokeAsync("Timetable")
+}

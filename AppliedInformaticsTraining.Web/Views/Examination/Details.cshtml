@@ -6,23 +6,23 @@
 @{ var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách đề thi"); }
 <partial name="_NavButtons" model="nav" />
 
-<div class="page-header">
-    <div><h2>@Model.Title</h2>@if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }</div>
-</div>
-
-<div class="panel">
-    <h3 class="panel-title">Trước khi bắt đầu</h3>
-    <dl class="detail-list">
-        <dt>Câu hỏi</dt><dd>@Model.QuestionCount</dd>
-        <dt>Thời gian</dt><dd>@Model.DurationMinutes phút</dd>
-        <dt>Điểm đạt</dt><dd>@Model.PassScore.ToString("0.#")%</dd>
-        <dt>Lượt làm bài</dt><dd>Đã dùng @Model.AttemptsUsed@(Model.MaxAttempts is { } m ? $" / {m}" : " (không giới hạn)")</dd>
-        @if (Model.Topics.Count > 0) { <dt>Chủ đề</dt><dd>@string.Join(", ", Model.Topics)</dd> }
-    </dl>
-    <ul class="small text-muted">
+<div class="study">
+<div class="study-box exam-intro tone-exam">
+    <div class="tile-art"><img src="@StudyArt.Url("exam")" alt="" /></div>
+    <div>
+    <span class="eyebrow">Trước khi bắt đầu</span>
+    <h2>@Model.Title</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="tile-meta">@Model.Description</p> }
+    <ul class="fact-boxes">
+        <li><strong>@Model.QuestionCount</strong> câu hỏi</li>
+        <li><strong>@Model.DurationMinutes</strong> phút</li>
+        <li><strong>@Model.PassScore.ToString("0.#")%</strong> điểm đạt</li>
+        <li><strong>@Model.AttemptsUsed@(Model.MaxAttempts is { } m ? $"/{m}" : "")</strong> @(Model.MaxAttempts is null ? "lượt đã làm (không giới hạn)" : "lượt đã làm")</li>
+    </ul>
+    @if (Model.Topics.Count > 0) { <ul class="chips">@foreach (var t in Model.Topics) { <li>@t</li> }</ul> }
+    <ul class="rule-list">
         <li>Đồng hồ bắt đầu đếm ngược ngay khi bạn bấm <strong>Bắt đầu thi</strong> và vẫn tiếp tục chạy nếu bạn đóng trang.</li>
-        <li>Câu trả lời được lưu tự động sau vài giây và mỗi khi bạn thay đổi.</li>
-        <li>Khi hết giờ, bài thi được nộp tự động với các câu trả lời đã lưu.</li>
+        <li>Câu trả lời được lưu tự động sau vài giây và mỗi khi bạn thay đổi. Khi hết giờ, bài thi được nộp tự động với các câu trả lời đã lưu.</li>
         <li>Câu hỏi nhiều đáp án chỉ được tính đúng khi bạn chọn <strong>tất cả</strong> đáp án đúng và không chọn đáp án sai nào.</li>
         <li>Việc rời khỏi tab làm bài sẽ được ghi lại.</li>
     </ul>
@@ -45,4 +45,6 @@
     {
         <div class="flash flash-error">⚠ <span>Bạn đã dùng hết số lượt làm bài của đề này.</span></div>
     }
+</div>
+</div>
 </div>

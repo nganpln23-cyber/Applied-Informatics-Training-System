@@ -1193,6 +1193,95 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.ToTable("Modules");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.OfficeExamAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CorrectTasks")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DeadlineAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExamKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("IsAutoSubmitted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LearnerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ResultJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TotalTasks")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "ExamKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OfficeExamAttempts_Running")
+                        .HasFilter("[SubmittedAt] IS NULL");
+
+                    b.HasIndex("SubmittedAt", "DeadlineAt");
+
+                    b.ToTable("OfficeExamAttempts", (string)null);
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.OfficeExamFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("ProjectNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttemptId", "ProjectNumber")
+                        .IsUnique();
+
+                    b.ToTable("OfficeExamFiles", (string)null);
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalExercise", b =>
                 {
                     b.Property<int>("Id")
@@ -2301,6 +2390,28 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Navigation("Lesson");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.OfficeExamAttempt", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Learner");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.OfficeExamFile", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.OfficeExamAttempt", "Attempt")
+                        .WithMany("Files")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attempt");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalExercise", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.Topic", "Topic")
@@ -2607,6 +2718,11 @@ namespace AppliedInformaticsTraining.Web.Migrations
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.Module", b =>
                 {
                     b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.OfficeExamAttempt", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalExercise", b =>

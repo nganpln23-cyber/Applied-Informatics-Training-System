@@ -59,6 +59,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<StudyGamePlay> StudyGamePlays => Set<StudyGamePlay>();
     public DbSet<QuickQuizRun> QuickQuizRuns => Set<QuickQuizRun>();
 
+    // Exams done in Word, Excel or PowerPoint (the exams themselves are in OfficeExams)
+    public DbSet<OfficeExamAttempt> OfficeExamAttempts => Set<OfficeExamAttempt>();
+    public DbSet<OfficeExamFile> OfficeExamFiles => Set<OfficeExamFile>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

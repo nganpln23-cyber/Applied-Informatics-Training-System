@@ -1,10 +1,9 @@
-﻿@model LoginViewModel
+@model LoginViewModel
 @{
     ViewData["Title"] = "Đăng nhập";
 }
 
-<h1>Chào mừng bạn trở lại</h1>
-<p class="auth-sub">Đăng nhập để tiếp tục luyện tập.</p>
+<h1>Đăng nhập</h1>
 
 <form asp-action="Login" asp-route-returnUrl="@(ViewData["ReturnUrl"]?.ToString())" method="post">
     <div asp-validation-summary="ModelOnly"></div>
@@ -35,10 +34,7 @@
     <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
 </form>
 
-<div class="auth-register">
-    <span>Bạn chưa có tài khoản?</span>
-    <a class="btn btn-outline-primary w-100" asp-action="Register">Đăng ký tài khoản mới</a>
-</div>
+<p class="auth-switch">Chưa có tài khoản? <a asp-action="Register">Đăng ký</a></p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

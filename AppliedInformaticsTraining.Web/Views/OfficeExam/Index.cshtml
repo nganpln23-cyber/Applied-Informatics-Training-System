@@ -1,0 +1,73 @@
+@using AppliedInformaticsTraining.Web.OfficeExams
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model IReadOnlyList<OfficeExamCard>
+@{
+    ViewData["Title"] = "Thi trên file Office";
+    var hero = new StudyHeroModel("Làm bài trong Office,", "máy chấm từng yêu cầu.",
+        "Mỗi đề gồm 5 dự án. Bạn tải tệp về, làm trong Word, Excel hoặc PowerPoint trên máy của mình rồi tải lên để chấm.", "hero-exams",
+        Model.Count == 0 ? [] : [(OfficeExam.DurationMinutes + " phút", "mỗi đề"), ("35", "yêu cầu mỗi đề"), (OfficeExam.PassScore + "/" + OfficeExam.MaxScore, "điểm đạt")]);
+}
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/office-exam.css" asp-append-version="true" /> }
+<div class="study">
+<partial name="_StudyHero" model="hero" />
+
+@if (Model.Count == 0)
+{
+    <div class="study-box"><div class="empty-state"><img src="@StudyArt.Url("exam")" alt="" class="empty-art" />Bạn chưa thuộc lớp Word, Excel hoặc PowerPoint nào.</div></div>
+}
+
+<div class="exam-grid">
+@foreach (var c in Model)
+{
+    <article class="tile tile-exam exam-card @StudyArt.Tone(c.Exam.App)">
+        <div class="tile-art">
+            <img src="@StudyArt.Image(c.Exam.App)" alt="" loading="lazy" />
+            <span class="tile-flag">
+                @if (c.Running is not null) { <span class="badge-soft badge-warn">Đang làm</span> }
+                else if (c.BestScore >= OfficeExam.PassScore) { <span class="badge-soft badge-active">Đạt</span> }
+            </span>
+        </div>
+        <div class="tile-body">
+            <h4>@c.Exam.Title</h4>
+            <p class="tile-meta">Theo nhóm kỹ năng @c.Exam.Code. Đề tự soạn, không phải đề thi thật.</p>
+            <ul class="fact-boxes">
+                <li><strong>@c.Exam.Projects.Count</strong> dự án</li>
+                <li><strong>@c.Exam.TaskCount</strong> yêu cầu</li>
+                <li><strong>@c.Finished.Count</strong> lượt đã làm</li>
+                @if (c.BestScore is { } best) { <li class="is-best"><strong>@best</strong> cao nhất</li> }
+            </ul>
+            <div class="tile-actions">
+                @if (c.Running is { } run) { <a class="btn btn-primary" asp-action="Take" asp-route-id="@run.Id">Làm tiếp</a> }
+                else if (c.CanStart) { <a class="btn btn-primary" asp-action="Details" asp-route-id="@c.Exam.Key">Bắt đầu</a> }
+                else { <button class="btn btn-secondary" disabled>Lớp đã khoá</button> }
+                @if (c.Finished.Count > 0) { <a class="btn btn-outline-secondary" href="#ket-qua">Kết quả</a> }
+            </div>
+        </div>
+    </article>
+}
+</div>
+
+@if (Model.Any(c => c.Finished.Count > 0))
+{
+    <section class="study-box" id="ket-qua">
+        <h3>Bài đã nộp</h3>
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Đề</th><th>Bắt đầu</th><th>Yêu cầu đúng</th><th>Điểm</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var (exam, a) in Model.SelectMany(c => c.Finished.Select(a => (c.Exam, a))).OrderByDescending(x => x.a.StartedAt).Take(30))
+                {
+                    <tr>
+                        <td class="fw-semibold">@exam.App</td>
+                        <td>@a.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@a.CorrectTasks / @a.TotalTasks</td>
+                        <td>@a.Score <span class="badge-soft @(a.Score >= OfficeExam.PassScore ? "badge-active" : "badge-inactive")">@(a.Score >= OfficeExam.PassScore ? "Đạt" : "Chưa đạt")</span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-action="Result" asp-route-id="@a.Id">Xem lại</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+</div>

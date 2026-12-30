@@ -9,12 +9,17 @@
 
 <partial name="_NavButtons" model="nav" />
 
-<div class="mb-3">
-    <h2 class="mt-2">@Model.Title</h2>
-    <span class="badge bg-info text-dark">@Model.OfficeApp.ToDisplay()</span>
-    <span class="badge bg-secondary">@(Model.Topic?.Name ?? "Chủ đề")</span>
-    <span class="badge bg-primary">Điểm tối đa: @Model.MaxScore</span>
-    @if (access?.DueAt is { } dueAt) { <span class="badge bg-warning text-dark">Hạn nộp: @dueAt.ToString("dd/MM/yyyy HH:mm")</span> }
+<div class="study task-page @StudyArt.Tone(Model.OfficeApp)">
+<div class="study-box task-head">
+    <div class="tile-art"><img src="@StudyArt.Image(Model.OfficeApp, Model.Title, Model.Topic?.Name)" alt="" /></div>
+    <div>
+        <span class="eyebrow">@Model.OfficeApp.ToDisplay() · @(Model.Topic?.Name ?? "Chủ đề")</span>
+        <h2>@Model.Title</h2>
+        <ul class="chips">
+            <li>Điểm tối đa: @Model.MaxScore</li>
+            @if (access?.DueAt is { } dueAt) { <li class="is-due">Hạn nộp: @dueAt.ToString("dd/MM/yyyy HH:mm")</li> }
+        </ul>
+    </div>
 </div>
 
 @* Success / error messages are shown by the learner layout (_Flash). *@
@@ -226,6 +231,7 @@ else if (submission?.SheetContent != null)
         <div class="card-body"><partial name="_OnlineAnswerView" model="submission.OnlineContent" /></div>
     </div>
 }
+</div>
 
 @section Scripts {
     <partial name="_OnlineAnswerAssets" />

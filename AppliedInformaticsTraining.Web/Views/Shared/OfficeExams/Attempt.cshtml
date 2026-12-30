@@ -1,0 +1,9 @@
+@using AppliedInformaticsTraining.Web.ViewModels.OfficeExams
+@model OfficeExamResult
+@{ ViewData["Title"] = "Kết quả thi trên file Office"; }
+@section Styles { <link rel="stylesheet" href="~/css/office-exam.css" asp-append-version="true" /> }
+<div class="page-header">
+    <div><h2>@Model.LearnerName</h2><p>@Model.Title, bắt đầu lúc @Model.Attempt.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p></div>
+    <a asp-action="Index" class="btn btn-outline-secondary">@UiIcons.Get("arrow-left") Danh sách kết quả</a>
+</div>
+<partial name="_OfficeExamResult" model="Model" />

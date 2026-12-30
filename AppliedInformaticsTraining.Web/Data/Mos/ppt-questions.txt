@@ -1,0 +1,432 @@
+@topic MOS 1. Quản lý bài trình chiếu
+E Muốn logo xuất hiện ở cùng một chỗ trên mọi slide, chèn logo ở đâu?
+* Slide Master
+- Slide đầu tiên
+- Notes Page
+- Handout Master
+> Đối tượng đặt trên master hiện trên mọi slide dùng các layout của master đó.
+E Vào chế độ sửa Slide Master từ thẻ nào?
+* View
+- Insert
+- Design
+- Slide Show
+> View > Slide Master, cạnh đó là Handout Master và Notes Master.
+M Trong Slide Master, hình nhỏ nằm dưới hình lớn trên cùng là gì?
+* Các layout
+- Các slide của bài
+- Các section
+- Các trang ghi chú
+> Hình trên cùng là master, các hình nhỏ là layout của master.
+M Cần một layout riêng có hai khung ảnh và một khung chữ. Dùng lệnh nào trong Slide Master?
+* Insert Layout rồi Insert Placeholder
+- New Slide rồi Insert Pictures
+- Themes rồi Colors
+- Duplicate Slide
+> Insert Layout tạo layout, Insert Placeholder thêm khung nội dung theo loại.
+M Tên công ty phải nằm trên mọi trang phát in cho người nghe, không hiện trên slide. Đặt ở đâu?
+* Handout Master
+- Slide Master
+- Notes Master
+- Trang tiêu đề
+> Handout Master điều khiển trang phát in ra.
+H Lệnh Preserve trong Slide Master để làm gì?
+* Giữ master lại kể cả khi không slide nào dùng
+- Khoá master bằng mật khẩu
+- Lưu master thành tệp riêng
+- Giữ nguyên cỡ chữ của slide
+> PowerPoint có thể tự xoá master không dùng, Preserve ngăn điều đó.
+E Đổi bài từ tỉ lệ 4:3 sang 16:9 ở đâu?
+* Design > Slide Size
+- View > Zoom
+- Transitions > Effect Options
+- File > Print
+> Slide Size có Standard (4:3), Widescreen (16:9) và Custom.
+M Muốn in 3 slide mỗi trang có dòng kẻ để người nghe ghi chép, chọn kiểu in nào?
+* Handouts, 3 Slides
+- Notes Pages
+- Full Page Slides
+- Outline
+> Riêng kiểu 3 slide có dòng kẻ bên cạnh.
+E Phím nào trình chiếu từ slide đang chọn?
+* Shift + F5
+- F5
+- Ctrl + F5
+- Esc
+> F5 chiếu từ slide đầu tiên.
+M Bạn muốn thấy ghi chú và slide kế tiếp trong khi khán giả chỉ thấy slide. Dùng gì?
+* Presenter View
+- Reading View
+- Outline View
+- Slide Sorter
+> Presenter View hiện trên màn hình của người nói.
+M Cần một bài ngắn gồm slide 1, 4, 6 mà không tạo tệp mới và không ẩn slide. Dùng gì?
+* Custom Slide Show
+- Section
+- Hide Slide
+- Duplicate Slides
+> Custom Slide Show lưu danh sách slide thành bài chiếu có tên trong cùng tệp.
+M Bài chiếu ở quầy triển lãm phải tự chạy lặp lại liên tục. Chọn gì trong Set Up Slide Show?
+* Browsed at a kiosk (full screen)
+- Presented by a speaker
+- Show without animation
+- Show without narration
+> Kiosk chạy toàn màn hình và tự lặp. Cần đặt thời gian tự chuyển slide.
+M Chỉ người có mật khẩu mới mở được tệp. Dùng lệnh nào?
+* Protect Presentation > Encrypt with Password
+- Mark as Final
+- Always Open Read-Only
+- Inspect Document
+> Mark as Final và Always Open Read-Only chỉ là khuyến cáo, vẫn mở được tệp.
+M Muốn đo thời gian nói từng slide khi tập dượt, dùng lệnh nào?
+* Rehearse Timings
+- Custom Slide Show
+- Transitions > Duration
+- Hide Slide
+> Rehearse Timings ghi thời gian từng slide và có thể lưu để tự chuyển.
+H Khi giảm khổ slide từ 16:9 xuống 4:3, chọn gì để toàn bộ nội dung vẫn nằm trong slide?
+* Ensure Fit
+- Maximize
+- Crop to Shape
+- Lock aspect ratio
+> Ensure Fit thu nhỏ nội dung cho vừa. Maximize giữ to và có thể tràn ra ngoài.
+H Những dạng nào có thể tạo khi lưu hoặc xuất bài trình chiếu? Chọn tất cả đáp án đúng.
+* PDF
+* Video MP4
+* PowerPoint Show (.ppsx)
+- Bảng tính .xlsx
+- Tệp âm thanh .mp3
+> PowerPoint không xuất ra xlsx hay mp3.
+
+@topic MOS 2. Quản lý slide
+E Tạo nhanh một bản sao của slide đang chọn bằng phím tắt nào?
+* Ctrl + D
+- Ctrl + M
+- Ctrl + G
+- Ctrl + K
+> Ctrl + D nhân đôi. Ctrl + M thêm slide mới.
+M Tạo slide từ dàn ý trong Word, đoạn nào trở thành tiêu đề slide?
+* Đoạn có style Heading 1
+- Đoạn in đậm
+- Đoạn đầu mỗi trang
+- Đoạn căn giữa
+> Heading 1 thành tiêu đề, Heading 2 trở xuống thành nội dung.
+M Lấy ba slide từ bài khác và giữ nguyên màu sắc gốc. Làm thế nào?
+* Reuse Slides, chọn Keep source formatting
+- Slides from Outline
+- Insert > Object
+- Duplicate Selected Slides
+> Không chọn Keep source formatting thì slide theo giao diện của bài đang mở.
+E Slide 5 chưa dùng hôm nay nhưng cần giữ trong tệp. Nên làm gì?
+* Hide Slide
+- Delete Slide
+- Đổi chữ thành màu trắng
+- Đặt vào section riêng
+> Slide ẩn bị bỏ qua khi chiếu mà vẫn nằm trong tệp.
+E Chia bài thành các phần có tên như "Mở đầu", "Kết quả" bằng chức năng nào?
+* Section
+- Slide Zoom
+- Layout
+- Outline
+> Home > Section > Add Section.
+M Muốn đổi thứ tự cả nhóm slide "Kết quả" lên trước "Mở đầu", cách nhanh nhất?
+* Kéo tên section "Kết quả" lên trên
+- Cắt dán từng slide
+- Đổi số slide trong Header & Footer
+- Dùng Custom Show
+> Kéo tên section sẽ di chuyển mọi slide trong section.
+M Thêm số slide cho cả bài, trừ slide tiêu đề. Cần chọn hai mục nào?
+* Slide number và Don't show on title slide
+- Date and time và Footer
+- Footer và Fixed
+- Slide number và Update automatically
+> Sau đó bấm Apply to All.
+M Lệnh nào tạo một slide mới chứa ảnh thu nhỏ dẫn tới các phần của bài?
+* Summary Zoom
+- Section Zoom
+- Slide Zoom
+- Hyperlink
+> Summary Zoom tạo slide mới. Hai loại còn lại chèn ô vào slide đang mở.
+H Chèn ô dẫn tới phần "Kết quả", chiếu hết phần đó rồi quay lại slide hiện tại. Dùng gì?
+* Section Zoom
+- Slide Zoom
+- Summary Zoom
+- Action: Next Slide
+> Section Zoom chiếu hết các slide trong section rồi trở về.
+H Đổi nền của riêng slide 3 thành ảnh. Phát biểu nào đúng?
+* Dùng Format Background trên slide 3 và không bấm Apply to All
+- Dùng Slide Master rồi đổi nền ở hình trên cùng
+- Dùng Design > Themes
+- Chèn ảnh rồi bấm Apply to All
+> Format Background áp dụng cho slide đang chọn, chỉ lan ra cả bài khi bấm Apply to All.
+
+@topic MOS 3. Chữ, hình và ảnh
+E Chia chữ trong một khung thành hai cột bằng lệnh nào?
+* Home > Add or Remove Columns
+- Insert > Table
+- Design > Slide Size
+- View > Guides
+> Nút nằm trong nhóm Paragraph.
+E Hiệu ứng chữ nghệ thuật cho tiêu đề nằm ở nhóm nào khi chọn khung chữ?
+* Shape Format > WordArt Styles
+- Transitions > Effect Options
+- Design > Variants
+- Insert > Media
+> WordArt Styles có mẫu chữ, màu, viền và hiệu ứng.
+M Cắt ảnh theo hình tròn dùng lệnh nào?
+* Crop > Crop to Shape
+- Crop > Fill
+- Remove Background
+- Picture Border
+> Crop to Shape giữ ảnh trong đường viền của hình đã chọn.
+M Khi nhập chiều cao mới, chiều rộng ảnh cũng đổi theo. Vì sao?
+* Đang bật Lock aspect ratio
+- Ảnh đang nằm trong nhóm
+- Đang bật Snap to Grid
+- Ảnh đã bị cắt
+> Lock aspect ratio giữ tỉ lệ. Bỏ chọn nếu cần hai số độc lập.
+E Hai hình chồng lên nhau, muốn hình đang chọn nằm trên cùng. Dùng lệnh nào?
+* Bring to Front
+- Send to Back
+- Send Backward
+- Group
+> Bring to Front đưa lên trên mọi đối tượng.
+M Ba hình cần cách đều nhau theo chiều ngang. Dùng lệnh nào?
+* Align > Distribute Horizontally
+- Align > Align Left
+- Align > Align Middle
+- Rotate > Flip Horizontal
+> Distribute chia đều khoảng cách. Align chỉ canh thẳng.
+M Ba hình cần thẳng nhau ở mép trên. Dùng lệnh nào?
+* Align Top
+- Align Left
+- Distribute Vertically
+- Bring Forward
+> Align Top canh mép trên các hình được chọn.
+E Phím tắt nào nhóm nhiều hình thành một?
+* Ctrl + G
+- Ctrl + D
+- Ctrl + J
+- Ctrl + H
+> Ctrl + Shift + G bỏ nhóm.
+M Trên slide có nhiều hình chồng nhau, cần tìm và tạm ẩn một hình. Mở gì?
+* Selection Pane
+- Animation Pane
+- Notes Pane
+- Format Painter
+> Selection Pane (Alt + F10) liệt kê đối tượng, có biểu tượng mắt để ẩn hiện.
+E Công cụ nào hiện đường kẻ dọc, ngang kéo được để canh hình?
+* Guides
+- Gridlines
+- Ruler
+- Outline
+> Guides kéo được. Gridlines là lưới cố định.
+M Chọn chữ "Trang web trường" và gắn địa chỉ web. Phím tắt nào?
+* Ctrl + K
+- Ctrl + L
+- Ctrl + W
+- Ctrl + U
+> Ctrl + K mở hộp thoại liên kết.
+M Muốn một hình có đúng định dạng của hình khác (màu, viền, bóng). Cách nhanh nhất?
+* Format Painter
+- Duplicate
+- Change Shape
+- Merge Shapes
+> Format Painter chép định dạng, giữ hình dạng và chữ.
+M Đổi hình chữ nhật thành hình mũi tên mà giữ chữ và màu bên trong. Dùng lệnh nào?
+* Edit Shape > Change Shape
+- Xoá rồi vẽ hình mới
+- Convert to SmartArt
+- Merge Shapes > Union
+> Change Shape chỉ đổi hình dạng.
+M Phần ảnh bị cắt vẫn còn trong tệp. Muốn xoá hẳn, dùng gì?
+* Compress Pictures, chọn Delete cropped areas of pictures
+- Reset Picture
+- Crop > Fit
+- Send to Back
+> Sau khi xoá, không khôi phục được phần đã cắt.
+H Khung chữ tự thu nhỏ cỡ chữ khi gõ nhiều. Muốn giữ cỡ chữ cố định, chọn gì trong tuỳ chọn Autofit?
+* Do not Autofit
+- Shrink text on overflow
+- Wrap text in shape
+- Resize shape to fit text
+> Do not Autofit giữ cả cỡ chữ lẫn cỡ khung.
+H Ba hình phải canh giữa theo slide, không theo nhau. Bật tuỳ chọn nào trong menu Align trước?
+* Align to Slide
+- Align Selected Objects
+- View Gridlines
+- Snap to Grid
+> Align to Slide dùng mép và tâm của slide làm mốc.
+M Trong một danh sách, bạn cần đưa hai dòng xuống cấp thấp hơn. Đặt con trỏ ở đầu dòng rồi nhấn phím nào?
+* Tab
+- Shift + Tab
+- Ctrl + Enter
+- Home
+> Tab xuống một cấp, Shift + Tab lên một cấp.
+E Chụp một vùng của cửa sổ khác và đưa thẳng vào slide bằng lệnh nào?
+* Insert > Screenshot > Screen Clipping
+- Insert > Photo Album
+- Insert > Video
+- View > Reading View
+> Màn hình mờ đi để bạn kéo chọn vùng.
+H Khi hai hình đã nhóm, muốn đổi màu một hình. Cách nào đúng?
+* Bấm vào nhóm, bấm thêm lần nữa vào hình cần đổi rồi đổi màu
+- Bắt buộc phải bỏ nhóm
+- Xoá nhóm và vẽ lại
+- Chỉ đổi được trong Slide Master
+> Bấm lần hai chọn riêng một hình trong nhóm.
+H Những việc nào giúp người dùng trình đọc màn hình? Chọn tất cả đáp án đúng.
+* Thêm alt text cho ảnh
+* Sắp xếp thứ tự đọc của các đối tượng
+* Đặt tiêu đề cho mỗi slide
+- Dùng nhiều hiệu ứng chuyển trang
+- Lưu bài dạng .ppsx
+> Check Accessibility báo các lỗi thiếu alt text, thiếu tiêu đề slide và thứ tự đọc.
+
+@topic MOS 4. Bảng, biểu đồ, SmartArt và media
+E Chuyển danh sách gạch đầu dòng thành sơ đồ bằng lệnh nào?
+* Convert to SmartArt
+- Insert > Chart
+- WordArt
+- Convert to Shapes
+> Nút nằm trong nhóm Paragraph của thẻ Home.
+M Chuyển SmartArt trở lại thành danh sách chữ bằng lệnh nào?
+* SmartArt Design > Convert > Convert to Text
+- Reset Graphic
+- Change Layout
+- Ungroup
+> Convert to Shapes tạo hình rời, Convert to Text tạo danh sách.
+E Sửa số liệu của biểu đồ trên slide bằng lệnh nào?
+* Chart Design > Edit Data
+- Chart Design > Quick Layout
+- Format > Shape Fill
+- Insert > Table
+> Edit Data mở bảng số liệu của biểu đồ.
+M Biểu đồ cột cần đổi thành biểu đồ đường, giữ nguyên số liệu. Dùng gì?
+* Change Chart Type
+- Switch Row/Column
+- Select Data
+- Chart Styles
+> Change Chart Type đổi loại mà không mất dữ liệu.
+M Bảng trên slide cần tô xen kẽ các hàng. Bật tuỳ chọn nào?
+* Banded Rows
+- Header Row
+- First Column
+- Total Row
+> Banded Rows trong Table Style Options.
+E Muốn video tự phát khi tới slide, đặt Start thành gì?
+* Automatically
+- When Clicked On
+- In Click Sequence
+- Rewind after Playing
+> Ô Start nằm trên thẻ Playback.
+M Chỉ phát đoạn từ giây 10 đến giây 40 của video. Dùng gì?
+* Trim Video
+- Crop
+- Fade Duration
+- Bookmark
+> Trim Video đặt Start Time và End Time. Crop cắt khung hình.
+M Nhạc nền phải chạy tiếp khi chuyển sang các slide sau. Chọn gì?
+* Play Across Slides
+- Loop until Stopped
+- Hide During Show
+- Trim Audio
+> Loop chỉ lặp lại, không giúp nhạc chạy qua slide khác.
+M Ghi lại thao tác trên màn hình và chèn vào slide. Dùng lệnh nào?
+* Insert > Screen Recording
+- Insert > Screenshot
+- Insert > Audio > Record Audio
+- View > Macros
+> Screen Recording tạo video của vùng đã chọn.
+E Thu giọng nói thẳng vào slide bằng lệnh nào?
+* Insert > Audio > Record Audio
+- Insert > Video
+- Insert > Object
+- Review > New Comment
+> Record Audio dùng micro của máy.
+M Xoay mô hình 3D tới góc nhìn có sẵn bằng gì?
+* 3D Model Views
+- Shape Effects > 3-D Rotation
+- Crop to Shape
+- Picture Styles
+> 3D Model Views nằm trên thẻ 3D Model.
+M Video cần mờ dần khi kết thúc trong 2 giây. Chỉnh ô nào?
+* Fade Out
+- Fade In
+- Volume
+- Start
+> Fade Duration có hai ô Fade In và Fade Out.
+H Biểu đồ đang hiện năm làm chuỗi, cần đổi năm sang trục ngang. Dùng gì?
+* Switch Row/Column
+- Change Colors
+- Add Chart Element > Axes
+- Edit Data > Table Design
+> Switch Row/Column hoán đổi chuỗi và nhãn trục. Nếu nút mờ, mở Edit Data trước.
+H Những tuỳ chọn nào có trên thẻ Playback của video? Chọn tất cả đáp án đúng.
+* Play Full Screen
+* Loop until Stopped
+* Trim Video
+- Crop to Shape
+- Slide Size
+> Crop nằm ở Video Format, Slide Size ở Design.
+
+@topic MOS 5. Chuyển trang và hoạt hình
+E Hiệu ứng khi chuyển từ slide này sang slide khác gọi là gì?
+* Transition
+- Animation
+- Motion Path
+- Emphasis
+> Animation là hiệu ứng của đối tượng trong slide.
+E Muốn mọi slide có cùng hiệu ứng chuyển trang, bấm nút nào sau khi chọn hiệu ứng?
+* Apply To All
+- Preview
+- Effect Options
+- Add Animation
+> Apply To All áp dụng cả hiệu ứng và thời gian.
+M Slide phải tự chuyển sau 8 giây và không chuyển khi bấm chuột. Thiết lập thế nào?
+* Bỏ On Mouse Click, bật After 00:08
+- Bật On Mouse Click, Duration 08.00
+- Bỏ After, Duration 08.00
+- Delay 08.00
+> Duration là độ dài hiệu ứng, After là thời gian chờ trước khi chuyển.
+M Muốn hiệu ứng Push đi từ bên trái sang, chỉnh ở đâu?
+* Effect Options
+- Duration
+- Sound
+- Advance Slide
+> Effect Options đổi hướng hoặc kiểu của hiệu ứng.
+E Hiệu ứng làm đối tượng biến mất thuộc nhóm nào?
+* Exit
+- Entrance
+- Emphasis
+- Motion Paths
+> Exit có biểu tượng màu đỏ.
+M Hình thứ hai phải chạy ngay sau khi hình thứ nhất chạy xong, không cần bấm. Đặt Start thành gì?
+* After Previous
+- With Previous
+- On Click
+- By Paragraph
+> With Previous chạy cùng lúc.
+M Hình đã có hiệu ứng xuất hiện, cần thêm hiệu ứng nhấn mạnh. Dùng nút nào?
+* Add Animation
+- Chọn hiệu ứng mới trong khung Animation
+- Animation Painter
+- Trigger
+> Chọn trong khung Animation sẽ thay hiệu ứng cũ.
+M Đổi thứ tự chạy của các hiệu ứng bằng cách nào?
+* Move Earlier / Move Later trong Animation Pane
+- Bring Forward / Send Backward
+- Đổi Duration
+- Đổi vị trí hình trên slide
+> Thứ tự lớp hình không ảnh hưởng thứ tự hiệu ứng.
+H Danh sách phải hiện từng dòng một. Sau khi đặt hiệu ứng, chọn gì?
+* Effect Options > By Paragraph
+- Effect Options > As One Object
+- Start: With Previous
+- Repeat
+> By Paragraph tách hiệu ứng theo từng đoạn.
+H Transition nào làm hình di chuyển mượt giữa hai slide chứa cùng đối tượng?
+* Morph
+- Fade
+- Wipe
+- Split
+> Morph cần hai slide có ít nhất một đối tượng chung.

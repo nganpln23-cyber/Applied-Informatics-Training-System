@@ -5,47 +5,22 @@
     var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<section class="hero">
+<section class="hero hero-center">
     <span class="hero-blob b1" aria-hidden="true"></span>
     <span class="hero-blob b2" aria-hidden="true"></span>
     <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-7">
-                <span class="hero-eyebrow">Tin học ứng dụng · Kỹ năng thực hành</span>
-                <h1 data-split-words>Luyện kỹ năng tin học, <em>tự tin</em> vượt qua kỳ thi.</h1>
-                <p class="lead reveal" style="--reveal-delay:.6s">Trắc nghiệm theo chủ đề có phản hồi ngay, thi thử có giới hạn thời gian, bài thực hành Word / Excel / PowerPoint do giảng viên chấm và theo dõi tiến độ gợi ý bạn nên luyện gì tiếp theo.</p>
-                <div class="d-flex flex-wrap gap-2 mt-4 reveal" style="--reveal-delay:.75s">
-                    @if (signedIn)
-                    {
-                        <a class="btn btn-white btn-lg" asp-controller="Account" asp-action="Dashboard">Về trang tổng quan @UiIcons.Get("arrow-right")</a>
-                    }
-                    else
-                    {
-                        <a class="btn btn-white btn-lg" asp-controller="Account" asp-action="Login">Đăng nhập để bắt đầu @UiIcons.Get("arrow-right")</a>
-                    }
-                </div>
-            </div>
-            <div class="col-lg-5 d-none d-md-block">
-                <div class="hero-visual reveal reveal-zoom" style="--reveal-delay:.4s">
-                    <div class="hero-card" data-tilt>
-                        <div class="mini-kpi">
-                            <div><strong data-count="@Model.Questions">@Model.Questions</strong><span>Câu hỏi</span></div>
-                            <div><strong data-count="@Model.Topics">@Model.Topics</strong><span>Chủ đề</span></div>
-                            <div><strong data-count="@Model.Exams">@Model.Exams</strong><span>Đề thi</span></div>
-                        </div>
-                        <div class="card-cap">Luyện tập trong tuần</div>
-                        <div class="hero-bars" aria-hidden="true">
-                            @{ var heights = new[] { 45, 70, 55, 88, 62, 95, 78 }; }
-                            @for (var i = 0; i < heights.Length; i++)
-                            {
-                                <i style="--h:@(heights[i])%; animation-delay:@(0.6 + i * 0.08)s"></i>
-                            }
-                        </div>
-                    </div>
-                    <div class="hero-float f1"><span class="dot">@UiIcons.Get("check")</span><div><strong>Đã nộp bài thi</strong><br /><small>Chấm điểm tự động</small></div></div>
-                    <div class="hero-float f2"><span class="dot">@UiIcons.Get("trending")</span><div><strong>Độ chính xác +12%</strong><br /><small>Tuần này</small></div></div>
-                </div>
-            </div>
+        <h1 data-split-words><span>Học Word, Excel, PowerPoint</span> <span>bằng cách <em>làm thật.</em></span></h1>
+        <p class="lead reveal" style="--reveal-delay:.6s">Luyện câu hỏi theo chủ đề, thi thử có bấm giờ và nộp bài Office cho giảng viên chấm. Sau mỗi lượt, bạn biết mình nên ôn lại phần nào.</p>
+        <div class="hero-actions reveal" style="--reveal-delay:.75s">
+            @if (signedIn)
+            {
+                <a class="btn btn-white btn-lg" asp-controller="Account" asp-action="Dashboard">Về trang tổng quan @UiIcons.Get("arrow-right")</a>
+            }
+            else
+            {
+                <a class="btn btn-white btn-lg" asp-controller="Account" asp-action="Login">Đăng nhập để bắt đầu @UiIcons.Get("arrow-right")</a>
+            }
+            <a class="btn btn-ghost btn-lg" href="#features">Xem tính năng</a>
         </div>
     </div>
     <a href="#features" class="scroll-cue" aria-label="Cuộn xuống"></a>
@@ -64,7 +39,7 @@
     <div class="container">
         <div class="text-center mb-5 reveal">
             <div class="section-eyebrow">Bạn có thể làm gì</div>
-            <h2 class="section-title">Mọi thứ để <em>làm chủ</em> tin học ứng dụng</h2>
+            <h2 class="section-title">Mọi thứ để <em>làm chủ</em> tin học văn phòng</h2>
             <p class="section-lead mx-auto">Một nơi để luyện tập, tự kiểm tra và nhận nhận xét cho bài làm Office thực tế.</p>
         </div>
         <div class="row g-4">

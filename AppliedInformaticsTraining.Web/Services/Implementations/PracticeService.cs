@@ -95,6 +95,11 @@ public class PracticeService(
             ids = adaptiveIds.Where(allowed.Contains).ToList();
             title = "Luyện tập được gợi ý";
         }
+        else if (mode == "mixed")
+        {
+            title = "Luyện tổng hợp Word, Excel, PowerPoint";
+            ids = await RandomIdsAsync(Practicable(learnerId), count, ct);
+        }
         else if (mode == "module" && moduleId is { } mid)
         {
             title = await db.Modules.Where(m => m.ModuleId == mid).Select(m => m.Name).FirstOrDefaultAsync(ct) ?? "Module";
