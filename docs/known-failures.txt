@@ -1,0 +1,5 @@
+# Test đang Fail mà nhóm đã biết. tools/test.sh vẫn chạy và in ra các test này, nhưng chỉ báo lỗi khi có test KHÁC bị Fail.
+# Không tự thêm dòng mới để "cho xanh": test mới Fail thì sửa code. Chỉ thêm khi trưởng nhóm đồng ý, kèm lý do.
+TC_SEC_007_NoSecretsCommitted                       # BUG-011: mật khẩu demo nằm trong appsettings.Development.json theo yêu cầu (2026-12-21)
+TC_PB_016_Resubmit                                  # Nộp lại không giữ lịch sử bản cũ (giả định 8 của TEST_CASES.md, chờ nhóm quyết định)
+TC_EXCFG_005_MatrixTotalMustEqualQuestionCount      # Form không có ô "số câu": số câu luôn bằng tổng ma trận (giả định 4, chờ nhóm quyết định)

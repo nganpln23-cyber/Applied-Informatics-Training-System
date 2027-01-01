@@ -106,11 +106,13 @@ public class M10_ExamTakingTests(AppFixture app) : TestBase(app)
         // the deadline is StartedAt + duration, stored on the server; the browser's clock / JS variables are never sent
         Assert.Equal(started.StartedAt.AddMinutes(15), started.ExpiresAt, TimeSpan.FromSeconds(2));
         Assert.True((await SaveJsonAsync(hv, id, await ExamHelpers.AnswersAsync(App, id, 1, 1))).GetProperty("ok").GetBoolean());
+        var saved = await SavedAnswerCountAsync(id);   // 1 row, or 2 when the first question has two correct options
+        Assert.InRange(saved, 1, 2);
         // 2) minute 16 by the server clock
         Clock.Advance(TimeSpan.FromMinutes(16));
         var r = await SaveJsonAsync(hv, id, await ExamHelpers.AnswersAsync(App, id, 10));
         Assert.False(r.GetProperty("ok").GetBoolean());
-        Assert.Equal(1, await SavedAnswerCountAsync(id));
+        Assert.Equal(saved, await SavedAnswerCountAsync(id));
     }
 
     [Fact, Trait("Priority", "P1")]

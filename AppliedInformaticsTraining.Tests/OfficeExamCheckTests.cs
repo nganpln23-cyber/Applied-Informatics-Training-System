@@ -4,6 +4,7 @@ using Xunit;
 namespace AppliedInformaticsTraining.Tests;
 
 /// <summary>Checks the automatic marking of the Office exams: a starter file scores 0, a solved file gets every task.</summary>
+[Trait("Module", "M21")]
 public class OfficeExamCheckTests
 {
     public static TheoryData<string, int> Projects()

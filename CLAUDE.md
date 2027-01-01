@@ -3,6 +3,21 @@
 Applied Informatics Practical Skills Training System (ASP.NET Core 10 MVC, EF Core 10, SQL Server LocalDB, Identity, Bootstrap 5).
 Solution: `AppliedInformaticsTraining.sln`, single web project `AppliedInformaticsTraining.Web`.
 
+## Exam requirements (mandatory, read before every change)
+
+The exam paper (general requirements + Topic 11) is recorded in `docs/REQUIREMENTS.md` and imported here, so it is loaded in every session:
+
+@docs/REQUIREMENTS.md
+
+For every change, without being asked:
+1. Name the requirement codes it touches (B01, A03, Q02...) and keep every "Đạt" requirement working.
+2. Add or update a `TC_...` test for new behaviour and for every bug fixed.
+3. Run the related modules while working, then all tests once at the end: `bash tools/test.sh`. Fix every "LỖI MỚI"; never delete,
+   skip or loosen a test to pass, and do not add lines to `docs/known-failures.txt` without the user's agreement.
+4. Update the status, test and note columns of `docs/REQUIREMENTS.md` in the same commit, and tell the user the test result.
+
+Do not start building missing ("Một phần" / "Chưa") requirements on your own: propose them and wait for the user's choice.
+
 ## Source of truth
 
 - Change reports after every push: `docs/reports/` (read the latest one to see where work stopped).
@@ -74,9 +89,7 @@ Done (2026-12-10): practice mode (topic / module / adaptive review), exam config
 background auto-submit, one-active-attempt index, double-submit protection, grading (exact match), result review,
 attempt history, staff results pages, audit logging, demo seed, migration `AddPracticeAndExamination`, docs.
 
-Next:
-- Assign exams to classes once a `Class`/`ClassMember` entity exists (filter exams + staff results by class).
-- Screenshots and report section for practice/exam (test table is in `docs/Member3-Practice-Exam.md`).
-- Optional: unit tests for `GradingService` / `ExamGenerationService` (Tests project was removed from the solution),
-  per-question time in exams, PDF result slip.
-- Help integrate on `develop` (Member 4 migrations conflict).
+Since then: classes, exam approval and class publishing, practice sets, online submission, lessons, games, MOS content, exams on Office
+files, and the test project `AppliedInformaticsTraining.Tests` were added (see `docs/reports/`).
+
+Next: the open requirements are the rows marked "Một phần" or "Chưa" in `docs/REQUIREMENTS.md`.

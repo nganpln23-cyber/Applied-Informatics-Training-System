@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AppliedInformaticsTraining.Tests.Integration;
 
 /// <summary>Exams done in Office files: start, download, upload, deadline, marking and who may see what.</summary>
+[Trait("Module", "M21")]
 public class M21_OfficeExamTests(AppFixture app) : TestBase(app)
 {
     private static readonly OfficeExam Exam = OfficeExamCatalog.Find("excel-1")!;

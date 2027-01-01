@@ -11,15 +11,25 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace AppliedInformaticsTraining.Tests.Infrastructure;
 
 /// <summary>
-/// Runs the real application (real SQL Server LocalDB database AppliedInformaticsTraining_Test, real Identity,
+/// Runs the real application (real SQL Server database AppliedInformaticsTraining_Test, real Identity,
 /// antiforgery and authorization) in memory. Only the AI provider (<see cref="FakeAiProvider"/>) and the clock (<see cref="TestClock"/>) are replaced.
 /// Environment "Testing" = production-like pipeline (no developer exception page, secure cookies).
 /// </summary>
 public class TestAppFactory : WebApplicationFactory<Program>
 {
     public const string DatabaseName = "AppliedInformaticsTraining_Test";
-    public const string ConnectionString =
-        $"Server=(localdb)\\mssqllocaldb;Database={DatabaseName};Trusted_Connection=True;MultipleActiveResultSets=true;Command Timeout=180";
+    /// <summary>
+    /// SQL Server used by the tests: LocalDB by default (Windows), or the server in the environment variable
+    /// AIT_TEST_CONNECTION (Linux, GitHub Actions). The database name is always <see cref="DatabaseName"/>, because the
+    /// tests delete and recreate that database on every run.
+    /// </summary>
+    public static readonly string ConnectionString = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(
+        Environment.GetEnvironmentVariable("AIT_TEST_CONNECTION") is { Length: > 0 } server
+            ? server
+            : "Server=(localdb)\\mssqllocaldb;Trusted_Connection=True")
+    {
+        InitialCatalog = DatabaseName, MultipleActiveResultSets = true, CommandTimeout = 180
+    }.ConnectionString;
 
     public FakeAiProvider Ai { get; } = new();
     public TestClock Clock { get; } = new();

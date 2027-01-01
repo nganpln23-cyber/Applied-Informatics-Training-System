@@ -1,0 +1,41 @@
+name: Requirement tests
+
+# Chạy toàn bộ test theo docs/REQUIREMENTS.md mỗi khi có push hoặc pull request.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Ho_Chi_Minh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Start SQL Server
+        run: |
+          pw="Ci1!$(openssl rand -hex 12)"
+          echo "::add-mask::$pw"
+          docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$pw" mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$pw" -Q "SELECT 1" >/dev/null 2>&1 && break
+            sleep 2
+          done
+          echo "AIT_TEST_CONNECTION=Server=localhost,1433;User Id=sa;Password=$pw;TrustServerCertificate=True" >> "$GITHUB_ENV"
+      - name: Run the tests
+        run: bash tools/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            AppliedInformaticsTraining.Tests/TestResults/*.trx
+            AppliedInformaticsTraining.Tests/TestResults.log

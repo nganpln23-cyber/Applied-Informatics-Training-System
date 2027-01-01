@@ -4,6 +4,9 @@
 
 > Course project: *Application Development of Advanced Web* (Group 1, 5 members).
 
+The exam requirements (general requirements and Topic 11), what the project already meets and the tests behind each one are in
+**[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)**. Read it before changing code, and run `bash tools/test.sh` after every change.
+
 ---
 
 ## 1. Technology Stack
