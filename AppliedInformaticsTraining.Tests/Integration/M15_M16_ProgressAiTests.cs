@@ -142,6 +142,94 @@ public class M15_ProgressTests(AppFixture app) : TestBase(app)
         }
         Assert.Contains("empty-state", await hv.GetHtmlAsync("/Learner"));
     }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PROG_009_ProgressSearchFilterPaging()
+    {
+        var hv = await NewUserAsync();
+        var c = await As(hv);
+        var total = await Db(db => db.Topics.CountAsync(t => t.IsActive && t.Module!.IsActive));
+        var name = await Db(db => db.Topics.Where(t => t.TopicId == TestData.CD02).Select(t => t.Name).FirstAsync());
+        async Task<List<string>> Names(string query) =>
+            (await c.GetDocAsync("/Progress" + query)).QuerySelectorAll("tbody tr td.fw-semibold").Select(x => x.TextContent.Trim()).ToList();
+
+        var (first, second) = (await Names(""), await Names("?Page=2"));
+        Assert.True(total > 20, "the demo data has more than one page of topics");
+        Assert.Equal(20, first.Count);
+        Assert.NotEmpty(second);
+        var found = await Names("?Search=" + Uri.EscapeDataString(name));
+        Assert.Contains(found, n => n.Contains(name));
+        Assert.True(found.Count < total);
+        Assert.Equal(await Db(db => db.Topics.CountAsync(t => t.ModuleId == TestData.MH02 && t.IsActive)), (await Names($"?ModuleId={TestData.MH02}")).Count);
+        Assert.Empty(await Names("?Status=Completed"));
+        Assert.Contains("Không có chủ đề phù hợp", await c.GetHtmlAsync("/Progress?Search=khong-co-chu-de-nay").ContinueWith(t => Text(t.Result)));
+    }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PROG_010_ActivityAndHistoryKeywordSearch()
+    {
+        var hv = await NewUserAsync();
+        await EnrollDirectAsync(TestData.L01, hv);
+        var c = await As(hv);
+        var attempt = await ExamHelpers.StartAndSubmitAsync(App, c, TestData.E01, 5);
+        var (content, title) = await Db(async db => (
+            await db.AttemptQuestions.Where(q => q.AttemptId == attempt).OrderBy(q => q.DisplayOrder).Select(q => q.Content).FirstAsync(),
+            await db.Exams.Where(e => e.ExamId == TestData.E01).Select(e => e.Title).FirstAsync()));
+
+        async Task<int> Rows(string url) => (await c.GetDocAsync(url)).QuerySelectorAll("tbody tr").Count(r => r.QuerySelector(".empty-state") is null);
+        Assert.Equal(1, await Rows("/Progress/Activity?Search=" + Uri.EscapeDataString(content)));
+        Assert.Equal(0, await Rows("/Progress/Activity?Search=khong-co-cau-nay"));
+        Assert.Equal(1, await Rows("/Examination/History?Search=" + Uri.EscapeDataString(title)));
+        Assert.Equal(0, await Rows("/Examination/History?Search=khong-co-de-nay"));
+    }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PROG_011_TimePerQuestionInExams()
+    {
+        using var _ = Clock.Use();
+        var hv = await NewUserAsync();
+        await EnrollDirectAsync(TestData.L01, hv);
+        var c = await As(hv);
+        var attempt = await ExamHelpers.StartAsync(c, TestData.E01);
+        var ids = (await ExamHelpers.KeyAsync(App, attempt)).Keys.ToList();
+        Clock.Advance(TimeSpan.FromSeconds(60));
+        Task Save(Dictionary<int, int> times) => c.PostJsonAsync("/Examination/Save", new { attemptId = attempt, answers = new Dictionary<int, int[]>(), times }, tokenFrom: "/Examination/History");
+        Task<int> Spent(int aq) => Db(db => db.AttemptQuestions.Where(q => q.AttemptQuestionId == aq).Select(q => q.TimeSpentSeconds).FirstAsync());
+
+        await Save(new() { [ids[0]] = 20, [ids[1]] = 10 });
+        await Save(new() { [ids[0]] = 5, [ids[1]] = 99999 }); // never goes down; the total cannot pass the time since the start
+        Assert.Equal(20, await Spent(ids[0]));
+        Assert.InRange(await Spent(ids[1]), 40, 50);
+
+        await ExamHelpers.SubmitAsync(c, attempt, await ExamHelpers.AnswersAsync(App, attempt, 3), $"/Examination/Take/{attempt}");
+        var durations = await Db(db => db.LearningActivities.Where(a => a.SourceRefId == attempt && a.Source == LearningActivitySource.Exam).Select(a => a.DurationSeconds).ToListAsync());
+        Assert.Contains(20, durations);
+        Assert.Contains(null, durations); // not seen on screen: unknown, not zero
+    }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PROG_012_PassRatePerClassAndModuleAndHeatMap()
+    {
+        var (good, bad) = (await NewUserAsync(), await NewUserAsync());
+        var classId = await NewClassAsync(TestData.Gv01, false, good, bad);
+        await Db(async db =>
+        {
+            db.ExamClasses.Add(new ExamClass { ExamId = TestData.E01, ClassId = classId, AssignedById = TestData.Id(TestData.Admin) });
+            return await db.SaveChangesAsync();
+        });
+        await ExamHelpers.StartAndSubmitAsync(App, await As(good), TestData.E01, 10);
+        await ExamHelpers.StartAndSubmitAsync(App, await As(bad), TestData.E01, 0);
+
+        var doc = await (await As(TestData.Gv01)).GetDocAsync($"/Instructor/Analytics?ClassId={classId}");
+        var module = await Db(db => db.Modules.Where(m => m.ModuleId == TestData.MH01).Select(m => m.Name).FirstAsync());
+        var table = doc.QuerySelectorAll(".panel").Single(p => p.QuerySelector(".panel-title")?.TextContent == "Tỉ lệ đạt theo lớp và môn");
+        var row = table.QuerySelectorAll("tbody tr").Single(r => r.Children[1].TextContent == module);
+        Assert.Equal(["2", "1", "50%"], row.Children.Skip(2).Select(x => x.TextContent));
+        var map = doc.QuerySelectorAll(".heat-map tbody tr").ToList();
+        Assert.Equal(2, map.Count);
+        Assert.All(map.Single(r => r.TextContent.Contains(good)).QuerySelectorAll(".heat"), x => Assert.Equal("100%", x.TextContent));
+        Assert.All(map.Single(r => r.TextContent.Contains(bad)).QuerySelectorAll(".heat"), x => Assert.Equal("0%", x.TextContent));
+    }
 }
 
 /// <summary>M16 - AI hỗ trợ (AssistantController, AIService, AiQuestionDrafts). The provider is <see cref="FakeAiProvider"/>: no real call.</summary>

@@ -24,6 +24,12 @@ public class AnalyticsController(IAnalyticsService analytics) : Controller
     public async Task<IActionResult> Index([FromQuery] AnalyticsFilter filter, CancellationToken ct) =>
         View(await analytics.GetAnalyticsAsync(Scoped(filter), ct));
 
+    public async Task<IActionResult> ExportExcel([FromQuery] AnalyticsFilter filter, CancellationToken ct = default)
+    {
+        var (name, content) = await analytics.ExportExcelAsync(Scoped(filter), ct);
+        return File(content, ExcelTables.ContentType, name);
+    }
+
     public async Task<IActionResult> Export([FromQuery] AnalyticsFilter filter, string report = "topics", CancellationToken ct = default)
     {
         var (name, content) = await analytics.ExportCsvAsync(Scoped(filter), report, ct);

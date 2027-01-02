@@ -13,6 +13,10 @@
         <p>Bắt đầu lúc @Model.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
            @if (Model.SubmittedAt is { } s) { <text>· nộp lúc @s.ToLocalTime().ToString("HH:mm:ss")</text> }</p>
     </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="ResultSlip" asp-route-id="@Model.AttemptId" class="btn btn-outline-primary">@UiIcons.Get("download") Phiếu điểm PDF</a>
+        @if (Model.IsPassed) { <a asp-action="Certificate" asp-route-id="@Model.AttemptId" class="btn btn-primary">@UiIcons.Get("download") Chứng nhận PDF</a> }
+    </div>
 </div>
 
 <partial name="_AttemptReview" model="Model" />

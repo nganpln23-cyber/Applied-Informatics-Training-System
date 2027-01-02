@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Anthropic" Version="13.19.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
 
@@ -21,6 +22,10 @@
   <!-- MOS lessons and questions, read by Data/MosContentSeeder.cs -->
   <ItemGroup>
     <EmbeddedResource Include="Data\Mos\*" />
+    <!-- Font of the PDF documents, with Vietnamese letters (SIL Open Font License, see OFL.txt) -->
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="Font/%(Filename)%(Extension)" />
+    <!-- Starter files of the 150 bank exercises (Data/PracticalBankSeeder.cs) -->
+    <EmbeddedResource Include="Data\PracticalStarters\*" LogicalName="PracticalStarter/%(Filename)%(Extension)" />
     <!-- Starter files of the exams done in Office (OfficeExams) -->
     <EmbeddedResource Include="Data\Mos\Projects\*" LogicalName="OfficeExam/%(Filename)%(Extension)" />
   </ItemGroup>

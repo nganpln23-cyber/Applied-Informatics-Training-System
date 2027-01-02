@@ -1,0 +1,72 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Study
+@model AchievementsViewModel
+@{
+    ViewData["Title"] = "Thành tích";
+}
+@section Styles { <link rel="stylesheet" href="~/css/progress.css" asp-append-version="true" /> }
+
+<div class="page-header">
+    <div>
+        <h2>Thành tích của bạn</h2>
+        <p>Điểm tính từ kết quả học thật. Mỗi câu hỏi chỉ được cộng điểm một lần.</p>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Điểm tích luỹ</div><div class="kpi-value">@Model.Points.ToString("N0")</div><div class="kpi-note">tất cả hoạt động</div></div>
+    <div class="kpi-card kpi-violet"><div class="kpi-label">Huy hiệu</div><div class="kpi-value">@Model.Badges.Count(b => b.Earned) / @Model.Badges.Count</div><div class="kpi-note">đã nhận</div></div>
+    <div class="kpi-card kpi-amber"><div class="kpi-label">Chuỗi ngày học</div><div class="kpi-value">@Model.StreakDays ngày</div><div class="kpi-note">liên tiếp đến hôm nay</div></div>
+</div>
+
+<div class="panel">
+    <h3 class="panel-title">Huy hiệu</h3>
+    <div class="badge-grid">
+        @foreach (var b in Model.Badges)
+        {
+            <div class="badge-card @(b.Earned ? "is-earned" : "")">
+                <span class="badge-icon">@UiIcons.Get(b.Icon)</span>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">@b.Name</div>
+                    <div class="small text-muted">@b.Description</div>
+                    @if (b.Earned) { <div class="badge-state">Đã nhận</div> }
+                    else
+                    {
+                        <div class="progress-ait" role="progressbar" aria-valuenow="@b.Percent" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ huy hiệu @b.Name"><span style="width:@b.Percent%"></span></div>
+                        <div class="small text-muted">@b.Current / @b.Target</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel flush h-100">
+            <h3 class="panel-title">Xếp hạng cùng lớp</h3>
+            <table class="table table-ait mt-2 mb-0">
+                <thead><tr><th>Hạng</th><th>Học viên</th><th class="text-end">Điểm</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Leaderboard)
+                {
+                    <tr class="@(r.IsMe ? "table-primary" : "")"><td>@r.Rank</td><td class="fw-semibold">@r.Name@(r.IsMe ? " (bạn)" : "")</td><td class="text-end">@r.Points.ToString("N0")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel flush h-100">
+            <h3 class="panel-title">Điểm đến từ đâu</h3>
+            <table class="table table-ait mt-2 mb-0">
+                <thead><tr><th>Hoạt động</th><th class="text-end">Số lượng</th><th class="text-end">Điểm mỗi mục</th><th class="text-end">Điểm</th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.Sources)
+                {
+                    <tr><td>@s.Label</td><td class="text-end">@s.Count</td><td class="text-end">@s.Each</td><td class="text-end fw-semibold">@s.Points.ToString("N0")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

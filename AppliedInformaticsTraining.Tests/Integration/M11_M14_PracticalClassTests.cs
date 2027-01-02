@@ -431,6 +431,120 @@ public class M11_PracticalTests(AppFixture app) : TestBase(app)
         Assert.Contains("Nhận xét tiêu chí 2", after);
         Assert.Matches("7(\\.0+)?\\s*/\\s*10", after);
     }
+
+    private async Task<(AppClient Learner, string Name, int Id)> TimedExerciseAsync()
+    {
+        var gv = await As(TestData.Gv01);
+        var title = Unique("PB023 Có giờ ");
+        var fields = Practical.ExerciseFields(title, OfficeApp.Word, TestData.CD01, 10, Practical.TenPoints);
+        fields.Add(("TimeLimitMinutes", 30));
+        fields.Add(("StarterFile", ("de.docx", TestFiles.Docx())));
+        AssertRedirect(await gv.PostMultipartAsync("/Instructor/PracticalExercises/Create", TestFiles.Form([.. fields]), "/Instructor/PracticalExercises/Create"));
+        var id = await Db(db => db.PracticalExercises.Where(e => e.Title == title && e.TimeLimitMinutes == 30).Select(e => e.Id).SingleAsync());
+        var hv = await NewUserAsync();
+        await Practical.AssignAsync(App, await NewClassAsync(TestData.Gv01, false, hv), id, TestData.Gv01, dueAt: DateTime.Now.AddDays(5));
+        return (await As(hv), hv, id);
+    }
+
+    [Fact, Trait("Priority", "P1")]
+    public async Task TC_PB_023_TimeLimitStartsAndExpires()
+    {
+        using var _ = Clock.Use();
+        var (c, name, id) = await TimedExerciseAsync();
+        var userId = await UserIdAsync(name);
+        Task<int> Saved() => Db(db => db.PracticalSubmissions.CountAsync(s => s.PracticalExerciseId == id && s.LearnerId == userId));
+
+        // Not started: no starter file, no submission.
+        Assert.NotEqual(System.Net.HttpStatusCode.OK, (await c.GetAsync($"/PracticalTask/Starter/{id}")).StatusCode);
+        await Practical.SubmitAsync(c, id, "bai.docx", TestFiles.Docx());
+        Assert.Equal(0, await Saved());
+
+        AssertRedirect(await c.PostFormAsync($"/PracticalTask/Start/{id}", tokenFrom: $"/PracticalTask/Details/{id}"));
+        await AssertOkAsync(await c.GetAsync($"/PracticalTask/Starter/{id}"));
+        Clock.Advance(TimeSpan.FromMinutes(29));
+        await c.PostFormAsync($"/PracticalTask/Start/{id}", tokenFrom: $"/PracticalTask/Details/{id}"); // starting again does not reset the clock
+        Clock.Advance(TimeSpan.FromMinutes(3));
+        await Practical.SubmitAsync(c, id, "bai.docx", TestFiles.Docx());
+        Assert.Equal(0, await Saved());
+
+        // The instructor of the exercise can give the time again; another instructor cannot.
+        var form = new Dictionary<string, string> { ["learnerId"] = userId };
+        AssertBlocked(await (await As(TestData.Gv03)).PostFormAsync($"/Instructor/PracticalExercises/ResetTime/{id}", form, tokenFrom: "/Instructor/PracticalExercises"));
+        AssertRedirect(await (await As(TestData.Gv01)).PostFormAsync($"/Instructor/PracticalExercises/ResetTime/{id}", form, tokenFrom: $"/Instructor/PracticalExercises/Submissions/{id}"));
+        await c.PostFormAsync($"/PracticalTask/Start/{id}", tokenFrom: $"/PracticalTask/Details/{id}");
+        await Practical.SubmitAsync(c, id, "bai.docx", TestFiles.Docx());
+        Assert.Equal(1, await Saved());
+    }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PB_024_EveryBankExerciseHasAStarterFile()
+    {
+        var bank = await Db(db => db.PracticalExercises.Where(e => e.StarterFilePath!.StartsWith("/uploads/starters/bank/"))
+            .Select(e => new { e.Title, e.StarterFilePath, e.TimeLimitMinutes }).ToListAsync());
+        Assert.Equal(150, bank.Count);
+        Assert.All(bank, e => Assert.NotNull(e.TimeLimitMinutes));
+        var root = (Microsoft.AspNetCore.Hosting.IWebHostEnvironment)App.Factory.Services.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment))!;
+        Assert.All(bank, e =>
+        {
+            var path = AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.ResolvePath(e.StarterFilePath, AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.PrivateRoot(root));
+            Assert.True(File.Exists(path), e.Title);
+            using var zip = System.IO.Compression.ZipFile.OpenRead(path!); // .docx, .xlsx, .pptx and .zip are all zip files
+            Assert.NotEmpty(zip.Entries);
+        });
+    }
+
+    [Theory, Trait("Priority", "P2")]
+    [InlineData(OfficeApp.Word, "word-2.docx", "WordToc", null, true)]
+    [InlineData(OfficeApp.Word, "word-3.docx", "WordToc", null, false)]
+    [InlineData(OfficeApp.Word, "word-3.docx", "WordTables", "3", true)]
+    [InlineData(OfficeApp.Word, "word-3.docx", "WordTables", "4", false)]
+    [InlineData(OfficeApp.Word, "word-2.docx", "WordFootnotes", "1", true)]
+    [InlineData(OfficeApp.Word, "word-4.docx", "WordImages", "1", true)]
+    [InlineData(OfficeApp.Word, "word-2.docx", "WordImages", "1", false)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-3.pptx", "PptSlides", "6", true)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-3.pptx", "PptCharts", "1", true)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-1.pptx", "PptCharts", "1", false)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-4.pptx", "PptTransitions", null, true)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-3.pptx", "PptTransitions", null, false)]
+    [InlineData(OfficeApp.PowerPoint, "ppt-4.pptx", "PptAnimations", "3", true)]
+    public void TC_PB_025_WordAndPowerPointRules(OfficeApp kind, string file, string rule, string? value, bool expected)
+    {
+        var path = Path.Combine(AppFixture.WebProjectDir(), "..", "AppliedInformaticsTraining.Tests", "OfficeExamSolutions", file);
+        var (results, error) = AppliedInformaticsTraining.Web.OfficeExams.OfficeRules.Check(path, kind,
+            [new GradingChecklist { Id = 1, Criterion = rule, Points = 1, CheckRule = rule, ExpectedValue = value }]);
+        Assert.Null(error);
+        Assert.Equal(expected, Assert.Single(results).Passed);
+    }
+
+    [Fact, Trait("Priority", "P2")]
+    public async Task TC_PB_026_InstructorRuleGivesScoreReport()
+    {
+        var gv = await As(TestData.Gv01);
+        var title = Unique("PB026 Tự chấm Word ");
+        List<(string, object)> Fields(string rule, string value)
+        {
+            var f = Practical.ExerciseFields(title, OfficeApp.Word, TestData.CD01, 10, ("Có 3 bảng", "6"), ("Có mục lục", "4"));
+            f.AddRange([("Checklists[0].CheckRule", rule), ("Checklists[0].ExpectedValue", value), ("Checklists[1].CheckRule", "WordToc")]);
+            return f;
+        }
+        Task<HttpResponseMessage> Create(string rule, string value) =>
+            gv.PostMultipartAsync("/Instructor/PracticalExercises/Create", TestFiles.Form([.. Fields(rule, value)]), "/Instructor/PracticalExercises/Create");
+        AssertNotAccepted(await Create("WordTables", "nhiều"));
+        AssertNotAccepted(await Create("PptSlides", "3"));
+        AssertRedirect(await Create("WordTables", "3"));
+        var id = await Db(db => db.PracticalExercises.Where(e => e.Title == title).Select(e => e.Id).SingleAsync());
+
+        var hv = await NewUserAsync();
+        await Practical.AssignAsync(App, await NewClassAsync(TestData.Gv01, false, hv), id, TestData.Gv01, dueAt: DateTime.Now.AddDays(5));
+        var c = await As(hv);
+        var file = await File.ReadAllBytesAsync(Path.Combine(AppFixture.WebProjectDir(), "..", "AppliedInformaticsTraining.Tests", "OfficeExamSolutions", "word-3.docx"));
+        await Practical.SubmitAsync(c, id, "bai.docx", file);
+        var page = Text(await c.GetHtmlAsync($"/PracticalTask/Details/{id}"));
+        Assert.Contains("Có 3 bảng", page);
+        var submission = await Db(db => db.PracticalSubmissions.Where(s => s.PracticalExerciseId == id).Select(s => s.Id).SingleAsync());
+        var grade = await gv.GetAsync($"/Instructor/PracticalExercises/Grade/{submission}");
+        await AssertOkAsync(grade);
+    }
 }
 
 /// <summary>M12 - Bài giải tham khảo (PracticalTask/Sample, SolutionOpenMode).</summary>

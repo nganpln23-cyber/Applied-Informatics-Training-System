@@ -15,12 +15,12 @@
 
         <li class="nav-item dropdown">
             <button type="button" class="user-chip user-chip-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản của @displayName">
-                <span class="avatar">@initial</span>
+                <span class="avatar" aria-hidden="true">@initial</span>
                 <span class="d-none d-md-inline">@displayName</span>
             </button>
             <div class="dropdown-menu dropdown-menu-end user-dropdown">
                 <div class="user-dropdown-head">
-                    <span class="avatar">@initial</span>
+                    <span class="avatar" aria-hidden="true">@initial</span>
                     <div><strong>@displayName</strong><small>@ViText.Role(role)</small></div>
                 </div>
                 <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">@UiIcons.Get("user") Hồ sơ</a>

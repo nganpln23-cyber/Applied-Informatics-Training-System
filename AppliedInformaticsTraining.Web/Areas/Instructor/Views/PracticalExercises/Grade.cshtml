@@ -47,7 +47,7 @@
         @if (Model.AutoChecks.Count > 0 || Model.AutoCheckError != null)
         {
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white fw-bold">Tự kiểm tra công thức (ClosedXML)
+                <div class="card-header bg-white fw-bold">Kết quả tự kiểm tra từng tiêu chí
                     @if (Model.AutoChecks.Count > 0) { <span class="badge-soft @(Model.AutoChecks.All(r => r.Passed) ? "badge-active" : "badge-warn") ms-2">Đạt @Model.AutoChecks.Count(r => r.Passed)/@Model.AutoChecks.Count</span> }
                 </div>
                 <div class="card-body">
@@ -55,7 +55,7 @@
                     @if (Model.AutoChecks.Count > 0)
                     {
                         <table class="table table-ait table-sm mb-1 small align-middle">
-                            <thead><tr><th>Tiêu chí</th><th>Ô</th><th>Công thức học viên</th><th>Giá trị</th><th>Kết quả</th></tr></thead>
+                            <thead><tr><th>Tiêu chí</th><th>Ô / cách kiểm tra</th><th>Công thức học viên</th><th>Giá trị trong bài</th><th>Kết quả</th></tr></thead>
                             <tbody>
                             @foreach (var r in Model.AutoChecks)
                             {

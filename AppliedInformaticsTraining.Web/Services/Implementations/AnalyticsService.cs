@@ -52,9 +52,13 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
 
         // ---- KPIs
         var examScores = answers.Where(r => r.Source == LearningActivitySource.Exam && r.SourceRefId != null)
-            .GroupBy(r => (r.LearnerId, r.SourceRefId))
-            .Select(g => g.Count(r => r.IsCorrect == true) * 100.0 / g.Count())
+            .GroupBy(r => (r.LearnerId, AttemptId: r.SourceRefId!.Value))
+            .Select(g => (g.Key.AttemptId, Score: g.Count(r => r.IsCorrect == true) * 100.0 / g.Count()))
             .ToList();
+        // Every exam has its own pass mark, stored with the attempt.
+        var attemptIds = examScores.Select(s => s.AttemptId).ToList();
+        var passed = await db.ExamAttempts.AsNoTracking().Where(a => attemptIds.Contains(a.AttemptId) && a.IsPassed != null)
+            .ToDictionaryAsync(a => a.AttemptId, a => a.IsPassed!.Value, ct);
         var timed = answers.Where(r => r.DurationSeconds is > 0).ToList();
 
         var kpis = new AnalyticsKpis
@@ -64,8 +68,8 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
             AverageAccuracy = AnalyticsMath.Percent(answers.Count(a => a.IsCorrect == true), answers.Count),
             ExamAttempts = examScores.Count,
             ExamPassRate = examScores.Count == 0 ? null
-                : AnalyticsMath.Percent(examScores.Count(s => s >= _opt.ExamPassPercent), examScores.Count),
-            AverageExamScore = examScores.Count == 0 ? null : Math.Round(examScores.Average(), 1),
+                : AnalyticsMath.Percent(examScores.Count(s => passed.TryGetValue(s.AttemptId, out var ok) ? ok : s.Score >= _opt.ExamPassPercent), examScores.Count),
+            AverageExamScore = examScores.Count == 0 ? null : Math.Round(examScores.Average(s => s.Score), 1),
             AverageSecondsPerQuestion = timed.Count == 0 ? null : Math.Round(timed.Average(r => r.DurationSeconds!.Value), 1),
             PracticalsGraded = practicals.Count,
             PracticalAverage = practicals.Count == 0 ? null
@@ -170,6 +174,14 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
             .OrderByDescending(l => l.AtRisk).ThenBy(l => l.Accuracy)
             .ToList();
 
+        // ---- Heat map: the learners and the topics with the most answers, so the table stays readable
+        var heatTopics = topics.OrderByDescending(t => t.Answers).Take(HeatMapTopics)
+            .OrderBy(t => t.ModuleName).ThenBy(t => t.TopicName).Select(t => (t.TopicId, t.TopicName)).ToList();
+        var cells = answers.GroupBy(a => a.LearnerId).ToDictionary(g => g.Key, g => g.GroupBy(a => a.TopicId)
+            .ToDictionary(t => t.Key, t => AnalyticsMath.Percent(t.Count(a => a.IsCorrect == true), t.Count())));
+        var heatLearners = learners.Where(l => l.Answers > 0).Take(HeatMapLearners)
+            .Select(l => (l.FullName, cells[l.LearnerId])).OrderBy(l => l.FullName).ToList();
+
         // ---- Daily trend
         var byDay = answers.GroupBy(a => a.OccurredAt.Date).ToDictionary(g => g.Key);
         var daily = new List<DailyActivityPoint>();
@@ -193,6 +205,8 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
             Topics = topics,
             Questions = questions,
             Learners = learners,
+            PassRates = await GetPassRatesAsync(filter, ct),
+            HeatMap = new MasteryHeatMap { Topics = heatTopics, Learners = heatLearners },
             Daily = daily,
             WeakAccuracy = _opt.WeakAccuracy,
             Modules = await db.Modules.AsNoTracking().OrderBy(m => m.Name)
@@ -209,6 +223,54 @@ public class AnalyticsService(ApplicationDbContext db, IOptions<ProgressOptions>
                 .Select(c => new SelectListItem(c.Code + " – " + c.Name, c.ClassId.ToString(), c.ClassId == filter.ClassId))
                 .ToListAsync(ct)
         };
+    }
+
+    private const int HeatMapTopics = 20, HeatMapLearners = 40;
+
+    /// <summary>Attempts of the learners of each class at the exams published to that class.</summary>
+    private async Task<List<ClassModulePassRow>> GetPassRatesAsync(AnalyticsFilter filter, CancellationToken ct)
+    {
+        var (from, to) = filter.Range();
+        var rows = await (
+            from e in db.ClassEnrollments.AsNoTracking()
+            where !e.IsDeleted && (filter.ScopeInstructorId == null || e.Class!.InstructorId == filter.ScopeInstructorId)
+                && (filter.ClassId == null || e.ClassId == filter.ClassId)
+            from a in db.ExamAttempts
+            where a.LearnerId == e.LearnerId && a.IsPassed != null && a.SubmittedAt >= @from && a.SubmittedAt < to
+                && db.ExamClasses.Any(c => c.ExamId == a.ExamId && c.ClassId == e.ClassId)
+            from m in db.Modules
+            where (filter.ModuleId == null || m.ModuleId == filter.ModuleId)
+                && a.Questions.Any(q => q.Question!.Topic!.ModuleId == m.ModuleId && (filter.TopicId == null || q.TopicId == filter.TopicId))
+            select new { Class = e.Class!.Code + " – " + e.Class.Name, Module = m.Name, a.AttemptId, a.IsPassed }).ToListAsync(ct);
+        return rows.GroupBy(r => (r.Class, r.Module))
+            .Select(g => new ClassModulePassRow(g.Key.Class, g.Key.Module, g.Count(), g.Count(r => r.IsPassed == true)))
+            .OrderBy(r => r.ClassName).ThenBy(r => r.ModuleName).ToList();
+    }
+
+    public async Task<(string FileName, byte[] Content)> ExportExcelAsync(AnalyticsFilter filter, CancellationToken ct = default)
+    {
+        var vm = await GetAnalyticsAsync(filter, ct);
+        var k = vm.Kpis;
+        var bytes = ExcelTables.Build(
+            new("Tổng quan", ["Chỉ số", "Giá trị"],
+            [
+                ["Lớp", vm.ClassOptions.FirstOrDefault(c => c.Selected)?.Text ?? "Tất cả lớp của tôi"],
+                ["Từ ngày", vm.FromUtc], ["Đến ngày", vm.ToUtc],
+                ["Học viên hoạt động", k.ActiveLearners], ["Câu trả lời", k.AnswersRecorded], ["Độ chính xác (%)", k.AverageAccuracy],
+                ["Lượt thi", k.ExamAttempts], ["Tỉ lệ đạt (%)", k.ExamPassRate], ["Điểm thi trung bình (%)", k.AverageExamScore],
+                ["Giây trung bình mỗi câu", k.AverageSecondsPerQuestion], ["Bài thực hành đã chấm", k.PracticalsGraded], ["Điểm thực hành trung bình (%)", k.PracticalAverage]
+            ]),
+            new("Học viên", ["Họ tên", "Tên đăng nhập", "Câu trả lời", "Độ chính xác (%)", "Chủ đề đã xong", "Hoạt động gần nhất", "Cần chú ý"],
+                vm.Learners.Select(l => new object?[] { l.FullName, l.UserName, l.Answers, l.Accuracy, l.CompletedTopics, l.LastActive.ToLocalTime(), l.AtRisk ? "Có" : "" })),
+            new("Tỉ lệ đạt", ["Lớp", "Môn học", "Lượt thi", "Đạt", "Tỉ lệ đạt (%)"],
+                vm.PassRates.Select(r => new object?[] { r.ClassName, r.ModuleName, r.Attempts, r.Passed, r.PassRate })),
+            new("Chủ đề", ["Môn học", "Chủ đề", "Học viên", "Câu trả lời", "Độ chính xác (%)", "Hoàn thành", "Giây trung bình"],
+                vm.Topics.Select(t => new object?[] { t.ModuleName, t.TopicName, t.Learners, t.Answers, t.Accuracy, t.CompletedLearners, t.AverageSeconds })),
+            new("Học viên x chủ đề", ["Học viên", .. vm.HeatMap.Topics.Select(t => t.Name)],
+                vm.HeatMap.Learners.Select(l => new object?[] { l.Name }.Concat(vm.HeatMap.Topics.Select(t => l.Accuracy.TryGetValue(t.TopicId, out var v) ? (object?)v : null)).ToArray())),
+            new("Câu hỏi", ["Câu hỏi", "Chủ đề", "Mức", "Lượt trả lời", "Chỉ số độ khó p", "Độ phân biệt D", "Giây trung bình", "Cảnh báo"],
+                vm.Questions.Select(q => new object?[] { q.Content, q.TopicName, q.Difficulty.ToDisplay(), q.Attempts, q.DifficultyIndex, q.Discrimination, q.AverageSeconds, q.Flag == "OK" ? "" : q.Flag })));
+        return ($"bao-cao-lop-{vm.FromUtc:yyyyMMdd}-{vm.ToUtc:yyyyMMdd}.xlsx", bytes);
     }
 
     public async Task<(string FileName, byte[] Content)> ExportCsvAsync(AnalyticsFilter filter, string report,

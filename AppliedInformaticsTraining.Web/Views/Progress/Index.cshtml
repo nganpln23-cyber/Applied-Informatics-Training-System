@@ -22,14 +22,42 @@
     </div>
 </div>
 
+<form method="get" class="filter-bar panel">
+    <div class="grow">
+        <label for="Search">Tìm chủ đề</label>
+        <input id="Search" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Tên chủ đề hoặc môn học…" />
+    </div>
+    <div>
+        <label for="ModuleId">Môn học</label>
+        <select id="ModuleId" name="ModuleId" class="form-select">
+            <option value="">Tất cả môn học</option>
+            @foreach (var m in Model.ModuleOptions) { <option value="@m.ModuleId" selected="@(Model.Filter.ModuleId == m.ModuleId)">@m.Name</option> }
+        </select>
+    </div>
+    <div>
+        <label for="Status">Trạng thái</label>
+        <select id="Status" name="Status" class="form-select">
+            <option value="">Tất cả</option>
+            @foreach (var (s, label) in new[] { (TopicStatus.NotStarted, "Chưa học"), (TopicStatus.InProgress, "Đang học"), (TopicStatus.Weak, "Cần ôn lại"), (TopicStatus.Completed, "Hoàn thành") })
+            {
+                <option value="@s" selected="@(Model.Filter.Status == s)">@label</option>
+            }
+        </select>
+    </div>
+    <div class="d-flex align-items-end gap-2">
+        <button class="btn btn-outline-primary" type="submit">Lọc</button>
+        <a asp-action="Index" class="btn btn-link">Đặt lại</a>
+    </div>
+</form>
+
 @if (Model.Modules.Count == 0)
 {
-    <div class="panel"><div class="empty-state">Chưa có môn học nào.</div></div>
+    <div class="panel"><div class="empty-state">@(Model.ModuleOptions.Count == 0 ? "Chưa có môn học nào." : "Không có chủ đề phù hợp.")</div></div>
 }
 @foreach (var m in Model.Modules)
 {
     <div class="panel">
-        <h3 class="panel-title">@m.ModuleName <span class="small fw-normal text-muted">đã hoàn thành @m.CompletedTopics / @m.Topics.Count chủ đề</span></h3>
+        <h3 class="panel-title">@m.ModuleName <span class="small fw-normal text-muted">đã hoàn thành @m.CompletedTopics / @m.TotalTopics chủ đề</span></h3>
         <div class="table-responsive">
             <table class="table table-ait mb-0">
                 <thead><tr><th>Chủ đề</th><th style="width:220px">Tiến độ hoàn thành</th><th>Độ chính xác</th><th>Gần đây</th><th>Câu trả lời</th><th>Thực hành</th><th>Trạng thái</th></tr></thead>
@@ -59,3 +87,5 @@
         </div>
     </div>
 }
+
+<partial name="_Pager" model='new PagerModel(Model.Items, new Dictionary<string, string?> { ["Search"] = Model.Filter.Search, ["ModuleId"] = Model.Filter.ModuleId?.ToString(), ["Status"] = Model.Filter.Status?.ToString() })' />

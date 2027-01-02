@@ -30,7 +30,7 @@
         </div>
         <div class="tile-body">
             @if (e.ClassCodes.Count > 0) { <span class="eyebrow">Lớp @string.Join(", ", e.ClassCodes)</span> }
-            <h4>@e.Title</h4>
+            <h3>@e.Title</h3>
             @if (!string.IsNullOrWhiteSpace(e.Description)) { <p class="tile-meta">@e.Description</p> }
             <ul class="fact-boxes">
                 <li><strong>@e.QuestionCount</strong> câu hỏi</li>

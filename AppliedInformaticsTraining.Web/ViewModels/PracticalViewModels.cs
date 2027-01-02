@@ -31,6 +31,10 @@ namespace AppliedInformaticsTraining.Web.ViewModels
         [Display(Name = "Điểm tối đa")]
         public decimal MaxScore { get; set; } = 10m;
 
+        [Range(1, 600, ErrorMessage = "Thời gian làm bài phải từ 1 đến 600 phút.")]
+        [Display(Name = "Thời gian làm bài (phút)")]
+        public int? TimeLimitMinutes { get; set; }
+
         [Display(Name = "File đề bài (.docx, .xlsx, .pptx, .pdf, .zip)")]
         public IFormFile? StarterFile { get; set; }
 
@@ -58,6 +62,10 @@ namespace AppliedInformaticsTraining.Web.ViewModels
 
         [Range(0.1, 100, ErrorMessage = "Điểm phải lớn hơn 0.")]
         public decimal Points { get; set; } = 1m;
+
+        /// <summary>Rule checked on the submitted file (optional, see OfficeRules); its parameter is ExpectedValue.</summary>
+        [StringLength(40)]
+        public string? CheckRule { get; set; }
 
         /// <summary>Excel auto check (optional): cell, expected formula (alternatives with "||"), expected value.</summary>
         [StringLength(60)]

@@ -836,18 +836,7 @@ public class ExamManagementService(
         var average = gradedCount == 0 ? (decimal?)null : await graded.AverageAsync(a => a.Score ?? 0, ct);
         var passed = await graded.CountAsync(a => a.IsPassed == true, ct);
 
-        var query = all;
-        if (filter.Status is { } status)
-        {
-            query = query.Where(a => a.Status == status);
-        }
-        if (!string.IsNullOrWhiteSpace(filter.Search))
-        {
-            var s = filter.Search.Trim();
-            query = query.Where(a => a.Learner!.FullName.Contains(s) || a.Learner.UserName!.Contains(s) || a.Learner.Email!.Contains(s));
-        }
-
-        var rows = query.OrderByDescending(a => a.StartedAt).Select(a => new AttemptRow(a.AttemptId, a.ExamId, a.Exam!.Title,
+        var rows = FilterAttempts(examId, filter).OrderByDescending(a => a.StartedAt).Select(a => new AttemptRow(a.AttemptId, a.ExamId, a.Exam!.Title,
             a.Learner!.FullName, a.StartedAt, a.SubmittedAt, a.Status, a.TotalQuestions, a.CorrectCount, a.Score, a.IsPassed,
             a.TabSwitchCount));
 
@@ -865,6 +854,39 @@ public class ExamManagementService(
             PassRate = gradedCount == 0 ? null : Math.Round(passed * 100.0 / gradedCount, 1),
             InProgress = await all.CountAsync(a => a.Status == ExamAttemptStatus.InProgress, ct)
         };
+    }
+
+    public async Task<(string FileName, byte[] Content)?> ExportAttemptsAsync(int examId, AttemptListFilter filter, string userId, bool isAdmin,
+        CancellationToken ct = default)
+    {
+        var exam = await Manageable(userId, isAdmin).AsNoTracking().Select(e => new { e.ExamId, e.Title }).FirstOrDefaultAsync(e => e.ExamId == examId, ct);
+        if (exam is null) return null;
+        var rows = await FilterAttempts(examId, filter).OrderByDescending(a => a.StartedAt)
+            .Select(a => new { a.Learner!.FullName, a.Learner.UserName, a.StartedAt, a.SubmittedAt, a.Status, a.CorrectCount, a.TotalQuestions, a.Score, a.PassScore, a.IsPassed, a.TabSwitchCount })
+            .ToListAsync(ct);
+        return ($"ket-qua-de-{examId}.xlsx", ExcelTables.Build(new ExcelTables.Sheet("Kết quả",
+            ["Đề thi", "Học viên", "Tên đăng nhập", "Bắt đầu", "Nộp bài", "Phút làm bài", "Trạng thái", "Số câu đúng", "Tổng số câu", "Điểm (%)", "Điểm đạt (%)", "Kết quả", "Rời tab"],
+            rows.Select(a => new object?[]
+            {
+                exam.Title, a.FullName, a.UserName, a.StartedAt.ToLocalTime(), a.SubmittedAt?.ToLocalTime(),
+                a.SubmittedAt is { } end ? Math.Round((end - a.StartedAt).TotalMinutes, 1) : null, ExamDisplay.StatusText(a.Status),
+                a.CorrectCount, a.TotalQuestions, a.Score, a.PassScore, a.IsPassed switch { true => "Đạt", false => "Không đạt", _ => "" }, a.TabSwitchCount
+            }))));
+    }
+
+    private IQueryable<ExamAttempt> FilterAttempts(int examId, AttemptListFilter filter)
+    {
+        var query = db.ExamAttempts.AsNoTracking().Where(a => a.ExamId == examId);
+        if (filter.Status is { } status)
+        {
+            query = query.Where(a => a.Status == status);
+        }
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var s = filter.Search.Trim();
+            query = query.Where(a => a.Learner!.FullName.Contains(s) || a.Learner.UserName!.Contains(s) || a.Learner.Email!.Contains(s));
+        }
+        return query;
     }
 
     public async Task<AttemptReviewViewModel?> GetAttemptReviewAsync(int attemptId, string userId, bool isAdmin,

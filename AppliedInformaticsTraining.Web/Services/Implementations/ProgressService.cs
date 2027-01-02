@@ -231,9 +231,10 @@ public class ProgressService(
             Correct = await answers.CountAsync(a => a.IsCorrect == true, ct)
         };
 
+        var offset = TimeZoneInfo.Local.GetUtcOffset(now).TotalMinutes;
         var activeDays = await db.LearningActivities.AsNoTracking()
             .Where(a => a.LearnerId == learnerId && a.OccurredAt >= now.Date.AddDays(-400))
-            .Select(a => a.OccurredAt.Date)
+            .Select(a => a.OccurredAt.AddMinutes(offset).Date) // days of the learner's clock, not UTC days
             .Distinct()
             .ToListAsync(ct);
 
@@ -260,7 +261,7 @@ public class ProgressService(
             StartedTopics = mastery.Count(t => t.Status != TopicStatus.NotStarted),
             QuestionsAnswered = answerStats.Total,
             OverallAccuracy = answerStats is { Total: > 0 } ? Math.Round(answerStats.Correct * 100.0 / answerStats.Total, 1) : 0,
-            StudyStreakDays = ProgressMath.StreakDays(activeDays.Select(DateOnly.FromDateTime), DateOnly.FromDateTime(now)),
+            StudyStreakDays = ProgressMath.StreakDays(activeDays.Select(DateOnly.FromDateTime), DateOnly.FromDateTime(now.AddMinutes(offset))),
             ActiveDaysLast30 = activeDays.Count(d => d >= since30),
             DueReviews = recommendations.DueReviews.Count,
             PracticalGraded = practicalStats.Count,
@@ -287,13 +288,32 @@ public class ProgressService(
         };
     }
 
-    public async Task<TopicMasteryViewModel> GetTopicMasteryAsync(string learnerId, CancellationToken ct = default)
+    private const int TopicPageSize = 20;
+
+    public async Task<TopicMasteryViewModel> GetTopicMasteryAsync(string learnerId, TopicFilter? filter = null, CancellationToken ct = default)
     {
-        var rows = await GetTopicRowsAsync(learnerId, ct);
+        filter ??= new TopicFilter();
+        var all = await GetTopicRowsAsync(learnerId, ct);
+        var search = filter.Search?.Trim();
+        var rows = all.Where(r => (filter.ModuleId is null || r.ModuleId == filter.ModuleId)
+            && (filter.Status is null || r.Status == filter.Status)
+            && (string.IsNullOrEmpty(search) || r.TopicName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                || r.ModuleName.Contains(search, StringComparison.CurrentCultureIgnoreCase))).ToList();
+        var pages = Math.Max(1, (rows.Count + TopicPageSize - 1) / TopicPageSize);
+        var page = Math.Clamp(filter.Page, 1, pages);
+        var shown = rows.Skip((page - 1) * TopicPageSize).Take(TopicPageSize).ToList();
         return new TopicMasteryViewModel
         {
-            Modules = rows.GroupBy(r => new { r.ModuleId, r.ModuleName })
-                .Select(g => new ModuleMasteryGroup { ModuleName = g.Key.ModuleName, Topics = g.ToList() })
+            Filter = filter,
+            Items = new PaginatedList<TopicProgressRow>(shown, rows.Count, page, TopicPageSize),
+            ModuleOptions = all.Select(r => (r.ModuleId, r.ModuleName)).Distinct().ToList(),
+            Modules = shown.GroupBy(r => new { r.ModuleId, r.ModuleName })
+                .Select(g => new ModuleMasteryGroup
+                {
+                    ModuleName = g.Key.ModuleName, Topics = g.ToList(),
+                    CompletedTopics = all.Count(t => t.ModuleId == g.Key.ModuleId && t.IsCompleted),
+                    TotalTopics = all.Count(t => t.ModuleId == g.Key.ModuleId)
+                })
                 .ToList(),
             CompletionAccuracy = _opt.CompletionAccuracy,
             MinAnswersForCompletion = _opt.MinAnswersForCompletion,
@@ -347,6 +367,11 @@ public class ProgressService(
     private IQueryable<ActivityRowViewModel> QueryActivity(string learnerId, ActivityFilter filter)
     {
         var q = db.LearningActivities.AsNoTracking().Where(a => a.LearnerId == learnerId);
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var s = filter.Search.Trim();
+            q = q.Where(a => a.Topic!.Name.Contains(s) || a.Topic.Module!.Name.Contains(s) || (a.Question != null && a.Question.Content.Contains(s)));
+        }
         if (filter.Source is { } source) q = q.Where(a => a.Source == source);
         if (filter.TopicId is { } topicId) q = q.Where(a => a.TopicId == topicId);
         if (filter.Correct is { } correct) q = q.Where(a => a.IsCorrect == correct);

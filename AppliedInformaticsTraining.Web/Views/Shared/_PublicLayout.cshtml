@@ -18,8 +18,8 @@
     <header class="site-header @(transparent ? "" : "page-solid")">
         <div class="container">
             <a class="sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                <img class="brand-mark" src="~/images/brand/logo-th.svg" alt="" />
-                <img class="brand-mark brand-mark-light" src="~/images/brand/logo-th-light.svg" alt="" />
+                <img class="brand-mark" src="~/images/brand/logo-th.svg" width="52" height="38" alt="" />
+                <img class="brand-mark brand-mark-light" src="~/images/brand/logo-th-light.svg" width="52" height="38" alt="" />
                 <span class="brand-text">Tin học văn phòng<small>Office Informatics</small></span>
             </a>
             <nav class="site-links" aria-label="Trang">
@@ -33,7 +33,7 @@
 
     @if (transparent)
     {
-        @RenderBody()
+        <main>@RenderBody()</main>
     }
     else
     {

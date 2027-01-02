@@ -92,7 +92,7 @@
 
     .page-header p {
         margin: 2px 0 0;
-        color: #64748b;
+        color: #56657b;
         font-size: 14px;
     }
 
@@ -155,7 +155,7 @@
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #64748b;
+    color: #56657b;
     font-weight: 700;
 }
 
@@ -168,7 +168,7 @@
 
 .kpi-note {
     font-size: 13px;
-    color: #64748b;
+    color: #56657b;
 }
 
 .kpi-teal {
@@ -237,7 +237,7 @@
     .filter-bar label {
         font-size: 12px;
         font-weight: 600;
-        color: #64748b;
+        color: #56657b;
         margin-bottom: 3px;
     }
 
@@ -280,7 +280,7 @@
 
     .cell-user .sub {
         font-size: 12px;
-        color: #64748b;
+        color: #56657b;
     }
 
 .row-actions {
@@ -325,7 +325,7 @@
 
 .badge-inactive {
     background: #f1f5f9;
-    color: #64748b;
+    color: #56657b;
 }
 
 .badge-locked {
@@ -386,7 +386,7 @@
 
 .form-hint {
     font-size: 12.5px;
-    color: #64748b;
+    color: #56657b;
     margin-top: 4px;
 }
 
@@ -419,7 +419,7 @@
 }
 
     .detail-list dt {
-        color: #64748b;
+        color: #56657b;
         font-weight: 600;
         font-size: 13px;
     }
@@ -451,7 +451,7 @@
     .manage-tabs a {
         padding: 9px 16px;
         text-decoration: none;
-        color: #64748b;
+        color: #56657b;
         font-weight: 600;
         border-bottom: 2px solid transparent;
         margin-bottom: -1px;
@@ -465,7 +465,7 @@
 /* ---------- Empty state ---------- */
 .empty-state {
     text-align: center;
-    color: #64748b;
+    color: #56657b;
     padding: 38px 16px;
 }
 
@@ -484,7 +484,7 @@
     padding: 12px 20px;
     border-top: 1px solid var(--ait-line);
     font-size: 13px;
-    color: #64748b;
+    color: #56657b;
 }
 
 .pagination {
@@ -512,7 +512,7 @@ body.auth {
 }
 
 .auth-card .auth-sub {
-    color: #64748b;
+    color: #56657b;
     font-size: 14px;
     margin-bottom: 20px;
 }
@@ -733,3 +733,20 @@ body.auth {
 .leaderboard .leader-gap td { text-align: center; color: var(--bs-secondary-color, #9ca3af); padding: .15rem; }
 @media (max-width: 640px) { .match-board { grid-template-columns: 1fr; } .tf-line { flex-direction: column; align-items: flex-start; } }
 .quiz-palette { flex: 1; grid-template-columns: repeat(auto-fill, 38px); }
+
+/* ---------- Reminders (bell in the top bar, box on the learner dashboard) ---------- */
+.reminder-bell { margin-left: auto; margin-right: 10px; }
+.reminder-bell .icon-btn { position: relative; }
+.reminder-bell + .user-menu { margin-left: 0; }
+.reminder-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #b91c1c; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.reminder-menu { width: min(360px, calc(100vw - 24px)); padding: 8px; }
+.reminder-head { font-weight: 700; padding: 6px 10px; }
+.reminder-empty { padding: 6px 10px 10px; color: #56657b; }
+.reminder-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; color: inherit; text-decoration: none; }
+.reminder-item:hover { background: #eef5fe; }
+.reminder-item .ui-icon { flex: none; width: 20px; height: 20px; margin-top: 2px; color: #1e63c4; }
+.reminder-item.is-urgent .ui-icon { color: #b45309; }
+
+/* Bootstrap's yellow and red outline buttons are too pale on a light page (WCAG AA 4.5:1) */
+.btn-outline-warning { --bs-btn-color: #8a5a00; --bs-btn-border-color: #c98a00; }
+.btn-outline-danger { --bs-btn-color: #b42332; --bs-btn-border-color: #d0485a; }

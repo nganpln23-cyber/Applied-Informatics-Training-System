@@ -219,7 +219,7 @@ public class ExaminationService(
             .OrderBy(q => q.DisplayOrder)
             .Select(q => new TakeQuestionViewModel(q.AttemptQuestionId, q.DisplayOrder, q.Content, q.ImagePath, q.QuestionType,
                 q.Options.OrderBy(o => o.DisplayOrder).Select(o => new TakeOptionViewModel(o.AttemptQuestionOptionId, o.Content)).ToList(),
-                q.Answers.Select(a => a.AttemptQuestionOptionId).ToList()))
+                q.Answers.Select(a => a.AttemptQuestionOptionId).ToList(), q.TimeSpentSeconds))
             .ToListAsync(ct);
 
         return new ExamTakeViewModel
@@ -424,7 +424,7 @@ public class ExaminationService(
                 var correct = q.Options.Where(o => o.IsCorrect).Select(o => o.AttemptQuestionOptionId).ToList();
                 var selected = q.Answers.Select(a => a.AttemptQuestionOptionId).ToList();
                 q.IsCorrect = grading.IsCorrect(q.QuestionType, correct, selected);
-                results.Add(new QuestionResultInput(q.QuestionId, q.IsCorrect.Value));
+                results.Add(new QuestionResultInput(q.QuestionId, q.IsCorrect.Value, q.TimeSpentSeconds > 0 ? q.TimeSpentSeconds : null));
             }
 
             var score = grading.CalculateScore(results.Count(r => r.IsCorrect), attempt.Questions.Count, attempt.PassScore);
@@ -467,6 +467,11 @@ public class ExaminationService(
         {
             query = query.Where(a => a.Status == status);
         }
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var s = filter.Search.Trim();
+            query = query.Where(a => a.Exam!.Title.Contains(s));
+        }
 
         var rows = query.OrderByDescending(a => a.StartedAt).Select(a => new AttemptRow(a.AttemptId, a.ExamId, a.Exam!.Title,
             a.Learner!.FullName, a.StartedAt, a.SubmittedAt, a.Status, a.TotalQuestions, a.CorrectCount, a.Score, a.IsPassed,
@@ -482,6 +487,29 @@ public class ExaminationService(
             Items = page.Map(r => r.ToViewModel()),
             Exams = exams.Select(e => (e.ExamId, e.Title)).ToList()
         };
+    }
+
+    public async Task RecordTimesAsync(int attemptId, string learnerId, IReadOnlyDictionary<int, int>? times, CancellationToken ct = default)
+    {
+        if (times is null || times.Count == 0) return;
+        var attempt = await db.ExamAttempts.AsNoTracking()
+            .Where(a => a.AttemptId == attemptId && a.LearnerId == learnerId && a.Status == ExamAttemptStatus.InProgress)
+            .Select(a => new { a.StartedAt, a.ExpiresAt }).FirstOrDefaultAsync(ct);
+        if (attempt is null) return;
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var budget = (int)Math.Max(0, ((now < attempt.ExpiresAt ? now : attempt.ExpiresAt) - attempt.StartedAt).TotalSeconds) + 2;
+        var questions = await db.AttemptQuestions.Where(q => q.AttemptId == attemptId).ToListAsync(ct);
+        // The browser reports running totals. They only grow, and together they cannot exceed the time since the start.
+        budget -= questions.Sum(q => q.TimeSpentSeconds);
+        foreach (var q in questions)
+        {
+            if (!times.TryGetValue(q.AttemptQuestionId, out var seconds) || seconds <= q.TimeSpentSeconds || budget <= 0) continue;
+            var added = Math.Min(seconds - q.TimeSpentSeconds, budget);
+            q.TimeSpentSeconds += added;
+            budget -= added;
+        }
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Counts the tab switch on the attempt and writes one integrity log entry (with its time) per event.</summary>

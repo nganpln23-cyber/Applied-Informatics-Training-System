@@ -52,6 +52,20 @@ public class M06_QuestionBankTests(AppFixture app) : TestBase(app)
     }
 
     [Fact, Trait("Priority", "P1")]
+    public async Task TC_QB_018_AdminCreatesQuestion()
+    {
+        var c = await As(TestData.Admin);
+        Assert.Contains("/Admin/QuestionBank/Create", await c.GetHtmlAsync("/Admin/QuestionBank"));
+        var content = Unique("QB018 Admin tạo câu hỏi ");
+        Task<HttpResponseMessage> Post(params int[] correct) => c.PostMultipartAsync("/Admin/QuestionBank/Create",
+            TestFiles.Form([.. QuestionFields(TestData.CD01, content, "SingleChoice", "Easy", Four(correct))]), "/Admin/QuestionBank/Create");
+        await AssertFormRejectedAsync(await Post());
+        AssertRedirect(await Post(2));
+        Assert.Equal(TestData.Id(TestData.Admin), await Db(db => db.Questions.Where(q => q.Content == content).Select(q => q.CreatedById).SingleAsync()));
+        AssertBlocked(await (await As(TestData.Gv01)).GetAsync("/Admin/QuestionBank/Create"));
+    }
+
+    [Fact, Trait("Priority", "P1")]
     public async Task TC_QB_002_SingleChoiceWithoutCorrectRejected()
     {
         var c = await As(TestData.Gv01);

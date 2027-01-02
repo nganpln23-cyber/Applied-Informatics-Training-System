@@ -115,6 +115,7 @@ builder.Services.AddScoped<IQuickQuizService, QuickQuizService>();
 builder.Services.AddScoped<IQuestionSelectionService, QuestionSelectionService>();
 builder.Services.AddScoped<IQuestionBankService, QuestionBankService>();
 builder.Services.AddScoped<IQuestionImageService, QuestionImageService>();
+builder.Services.AddScoped<IQuestionExchangeService, QuestionExchangeService>();
 
 // ---------- Progress, analytics, adaptive practice and AI assistant (Member 5) ----------
 builder.Services.Configure<ProgressOptions>(builder.Configuration.GetSection(ProgressOptions.SectionName));
@@ -122,6 +123,8 @@ builder.Services.Configure<AIOptions>(builder.Configuration.GetSection(AIOptions
 builder.Services.AddScoped<IAdaptivePracticeService, AdaptivePracticeService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IAchievementService, AchievementService>();
+builder.Services.AddScoped<IStudyPlanService, StudyPlanService>();
 // AI provider chosen by "AI:Provider" (Anthropic | Gemini); see docs/AI_API_REPORT.md.
 builder.Services.AddHttpClient(GeminiTextProvider.HttpClientName);
 builder.Services.AddSingleton<AnthropicTextProvider>();

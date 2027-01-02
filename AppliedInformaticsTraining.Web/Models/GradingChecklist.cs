@@ -20,6 +20,10 @@ public class GradingChecklist
 
     // ---- Automatic check of an Excel answer (Helpers/ExcelChecker.cs, ClosedXML). All optional. ----
 
+    /// <summary>Rule checked on the submitted .docx / .pptx / .xlsx file (A03, see OfficeExams/OfficeRules.cs); its parameter is ExpectedValue.</summary>
+    [StringLength(40)]
+    public string? CheckRule { get; set; }
+
     /// <summary>Cell to check, e.g. "E2" or "Sheet1!E2". Empty = criterion graded by hand only.</summary>
     [StringLength(60)]
     public string? CheckCell { get; set; }

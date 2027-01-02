@@ -21,8 +21,8 @@ public class ProgressController(
 {
     private string LearnerId => users.GetUserId(User)!;
 
-    public async Task<IActionResult> Index(CancellationToken ct) =>
-        View(await progress.GetTopicMasteryAsync(LearnerId, ct));
+    public async Task<IActionResult> Index([FromQuery] TopicFilter filter, CancellationToken ct) =>
+        View(await progress.GetTopicMasteryAsync(LearnerId, filter, ct));
 
     public async Task<IActionResult> Activity([FromQuery] ActivityFilter filter, CancellationToken ct)
     {

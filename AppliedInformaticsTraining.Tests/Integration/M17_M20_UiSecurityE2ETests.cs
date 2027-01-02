@@ -452,8 +452,30 @@ public class M19_OptionalTests(AppFixture app) : TestBase(app)
         Assert.True(ids.Intersect(wrong).Any(), "questions answered wrong are not scheduled again");
     }
 
-    [Fact(Skip = "Blocked – chưa triển khai: không có điểm thưởng/huy hiệu (chỉ có bảng xếp hạng thi nhanh và chuỗi ngày học)"), Trait("Priority", "P3")]
-    public void TC_OPT_002_PointsBadgesLeaderboard() { }
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_002_PointsBadgesLeaderboard()
+    {
+        var (hv, friend, stranger) = (await NewUserAsync(), await NewUserAsync(), await NewUserAsync());
+        await NewClassAsync(TestData.Gv01, false, hv, friend);
+        var id = await UserIdAsync(hv);
+        await Db(async db =>
+        {
+            var questions = await db.Questions.Where(q => q.IsPublished).Take(12).ToListAsync();
+            foreach (var q in questions) // 12 different questions; the first one is answered twice and counts once
+                for (var n = 0; n < (q == questions[0] ? 2 : 1); n++)
+                    db.LearningActivities.Add(new LearningActivity { LearnerId = id, TopicId = q.TopicId, QuestionId = q.QuestionId, Source = LearningActivitySource.Practice, IsCorrect = true });
+            return await db.SaveChangesAsync();
+        });
+        var doc = await (await As(hv)).GetDocAsync("/Achievements");
+        Assert.Equal("24", doc.QuerySelector(".kpi-value")!.TextContent);
+        Assert.Contains(doc.QuerySelectorAll(".badge-card.is-earned"), b => b.TextContent.Contains("Khởi động"));
+        Assert.DoesNotContain(doc.QuerySelectorAll(".badge-card.is-earned"), b => b.TextContent.Contains("Trăm câu đúng"));
+        var board = doc.QuerySelectorAll("table")[0].TextContent;
+        Assert.Contains(hv, board);
+        Assert.Contains(friend, board);
+        Assert.DoesNotContain(stranger, board);
+        Assert.DoesNotContain("@test.local", doc.DocumentElement.OuterHtml);
+    }
 
     /// <summary>Supplementary check for TC-OPT-002: the quick-quiz leaderboard that exists shows no e-mail.</summary>
     [Fact, Trait("Priority", "P3"), Trait("Kind", "Supplementary")]
@@ -475,8 +497,89 @@ public class M19_OptionalTests(AppFixture app) : TestBase(app)
         AssertBlocked(await (await As(TestData.Hv01)).GetAsync($"/Instructor/Analytics/Export?ClassId={TestData.L01}"));
     }
 
-    [Fact(Skip = "Blocked – chưa triển khai: không có chức năng import ngân hàng câu hỏi"), Trait("Priority", "P3")]
-    public void TC_OPT_004_ImportQuestions() { }
+    private static byte[] Workbook(byte[] template, params string[][] rows)
+    {
+        using var book = new ClosedXML.Excel.XLWorkbook(new MemoryStream(template));
+        var ws = book.Worksheet(1);
+        ws.Rows(2, 20).Clear(ClosedXML.Excel.XLClearOptions.Contents);
+        for (var r = 0; r < rows.Length; r++)
+            for (var c = 0; c < rows[r].Length; c++) ws.Cell(r + 2, c + 1).SetValue(rows[r][c]);
+        using var ms = new MemoryStream();
+        book.SaveAs(ms);
+        return ms.ToArray();
+    }
+
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_004_ImportQuestions()
+    {
+        var gv = await As(TestData.Gv01);
+        var template = await (await gv.GetAsync("/Instructor/QuestionImport/Template")).Content.ReadAsByteArrayAsync();
+        var (module, topic) = await Db(async db => { var t = await db.Topics.Include(x => x.Module).FirstAsync(x => x.TopicId == TestData.CD01); return (t.Module!.Name, t.Name); });
+        string one = Unique("OPT004 một "), many = Unique("OPT004 nhiều ");
+        string[] good1 = [module, topic, one, "Một đáp án", "Dễ", "=1+1", "Hai", "Ba", "", "", "", "A", "Vì sao", "Có"];
+        string[] good2 = [module, topic, many, "Nhiều đáp án", "Khó", "Một", "Hai", "Ba", "", "", "", "A, C", "", "Không"];
+        string[] bad = [module, topic, Unique("OPT004 sai "), "Một đáp án", "Dễ", "Một", "Hai", "", "", "", "", "D", "", "Có"];
+        Task<HttpResponseMessage> Send(byte[] file, string name = "cau-hoi.xlsx") =>
+            gv.PostMultipartAsync("/Instructor/QuestionImport", TestFiles.Form(("file", (name, file))), "/Instructor/QuestionImport");
+
+        // One bad row: nothing is saved, and the page names the row.
+        var page = Text(await (await Send(Workbook(template, good1, bad))).BodyAsync());
+        Assert.Contains("Chưa lưu câu nào", page);
+        Assert.Contains("\"D\" không có nội dung", page);
+        Assert.Equal(0, await Db(db => db.Questions.CountAsync(q => q.Content == one)));
+
+        Assert.Contains("Đã thêm 2 câu hỏi", Text(await (await Send(Workbook(template, good1, good2))).BodyAsync()));
+        var saved = await Db(db => db.Questions.Include(q => q.AnswerOptions).Where(q => q.Content == one || q.Content == many).ToListAsync());
+        var q1 = saved.Single(q => q.Content == one);
+        Assert.Equal((true, QuestionType.SingleChoice, TestData.Id(TestData.Gv01)), (q1.IsPublished, q1.QuestionType, q1.CreatedById));
+        Assert.Equal("=1+1", q1.AnswerOptions.Single(o => o.IsCorrect).Content);
+        Assert.Equal(["Một", "Ba"], saved.Single(q => q.Content == many).AnswerOptions.Where(o => o.IsCorrect).OrderBy(o => o.DisplayOrder).Select(o => o.Content));
+
+        // Importing the same file again adds nothing; files that are not a workbook are refused.
+        Assert.Contains("Bỏ qua 2 câu", Text(await (await Send(Workbook(template, good1, good2))).BodyAsync()));
+        Assert.Contains("Không đọc được file", Text(await (await Send(TestFiles.Exe())).BodyAsync()));
+        Assert.Contains("Chỉ nhận file .xlsx", Text(await (await Send(template, "a.docx")).BodyAsync()));
+        AssertBlocked(await (await As(TestData.Hv01)).GetAsync("/Instructor/QuestionImport"));
+    }
+
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_007_ExportQuestionBank()
+    {
+        async Task<List<string>> Contents(string user, string url)
+        {
+            var r = await (await As(user)).GetAsync(url);
+            await AssertOkAsync(r);
+            using var book = new ClosedXML.Excel.XLWorkbook(await r.Content.ReadAsStreamAsync());
+            return book.Worksheet(1).RowsUsed().Skip(1).Select(x => x.Cell(3).GetString()).ToList();
+        }
+        var other = await Db(db => db.Questions.Where(q => q.QuestionId == TestData.QuestionOfGv03).Select(q => q.Content).FirstAsync());
+        var mine = await Contents(TestData.Gv01, $"/Instructor/QuestionImport/Export?TopicId={TestData.CD01}");
+        var gv01 = TestData.Id(TestData.Gv01);
+        Assert.Equal(await Db(db => db.Questions.CountAsync(q => q.TopicId == TestData.CD01 && q.CreatedById == gv01)), mine.Count);
+        Assert.DoesNotContain(other, mine);
+        Assert.Contains(other, await Contents(TestData.Admin, "/Admin/QuestionImport/Export"));
+    }
+
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_008_ExportExamResultsAndClassReport()
+    {
+        var hv = await NewUserAsync();
+        await EnrollDirectAsync(TestData.L01, hv);
+        await ExamHelpers.StartAndSubmitAsync(App, await As(hv), TestData.E01, 6);
+        var gv = await As(TestData.Gv01);
+        using (var book = new ClosedXML.Excel.XLWorkbook(await (await gv.GetAsync($"/Instructor/Exams/ExportAttempts/{TestData.E01}?Search={hv}")).Content.ReadAsStreamAsync()))
+        {
+            var row = Assert.Single(book.Worksheet(1).RowsUsed().Skip(1));
+            Assert.Equal(hv, row.Cell(3).GetString());
+            Assert.Equal(6, row.Cell(8).GetDouble());
+        }
+        AssertBlocked(await (await As(TestData.Gv03)).GetAsync($"/Instructor/Exams/ExportAttempts/{TestData.E01}"));
+        using (var book = new ClosedXML.Excel.XLWorkbook(await (await gv.GetAsync($"/Instructor/Analytics/ExportExcel?ClassId={TestData.L01}")).Content.ReadAsStreamAsync()))
+        {
+            Assert.Equal(["Tổng quan", "Học viên", "Tỉ lệ đạt", "Chủ đề", "Học viên x chủ đề", "Câu hỏi"], book.Worksheets.Select(w => w.Name));
+            Assert.Contains(book.Worksheet("Học viên").Column(2).CellsUsed(), c => c.GetString() == hv);
+        }
+    }
 
     [Fact, Trait("Priority", "P3")]
     public async Task TC_OPT_005_AutoCheckOfficeFile()
@@ -507,8 +610,88 @@ public class M19_OptionalTests(AppFixture app) : TestBase(app)
         Assert.Equal([true, false], results);
     }
 
-    [Fact(Skip = "Blocked – chưa triển khai: không có chứng chỉ"), Trait("Priority", "P3")]
-    public void TC_OPT_006_Certificate() { }
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_006_Certificate()
+    {
+        var hv = await NewUserAsync();
+        await EnrollDirectAsync(TestData.L01, hv);
+        var c = await As(hv);
+        var failed = await ExamHelpers.StartAndSubmitAsync(App, c, TestData.E01, 0);
+        var passed = await ExamHelpers.StartAndSubmitAsync(App, c, TestData.E01, 10);
+        foreach (var url in new[] { $"/Examination/ResultSlip/{failed}", $"/Examination/ResultSlip/{passed}", $"/Examination/Certificate/{passed}" })
+        {
+            var r = await c.GetAsync(url);
+            await AssertOkAsync(r);
+            Assert.Equal("application/pdf", r.Content.Headers.ContentType!.MediaType);
+            Assert.Equal("%PDF"u8.ToArray(), (await r.Content.ReadAsByteArrayAsync())[..4]);
+        }
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync($"/Examination/Certificate/{failed}")).StatusCode);
+        Assert.DoesNotContain("Chứng nhận PDF", Text(await c.GetHtmlAsync($"/Examination/Result/{failed}")));
+        var other = await As(TestData.Hv02); // somebody else's attempt
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/Examination/Certificate/{passed}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/Examination/ResultSlip/{passed}")).StatusCode);
+    }
+
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_009_StudyPlanFromExamDate()
+    {
+        using var _ = Clock.Use();
+        Clock.SetLocalNow(DateTime.Today.AddHours(10)); // away from midnight
+        var hv = await NewUserAsync();
+        var c = await As(hv);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        Task<HttpResponseMessage> Create(DateOnly date) => c.PostFormAsync("/StudyPlan/Create",
+            new Dictionary<string, string> { ["Form.Goal"] = "Thi thử MOS", ["Form.TargetDate"] = date.ToString("yyyy-MM-dd"), ["Form.ModuleId"] = TestData.MH01.ToString() }, tokenFrom: "/StudyPlan");
+        await AssertFormRejectedAsync(await Create(today));
+        await AssertFormRejectedAsync(await Create(today.AddDays(121)));
+        AssertRedirect(await Create(today.AddDays(8)));
+
+        var id = await UserIdAsync(hv);
+        var items = await Db(db => db.StudyPlanItems.Include(i => i.Topic).Where(i => i.StudyPlan!.LearnerId == id).OrderBy(i => i.Day).ToListAsync());
+        Assert.Equal(Enumerable.Range(0, 8).Select(today.AddDays), items.Select(i => i.Day).Distinct());
+        Assert.Equal([today.AddDays(6), today.AddDays(7)], items.Where(i => i.Kind == StudyPlanItemKind.MockExam).Select(i => i.Day));
+        Assert.All(items.Where(i => i.Kind == StudyPlanItemKind.Topic), i => Assert.Equal(TestData.MH01, i.Topic!.ModuleId));
+
+        // Ticking is private to the owner.
+        var first = items[0].StudyPlanItemId;
+        Assert.Equal(HttpStatusCode.NotFound, (await (await As(TestData.Hv02)).PostFormAsync($"/StudyPlan/Toggle/{first}", tokenFrom: "/StudyPlan")).StatusCode);
+        AssertRedirect(await c.PostFormAsync($"/StudyPlan/Toggle/{first}", tokenFrom: "/StudyPlan"));
+        Assert.NotNull(await Db(db => db.StudyPlanItems.Where(i => i.StudyPlanItemId == first).Select(i => i.DoneAt).FirstAsync()));
+
+        // Answering the questions of the day finishes the topic without a tick.
+        var topicItem = items.First(i => i.Kind == StudyPlanItemKind.Topic && i.StudyPlanItemId != first);
+        await Db(async db =>
+        {
+            var q = await db.Questions.FirstAsync(x => x.TopicId == topicItem.TopicId);
+            for (var n = 0; n < topicItem.QuestionTarget; n++)
+                db.LearningActivities.Add(new LearningActivity { LearnerId = id, TopicId = q.TopicId, QuestionId = q.QuestionId, Source = LearningActivitySource.Practice, IsCorrect = false,
+                    OccurredAt = topicItem.Day.ToDateTime(new TimeOnly(9, 0)).ToUniversalTime() });
+            return await db.SaveChangesAsync();
+        });
+        Assert.Equal(2, (await c.GetDocAsync("/StudyPlan")).QuerySelectorAll(".plan-item.is-done").Length);
+    }
+
+    [Fact, Trait("Priority", "P3")]
+    public async Task TC_OPT_010_Reminders()
+    {
+        var hv = await NewUserAsync();
+        var c = await As(hv);
+        Assert.Empty((await c.GetDocAsync("/Learner")).QuerySelectorAll(".reminder-item"));
+
+        var classId = await NewClassAsync(TestData.Gv01, false, hv);
+        await Practical.AssignAsync(App, classId, TestData.PeWord, TestData.Gv01, dueAt: DateTime.Now.AddHours(20));
+        var id = await UserIdAsync(hv);
+        await Db(async db =>
+        {
+            db.ReviewItems.Add(new ReviewItem { LearnerId = id, QuestionId = TestData.MultiQuestion, DueAt = DateTime.UtcNow.AddHours(-1), WrongCount = 1 });
+            db.StudyPlans.Add(new StudyPlan { LearnerId = id, Goal = "Thi Word", TargetDate = DateOnly.FromDateTime(DateTime.Today.AddDays(3)),
+                Items = { new StudyPlanItem { Day = DateOnly.FromDateTime(DateTime.Today.AddDays(-1)), Kind = StudyPlanItemKind.MockExam } } });
+            return await db.SaveChangesAsync();
+        });
+        var items = (await c.GetDocAsync("/Learner")).QuerySelectorAll(".reminder-menu .reminder-item").Select(a => a.TextContent).ToList();
+        foreach (var expected in new[] { "còn 1 bài chưa nộp", "Còn 3 ngày đến kỳ thi: Thi Word", "1 mục trong kế hoạch đã quá ngày", "1 câu làm sai" })
+            Assert.Contains(items, t => t.Contains(expected));
+    }
 }
 
 /// <summary>M20 - Kịch bản đầu cuối, chạy qua HTTP thật của ứng dụng (cookie, antiforgery, redirect), không qua trình duyệt.</summary>

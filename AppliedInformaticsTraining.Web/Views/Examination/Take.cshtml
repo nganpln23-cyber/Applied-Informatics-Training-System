@@ -15,7 +15,7 @@
         @foreach (var q in Model.Questions)
         {
             var multi = q.QuestionType == QuestionType.MultipleChoice;
-            <section class="panel exam-question" id="q@(q.Number)" data-aq="@q.AttemptQuestionId" data-number="@q.Number" hidden="@(q.Number != 1)">
+            <section class="panel exam-question" id="q@(q.Number)" data-aq="@q.AttemptQuestionId" data-spent="@q.TimeSpentSeconds" data-number="@q.Number" hidden="@(q.Number != 1)">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div class="question-no"><strong>@q.Number</strong><span>Câu @q.Number / @Model.Questions.Count</span></div>
                     <div class="d-flex gap-2 align-items-center">
@@ -69,6 +69,7 @@
 
         <form id="submit-form" asp-action="Submit" asp-route-id="@Model.AttemptId" method="post" hidden>
             <input type="hidden" name="answersJson" id="answersJson" />
+            <input type="hidden" name="timesJson" id="timesJson" />
         </form>
     </aside>
 </div>

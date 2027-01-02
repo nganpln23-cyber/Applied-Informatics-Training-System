@@ -9,7 +9,8 @@
         <h2>@Model.ExamTitle</h2>
         <p>Tất cả lượt làm bài của đề này. Điểm đạt @Model.PassScore.ToString("0.#")%.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="ExportAttempts" asp-route-id="@Model.ExamId" asp-route-Search="@Model.Filter.Search" asp-route-Status="@Model.Filter.Status" class="btn btn-primary">@UiIcons.Get("download") Xuất Excel</a>
         <a asp-action="Edit" asp-route-id="@Model.ExamId" class="btn btn-outline-primary">Sửa đề thi</a>
         <a asp-action="Index" class="btn btn-outline-secondary" title="Quay lại danh sách đề thi">@UiIcons.Get("arrow-left") Quay lại danh sách đề thi</a>
     </div>

@@ -77,6 +77,19 @@ public class QuestionAnalyticsRow
         : "OK";
 }
 
+/// <summary>Pass rate of one class in one module. An attempt counts for every module its questions come from.</summary>
+public record ClassModulePassRow(string ClassName, string ModuleName, int Attempts, int Passed)
+{
+    public double PassRate => Attempts == 0 ? 0 : Math.Round(Passed * 100.0 / Attempts, 1);
+}
+
+/// <summary>Learner x topic accuracy. A missing cell means the learner has no answer in that topic.</summary>
+public class MasteryHeatMap
+{
+    public List<(int TopicId, string Name)> Topics { get; init; } = [];
+    public List<(string Name, Dictionary<int, double> Accuracy)> Learners { get; init; } = [];
+}
+
 public class LearnerAnalyticsRow
 {
     public string LearnerId { get; set; } = string.Empty;
@@ -98,6 +111,8 @@ public class AnalyticsViewModel
     public List<TopicAnalyticsRow> Topics { get; set; } = [];
     public List<QuestionAnalyticsRow> Questions { get; set; } = [];
     public List<LearnerAnalyticsRow> Learners { get; set; } = [];
+    public List<ClassModulePassRow> PassRates { get; set; } = [];
+    public MasteryHeatMap HeatMap { get; set; } = new();
     public List<Progress.DailyActivityPoint> Daily { get; set; } = [];
     public IEnumerable<SelectListItem> Modules { get; set; } = [];
     public IEnumerable<SelectListItem> TopicOptions { get; set; } = [];

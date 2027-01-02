@@ -21,7 +21,7 @@
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden />
     <aside class="sidebar" aria-label="Menu chính">
         <a class="sidebar-brand" href="/">
-            <img class="brand-mark" src="~/images/brand/logo-th.svg" alt="" />
+            <img class="brand-mark" src="~/images/brand/logo-th.svg" width="52" height="38" alt="" />
             <span class="brand-text">Tin học văn phòng<small>@roleLabel</small></span>
         </a>
         <nav class="sidebar-nav">
@@ -48,12 +48,13 @@
     <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
     <div class="main">
         <header class="topbar">
-            <label for="sidebar-toggle" class="icon-btn d-lg-none" aria-label="Mở menu">@UiIcons.Get("menu")</label>
+            <button type="button" class="icon-btn d-lg-none" data-menu-toggle aria-label="Mở menu">@UiIcons.Get("menu")</button>
             <button type="button" class="icon-btn d-none d-lg-inline-grid" data-sidebar-collapse aria-label="Thu gọn menu">@UiIcons.Get("collapse")</button>
             <div class="topbar-heading">
                 <div class="topbar-crumb">@roleLabel @(active is null ? "" : "· " + active.Label)</div>
                 <h1 class="topbar-title">@ViewData["Title"]</h1>
             </div>
+            @if (role == AppRoles.Learner) { @await Component.InvokeAsync("Reminders") }
             <partial name="_LoginPartial" />
         </header>
         <main role="main" class="content">

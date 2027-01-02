@@ -15,6 +15,11 @@
     var saving = false;
     var current = 1;
     var saveSoon = null;
+    var spent = {};          // attemptQuestionId -> seconds the question has been on screen
+    sections.forEach(function (s) { spent[s.dataset.aq] = Number(s.dataset.spent || 0); });
+    setInterval(function () {
+        if (!submitting && document.visibilityState === 'visible') spent[sections[current - 1].dataset.aq]++;
+    }, 1000);
 
     function selectionOf(section) {
         return Array.prototype.map.call(section.querySelectorAll('input[type=radio]:checked, input[type=checkbox][name^="aq-"]:checked'),
@@ -70,7 +75,7 @@
             var res = await fetch('/Examination/Save', {
                 method: 'POST', keepalive: true, // still sent when the page is being left
                 headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                body: JSON.stringify({ attemptId: attemptId, answers: answers })
+                body: JSON.stringify({ attemptId: attemptId, answers: answers, times: spent })
             });
             var data = await res.json();
             if (data.expired) { submitting = true; window.location.href = '/Examination/Result/' + attemptId; return; }
@@ -91,6 +96,7 @@
         if (submitting) return;
         submitting = true;
         document.getElementById('answersJson').value = JSON.stringify(allAnswers());
+        document.getElementById('timesJson').value = JSON.stringify(spent);
         document.getElementById('submit-form').submit();
     }
 

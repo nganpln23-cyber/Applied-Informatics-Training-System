@@ -34,6 +34,12 @@
                             <input asp-for="MaxScore" type="number" step="0.5" class="form-control" />
                             <span asp-validation-for="MaxScore" class="text-danger small"></span>
                         </div>
+                        <div class="col-md-6 mt-3">
+                            <label asp-for="TimeLimitMinutes" class="form-label fw-semibold"></label>
+                            <input asp-for="TimeLimitMinutes" type="number" min="1" max="600" class="form-control" placeholder="Để trống: không giới hạn" />
+                            <div class="form-text">Đồng hồ chạy từ lúc học viên bấm "Bắt đầu làm bài". Hết giờ thì không nộp được nữa.</div>
+                            <span asp-validation-for="TimeLimitMinutes" class="text-danger small"></span>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -98,6 +104,7 @@
                 </div>
                 <div class="card-body">
                     <div class="form-hint small mb-2">Bài Excel: có thể nhập <strong>ô</strong>, <strong>công thức</strong> và/hoặc <strong>giá trị</strong> mong đợi để hệ thống tự kiểm tra bảng tính học viên nộp (ClosedXML). Công thức được so sánh bỏ qua hoa/thường, dấu cách, dấu $ và ; với ,. Nhiều cách viết đúng cách nhau bằng <code>||</code>.</div>
+                    <div class="form-hint small mb-2">Muốn hệ thống mở tệp Word, PowerPoint hoặc Excel để chấm: chọn một mục ở <strong>Tự kiểm tra tệp</strong> và nhập giá trị yêu cầu.</div>
                     <div id="checklist-container">
                         @for (int i = 0; i < Model.Checklists.Count; i++)
                         {
@@ -113,10 +120,11 @@
                                     </div>
                                     <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
                                 </div>
+                                <partial name="~/Areas/Instructor/Views/PracticalExercises/_RulePicker.cshtml" model="(i.ToString(), Model.Checklists[i].CheckRule, Model.Checklists[i].CheckRule != null ? Model.Checklists[i].ExpectedValue : null)" />
                                 <div class="row g-1 mt-1 auto-check">
                                     <div class="col-3"><input name="Checklists[@i].CheckCell" value="@Model.Checklists[i].CheckCell" class="form-control form-control-sm" placeholder="Ô (E2)" title="Ô cần tự kiểm tra (bài Excel)" /></div>
                                     <div class="col-5"><input name="Checklists[@i].ExpectedFormula" value="@Model.Checklists[i].ExpectedFormula" class="form-control form-control-sm" placeholder="=SUM(B2:D2)" title="Công thức mong đợi; nhiều cách viết cách nhau bằng ||" /></div>
-                                    <div class="col-4"><input name="Checklists[@i].ExpectedValue" value="@Model.Checklists[i].ExpectedValue" class="form-control form-control-sm" placeholder="Giá trị (24)" title="Kết quả mong đợi của ô" /></div>
+                                    <div class="col-4"><input name="Checklists[@i].ExpectedValue" value="@(Model.Checklists[i].CheckRule == null ? Model.Checklists[i].ExpectedValue : null)" class="form-control form-control-sm" placeholder="Giá trị (24)" title="Kết quả mong đợi của ô" /></div>
                                 </div>
                             </div>
                         }
@@ -149,6 +157,7 @@
                 const idInput = row.querySelector('input[name*=".Id"]');
                 if (idInput) idInput.setAttribute('name', `Checklists[${idx}].Id`);
             });
+            window.syncRules?.();
         }
 
         if (addBtn && container) {
@@ -166,6 +175,7 @@
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-danger remove-checklist-btn">Xoá</button>
                             </div>
+                            ${document.getElementById('rule-template').innerHTML}
                             <div class="row g-1 mt-1 auto-check">
                                 <div class="col-3"><input name="Checklists[${idx}].CheckCell" class="form-control form-control-sm" placeholder="Ô (E2)" /></div>
                                 <div class="col-5"><input name="Checklists[${idx}].ExpectedFormula" class="form-control form-control-sm" placeholder="=SUM(B2:D2)" /></div>
@@ -173,6 +183,7 @@
                             </div>
                         </div>`;
                 container.insertAdjacentHTML('beforeend', html);
+                window.syncRules?.();
             });
 
             container.addEventListener('click', function (e) {
@@ -188,7 +199,9 @@
         }
     })();
 </script>
+<template id="rule-template"><partial name="~/Areas/Instructor/Views/PracticalExercises/_RulePicker.cshtml" model='("__", (string?)null, (string?)null)' /></template>
 @section Scripts {
+    <script src="~/js/practical-rules.js" asp-append-version="true"></script>
     <partial name="_OnlineSheetAssets" />
     <script>
         (function () {

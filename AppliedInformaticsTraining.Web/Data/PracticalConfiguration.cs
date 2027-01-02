@@ -21,6 +21,18 @@ public class PracticalExerciseConfiguration : IEntityTypeConfiguration<Practical
         builder.HasIndex(e => new { e.OfficeApp, e.TopicId });
         builder.Property(e => e.SolutionNote).HasMaxLength(4000);
         builder.ToTable(t => t.HasCheckConstraint("CK_PracticalExercises_MaxScore", "[MaxScore] > 0"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_PracticalExercises_TimeLimit", "[TimeLimitMinutes] IS NULL OR [TimeLimitMinutes] BETWEEN 1 AND 600"));
+    }
+}
+
+public class PracticalStartConfiguration : IEntityTypeConfiguration<PracticalStart>
+{
+    public void Configure(EntityTypeBuilder<PracticalStart> builder)
+    {
+        builder.HasOne(s => s.PracticalExercise).WithMany().HasForeignKey(s => s.PracticalExerciseId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(s => s.Learner).WithMany().HasForeignKey(s => s.LearnerId).OnDelete(DeleteBehavior.Restrict);
+        // One start per learner: reloading the page or pressing the button twice never gives more time.
+        builder.HasIndex(s => new { s.PracticalExerciseId, s.LearnerId }).IsUnique();
     }
 }
 

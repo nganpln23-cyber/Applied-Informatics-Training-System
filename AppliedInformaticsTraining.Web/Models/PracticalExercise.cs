@@ -30,6 +30,9 @@ public class PracticalExercise
     [Column(TypeName = "decimal(5,2)")]
     public decimal MaxScore { get; set; } = 10.0m;
 
+    /// <summary>Minutes allowed from the moment the learner presses "Bắt đầu" (B04). Null = no limit, only the deadline of the class.</summary>
+    public int? TimeLimitMinutes { get; set; }
+
     [StringLength(500)]
     public string? StarterFilePath { get; set; }
 

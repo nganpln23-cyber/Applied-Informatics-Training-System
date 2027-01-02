@@ -29,7 +29,7 @@ public interface IProgressService
 
     Task<LearnerDashboardViewModel> GetDashboardAsync(string learnerId, CancellationToken ct = default);
 
-    Task<TopicMasteryViewModel> GetTopicMasteryAsync(string learnerId, CancellationToken ct = default);
+    Task<TopicMasteryViewModel> GetTopicMasteryAsync(string learnerId, TopicFilter? filter = null, CancellationToken ct = default);
 
     Task<PaginatedList<ActivityRowViewModel>> GetActivityAsync(string learnerId, ActivityFilter filter,
         int pageSize = 15, CancellationToken ct = default);

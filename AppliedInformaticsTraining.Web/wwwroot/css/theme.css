@@ -318,7 +318,7 @@ body.public { background: #fff; margin: 0; }
 .role-visual .big-icon { position: absolute; right: -20px; top: -20px; opacity: .18; transition: transform .8s var(--ait-ease); }
 .role-visual:hover .big-icon { transform: rotate(-10deg) scale(1.08); }
 .role-visual .big-icon .ui-icon { width: 220px; height: 220px; }
-.role-visual h4 { font-size: 30px; text-transform: uppercase; color: #fff; }
+.role-visual h3 { font-size: 30px; text-transform: uppercase; color: #fff; }
 .role-visual p { color: rgba(255,255,255,.9); margin: 0; }
 
 .cta-band { border-radius: 28px; padding: 56px 40px; color: #fff; position: relative; overflow: hidden; background: linear-gradient(120deg, #1650a3, #1e63c4 50%, #3d8ae8); }

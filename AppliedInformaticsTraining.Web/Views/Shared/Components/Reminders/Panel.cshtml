@@ -1,0 +1,12 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Study
+@model IReadOnlyList<ReminderViewModel>
+@if (Model.Count > 0)
+{
+    <div class="panel reminder-panel">
+        <h3 class="panel-title">Việc cần làm <a class="small fw-normal" href="/StudyPlan">Kế hoạch học</a></h3>
+        @foreach (var r in Model)
+        {
+            <a class="reminder-item @(r.IsUrgent ? "is-urgent" : "")" href="@r.Href">@UiIcons.Get(r.Icon)<span>@r.Text</span></a>
+        }
+    </div>
+}

@@ -68,6 +68,10 @@ public interface IExamManagementService
     Task<ExamAttemptsViewModel?> GetAttemptsAsync(int examId, AttemptListFilter filter, string userId, bool isAdmin,
         CancellationToken ct = default);
 
+    /// <summary>Excel file of the attempts matching the filter; null when the user may not manage the exam.</summary>
+    Task<(string FileName, byte[] Content)?> ExportAttemptsAsync(int examId, AttemptListFilter filter, string userId, bool isAdmin,
+        CancellationToken ct = default);
+
     /// <summary>Review of any attempt of an exam the user may manage; null when not permitted.</summary>
     Task<AttemptReviewViewModel?> GetAttemptReviewAsync(int attemptId, string userId, bool isAdmin, CancellationToken ct = default);
 }
@@ -99,6 +103,9 @@ public interface IExaminationService
     Task<int> AutoSubmitExpiredAsync(CancellationToken ct = default);
 
     Task<AttemptReviewViewModel?> GetResultAsync(int attemptId, string learnerId, CancellationToken ct = default);
+
+    /// <summary>Saves how long each question was on screen (attemptQuestionId -> total seconds), for the average time per question.</summary>
+    Task RecordTimesAsync(int attemptId, string learnerId, IReadOnlyDictionary<int, int>? times, CancellationToken ct = default);
 
     Task<AttemptHistoryViewModel> GetHistoryAsync(string learnerId, AttemptListFilter filter, CancellationToken ct = default);
 

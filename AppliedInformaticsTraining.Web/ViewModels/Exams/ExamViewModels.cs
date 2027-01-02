@@ -210,7 +210,7 @@ public class ExamCardViewModel
 public record TakeOptionViewModel(int OptionId, string Content);
 
 public record TakeQuestionViewModel(int AttemptQuestionId, int Number, string Content, string? ImagePath,
-    QuestionType QuestionType, IReadOnlyList<TakeOptionViewModel> Options, IReadOnlyList<int> SelectedOptionIds);
+    QuestionType QuestionType, IReadOnlyList<TakeOptionViewModel> Options, IReadOnlyList<int> SelectedOptionIds, int TimeSpentSeconds = 0);
 
 public class ExamTakeViewModel
 {

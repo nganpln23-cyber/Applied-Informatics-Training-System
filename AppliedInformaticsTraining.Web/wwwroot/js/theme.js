@@ -9,6 +9,11 @@
 
     // ---- Collapsible sidebar (desktop) ----
     document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-menu-toggle]')) { // phone menu: the CSS reads the hidden checkbox
+            var menu = document.getElementById('sidebar-toggle');
+            menu.checked = !menu.checked;
+            return;
+        }
         if (!(e.target.closest && e.target.closest('[data-sidebar-collapse]'))) return;
         var collapsed = root.classList.toggle('sidebar-collapsed');
         store('ait-sidebar', collapsed ? 'collapsed' : 'open');
@@ -93,6 +98,7 @@
             revealables.forEach(function (el) { el.classList.add('is-visible'); });
             bars.forEach(function (b) { b.style.width = b.dataset.w; });
         } else {
+            // threshold 0: a box much taller than the screen never shows 10% of itself at once
             var io = new IntersectionObserver(function (entries) {
                 entries.forEach(function (en) {
                     if (!en.isIntersecting) return;
@@ -102,7 +108,7 @@
                     if (counters.indexOf(el) >= 0) animateCount(el);
                     io.unobserve(el);
                 });
-            }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+            }, { threshold: 0, rootMargin: '0px 0px -30px 0px' });
             revealables.concat(bars, counters).forEach(function (el) { io.observe(el); });
         }
 

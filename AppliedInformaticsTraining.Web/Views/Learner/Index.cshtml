@@ -19,6 +19,8 @@
     </div>
 </div>
 
+@await Component.InvokeAsync("Reminders", new { panel = true })
+
 <div class="kpi-grid">
     <div class="kpi-card">
         <div class="kpi-label">Chủ đề đã hoàn thành</div>

@@ -74,3 +74,31 @@
         </table>
     </div>
 </div>
+
+@{ var notSubmitted = ViewBag.NotSubmitted as List<PracticalStart> ?? []; }
+@if (Model.TimeLimitMinutes is { } limit && notSubmitted.Count > 0)
+{
+    <div class="panel flush mt-4">
+        <h3 class="panel-title">Đã bắt đầu nhưng chưa nộp (giới hạn @limit phút)</h3>
+        <div class="table-responsive">
+            <table class="table table-ait mb-0 align-middle">
+                <thead><tr><th>Học viên</th><th>Bắt đầu lúc</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var s in notSubmitted)
+                {
+                    <tr>
+                        <td>@(s.Learner?.FullName ?? s.LearnerId)</td>
+                        <td>@s.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="ResetTime" asp-route-id="@Model.Id" method="post" data-confirm="Cho học viên này làm lại từ đầu với đủ thời gian?">
+                                <input type="hidden" name="learnerId" value="@s.LearnerId" />
+                                <button class="btn btn-sm btn-outline-primary">Cho làm lại</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

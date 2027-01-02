@@ -34,6 +34,44 @@ public class QuestionBankController(
         return View(paged);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Create(CancellationToken cancellationToken)
+    {
+        await PopulateFormTopicsAsync(null, cancellationToken);
+        return View(new QuestionFormVm());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(QuestionFormVm model, CancellationToken cancellationToken)
+    {
+        string? uploadedPath = null;
+        model.ExistingImagePath = null; // only a file uploaded with this form, never a path sent by the browser
+        if (model.ImageFile is not null)
+        {
+            var upload = await imageService.SaveQuestionImageAsync(model.ImageFile, cancellationToken);
+            if (upload.Succeeded) model.ExistingImagePath = uploadedPath = upload.RelativePath;
+            else ModelState.AddModelError(nameof(model.ImageFile), upload.ErrorMessage ?? "Ảnh không hợp lệ.");
+        }
+
+        if (ModelState.IsValid)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            var result = await questionBankService.CreateAsync(model, userId, cancellationToken);
+            if (result.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Đã tạo câu hỏi.";
+                return RedirectToAction(nameof(Index));
+            }
+            result.AddTo(ModelState, nameof(model.TopicId), nameof(model.Content), nameof(model.IsPublished));
+        }
+
+        imageService.DeleteQuestionImage(uploadedPath);
+        model.ExistingImagePath = null;
+        await PopulateFormTopicsAsync(model.TopicId, cancellationToken);
+        return View(model);
+    }
+
     // Admin may edit any question, whoever created it (the form is the instructor's, shared).
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)

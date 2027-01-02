@@ -1,0 +1,15 @@
+@using AppliedInformaticsTraining.Web.OfficeExams
+@model (string Index, string? Rule, string? Value)
+@* One automatic file check of a criterion. practical-rules.js shows the rules of the chosen application and puts the value in ExpectedValue. *@
+<div class="row g-1 mt-1 rule-check">
+    <div class="col-7">
+        <select name="Checklists[@Model.Index].CheckRule" class="form-select form-select-sm" aria-label="Tự kiểm tra tệp">
+            <option value="">Tự kiểm tra tệp: không</option>
+            @foreach (var r in OfficeRules.All)
+            {
+                <option value="@r.Key" data-app="@((int)r.App)" data-example="@r.Example" selected="@(r.Key == Model.Rule)">@r.Label</option>
+            }
+        </select>
+    </div>
+    <div class="col-5"><input name="Checklists[@Model.Index].ExpectedValue" value="@Model.Value" class="form-control form-control-sm rule-value" aria-label="Giá trị yêu cầu" disabled /></div>
+</div>

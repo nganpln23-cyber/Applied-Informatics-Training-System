@@ -25,6 +25,7 @@ public static class UiIcons
         ["compass"] = "<circle cx='12' cy='12' r='9'/><path d='m15.5 8.5-2 5-5 2 2-5z'/>",
         ["activity"] = "<path d='M3 12h4l3-8 4 16 3-8h4'/>",
         ["user"] = "<circle cx='12' cy='8' r='4'/><path d='M4 21c1-4 4.2-6 8-6s7 2 8 6'/>",
+        ["bell"] = "<path d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z'/><path d='M10 21h4'/>",
         ["sun"] = "<circle cx='12' cy='12' r='4'/><path d='M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/>",
         ["moon"] = "<path d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z'/>",
         ["menu"] = "<path d='M4 6h16M4 12h16M4 18h16'/>",
@@ -113,6 +114,8 @@ public static class AppNavigation
             new("/QuickQuiz", "Thi nhanh", "zap"),
             new("/Examination/History", "Bài thi của tôi", "history", "Kết quả"),
             new("/Progress", "Tiến độ của tôi", "trending"),
+            new("/StudyPlan", "Kế hoạch học", "calendar"),
+            new("/Achievements", "Thành tích", "trophy"),
             new("/Progress/Recommended", "Luyện tập gợi ý", "compass"),
             new("/Progress/Activity", "Lịch sử hoạt động", "activity"),
         ]

@@ -2,7 +2,7 @@
 
 Nguồn: đề thi cuối kỳ ITE1278E *Application Development of Advanced Web*, học kỳ 1B, 2026-2027 (bản v3, 21 trang, ngày 10/11/2026).
 Nhóm làm **Topic 11: Applied Informatics Practical Skills Training System with Quizzes**.
-Nguyên văn tiếng Anh được giữ lại; cột "Trạng thái" là kết quả đối chiếu với code ngày **01/01/2027** (commit `6068e0f`).
+Nguyên văn tiếng Anh được giữ lại; cột "Trạng thái" là kết quả đối chiếu với code ngày **02/01/2027**.
 
 Trạng thái: **Đạt** · **Một phần** (thiếu gì ghi ở cột Ghi chú) · **Chưa**.
 
@@ -45,13 +45,13 @@ the mastery of each learner per topic.
 | B01 | Register, log in, log out, and manage profiles with role-based access (administrator, instructor, learner). | Đạt | TC-AUTH-001..016, TC-ROLE-001..009 | |
 | B02 | Manage modules (for example: basic information technology, word processing, spreadsheets, presentation, internet and online collaboration) and the topics inside each module. | Đạt | TC-SUB-001..011 | Dữ liệu mẫu mới có Word, Excel, PowerPoint; chưa có môn "basic IT" và "internet and online collaboration". |
 | B03 | Manage the question bank: multiple-choice questions with single or multiple correct answers, difficulty level, topic tag, explanation, and optional image; add, edit, delete, search, filter, and pagination. | Đạt | TC-QB-001..017 | |
-| B04 | Manage practical exercises: requirement description, attached starter file, grading checklist, sample result, time limit, and maximum score. | Một phần | TC-PB-002..008, TC-SOL-001 | Thiếu **time limit** của bài thực hành (chỉ có hạn nộp khi giao đề). 150 bài mẫu chưa có file đề kèm theo. |
+| B04 | Manage practical exercises: requirement description, attached starter file, grading checklist, sample result, time limit, and maximum score. | Đạt | TC-PB-002..008, TC-PB-023..024, TC-SOL-001 | Giới hạn thời gian tính trên máy chủ từ lúc bấm "Bắt đầu làm bài"; 150 bài mẫu có file đề để tải. |
 | B05 | Practice mode: the learner chooses a module and a topic, answers questions, and sees the result and the explanation of each question immediately. | Đạt | TC-PRC-001..007 | |
 | B06 | Examination mode: generate a question set from the bank according to a configured number of questions, with a countdown timer, automatic submission when time expires, and automatic grading of the multiple-choice part. | Đạt | TC-EXCFG-001..004, TC-EXM-001..012, TC-UI-005 | |
 | B07 | Store the attempt history of each learner (score, time spent, and the result of every question) and allow the learner to review a finished attempt. | Đạt | TC-EXM-013, TC-EXM-015..017 | |
 | B08 | Practical part: the learner downloads the task file and uploads the completed file with file type and size validation; the instructor grades it against the checklist and writes comments. | Đạt | TC-PB-007, TC-PB-009..015, TC-PB-018..019, TC-PB-022 | |
-| B09 | Track progress per learner: completed topics, accuracy per topic, and list of attempts, with search, filter, and pagination. | Một phần | TC-PROG-001..008, TC-EXM-017 | Lịch sử hoạt động và lượt thi có lọc, phân trang nhưng chưa có ô **tìm theo từ khoá**; trang tiến độ theo chủ đề chưa có tìm, lọc, phân trang. |
-| B10 | Responsive, user-friendly interface usable on desktop and mobile. | Đạt | TC-UI-001..008, TC-UI-010 | |
+| B09 | Track progress per learner: completed topics, accuracy per topic, and list of attempts, with search, filter, and pagination. | Đạt | TC-PROG-001..010, TC-EXM-017 | Tiến độ, lịch sử hoạt động và lịch sử thi đều có tìm từ khoá, lọc, phân trang. |
+| B10 | Responsive, user-friendly interface usable on desktop and mobile. | Đạt | TC-UI-001..008, TC-UI-010 |  |
 
 ### 1.2. Advanced requirements (để đạt mức điểm cao)
 
@@ -59,18 +59,18 @@ the mastery of each learner per topic.
 |---|---|---|---|---|
 | A01 | Examination matrix: configure the number of questions per topic and per difficulty level, then automatically generate several equivalent examination versions, with shuffling of questions and of answer options. | Đạt | TC-EXCFG-004, TC-EXM-002 | Mỗi lượt thi là một phiên bản sinh riêng từ ma trận; không có mã đề cố định (101, 102...). |
 | A02 | Adaptive practice: choose the next questions according to the weak topics of the learner and bring back previously wrong answers on a spaced-repetition schedule. | Đạt | TC-OPT-001 | |
-| A03 | Automatic checking of uploaded practical files: open the submitted .docx, .xlsx, or .pptx file on the server, verify the required formatting, formulas, or slide elements, and produce a score report for each criterion. | Một phần | TC-OPT-005 | Thi trên file Office (M21) tự chấm đủ .docx, .xlsx, .pptx cho 3 đề có sẵn. Bài thực hành do GV tạo chỉ tự kiểm Excel (ô, công thức); Word và PowerPoint chấm tay. |
+| A03 | Automatic checking of uploaded practical files: open the submitted .docx, .xlsx, or .pptx file on the server, verify the required formatting, formulas, or slide elements, and produce a score report for each criterion. | Đạt | TC-OPT-005, TC-PB-025..026 | GV chọn cách tự kiểm cho từng tiêu chí của bài Word, PowerPoint, Excel; điểm tự chấm là đề xuất, GV vẫn duyệt. Chưa thử với file lưu từ Microsoft Office thật. |
 | A04 | AI assistant that explains why a chosen answer is wrong, gives a hint during practice, and generates draft questions and distractors from a topic for the instructor to review, edit, and approve before publishing. | Đạt | TC-AI-002..004, TC-AI-011..012 | Cần API key khi demo; không có key thì gợi ý theo luật có sẵn. Test dùng AI giả lập. |
-| A05 | Analytics dashboards: pass rate per class and module, difficulty and discrimination index of each question, a mastery heat map by topic, and average time per question. | Một phần | TC-PROG-005..006 | Tỉ lệ đạt xem theo từng lớp / môn bằng bộ lọc và dùng ngưỡng chung 50%. Thời gian trung bình mỗi câu chỉ có ở luyện tập, **chưa ghi khi thi**. Heat map mới là ô màu theo chủ đề, chưa có bảng học viên × chủ đề. |
-| A06 | Gamification and planning: points, badges, daily streaks, a leaderboard, and a study plan generated from a target examination date with reminders. | Một phần | TC-OPT-002 | Có chuỗi ngày học, bảng xếp hạng (trò chơi, thi nhanh). Chưa có điểm tích luỹ, **huy hiệu**, **kế hoạch học theo ngày thi** và nhắc nhở. |
-| A07 | Issue a result slip or a certificate of completion (PDF) and export question banks, attempt results, and class reports to Excel or PDF; import questions from Excel or Word. | Một phần | TC-OPT-003, TC-OPT-004, TC-OPT-006 | Mới xuất được thống kê lớp dạng CSV. Chưa có **phiếu điểm / chứng nhận PDF**, **xuất** ngân hàng câu hỏi và kết quả thi, **import** câu hỏi. |
+| A05 | Analytics dashboards: pass rate per class and module, difficulty and discrimination index of each question, a mastery heat map by topic, and average time per question. | Đạt | TC-PROG-005..006, TC-PROG-011..012 | Tỉ lệ đạt dùng điểm đạt của từng đề. Thời gian mỗi câu khi thi chỉ có từ các lượt thi sau 02/01/2027. |
+| A06 | Gamification and planning: points, badges, daily streaks, a leaderboard, and a study plan generated from a target examination date with reminders. | Đạt | TC-OPT-002, TC-OPT-009..010 | Điểm và huy hiệu tính từ kết quả đã lưu. Nhắc nhở hiện trong web (chuông và trang Tổng quan), không gửi e-mail. |
+| A07 | Issue a result slip or a certificate of completion (PDF) and export question banks, attempt results, and class reports to Excel or PDF; import questions from Excel or Word. | Đạt | TC-OPT-003..004, TC-OPT-006..008 | Import từ Excel (đề cho chọn Excel hoặc Word). Dòng lỗi thì không lưu câu nào. |
 | A08 | Examination integrity: one active attempt per session, restricted navigation during an examination, logging of tab switches and reconnections, and protection of the AI endpoint with secure configuration, rate limiting, and a usage log. | Đạt | TC-EXM-003, TC-EXM-018, TC-UI-004, TC-SEC-008, TC-AI-001, TC-AI-005..010 | Hạn chế điều hướng là cảnh báo khi rời trang; đồng hồ máy chủ vẫn chạy. |
 
 ### 1.3. Authorization
 
 | Mã | Yêu cầu | Trạng thái | Test | Ghi chú |
 |---|---|---|---|---|
-| Q01 | Admin: manage the entire system, users, modules and topics, question banks, and examination configurations. | Một phần | TC-USR-001..005, TC-SUB-001, TC-QB-015, TC-APV-003 | Admin sửa, xoá, ẩn / hiện được mọi câu hỏi nhưng **chưa có nút tạo câu hỏi mới** ở khu vực Admin. |
+| Q01 | Admin: manage the entire system, users, modules and topics, question banks, and examination configurations. | Đạt | TC-USR-001..005, TC-SUB-001, TC-QB-015, TC-QB-018, TC-APV-003 |  |
 | Q02 | Instructor: manage questions and practical exercises, assign examinations to classes, grade practical submissions, and view the analytics of their classes. | Đạt | TC-QB-014, TC-PB-002, TC-EXCFG-010, TC-PB-018, TC-PB-021, TC-PROG-005..006 | |
 | Q03 | Learner: practise by topic, take examinations, upload practical work, and view results and personal progress. | Đạt | TC-E2E-001..002, TC-ROLE-002, TC-ROLE-006 | |
 
@@ -114,7 +114,7 @@ the mastery of each learner per topic.
 | R04 | Chapter 3 System Design: Database design (ERD + description of tables and relationships); UI/UX design (wireframes/mockups); Use-case diagram; System architecture (MVC / Layered Architecture, folder structure) | Một phần | Kiểm tra tay | Chưa mô tả cấu trúc thư mục (folder structure) của dự án |
 | R05 | Chapter 4 Implementation & Results: Development environment & tools; Step-by-step installation guide (very detailed); Key code snippets + explanation; Screenshots of main features (desktop and mobile); Conclusion & Future Work (Achievements, Limitations, Suggestions) | Một phần | Kiểm tra tay | Thiếu **hướng dẫn cài đặt từng bước** và **đoạn code**. Không có ảnh chụp màn hình vì giảng viên dặn bỏ (20/12/2026). |
 | R06 | References (APA or school format) | Đạt | Kiểm tra tay | |
-| R07 | Appendix: GitHub link; Database dump (.sql) and sample configuration file (appsettings.Example.json, without secrets) | Một phần | Kiểm tra tay | Có link GitHub. Báo cáo chưa nhắc tới dump .sql (bản 21/12 thiếu 2 bảng thi trên file Office), repo chưa có `appsettings.Example.json`. |
+| R07 | Appendix: GitHub link; Database dump (.sql) and sample configuration file (appsettings.Example.json, without secrets) | Một phần | Kiểm tra tay | Có link GitHub. Báo cáo chưa nhắc tới dump .sql (bản 21/12 thiếu 2 bảng thi trên file Office), repo có `AppliedInformaticsTraining.Web/appsettings.Example.json`. |
 | R08 | Formatting: Times New Roman 12–13, 1.5 line spacing, standard margins. Total pages: 40–60 | Một phần | Kiểm tra tay | Bản v5 dài **79 trang** |
 | R09 | Detailed task division table; clear explanation & citation of AI/tools used (tiêu chí Written Report) | Một phần | Kiểm tra tay | Có bảng phân công. Chưa có mục nêu rõ đã dùng công cụ AI nào, vào việc gì. |
 

@@ -15,54 +15,7 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
         bool onlyOwnedByUser = false,
         CancellationToken cancellationToken = default)
     {
-        var query = dbContext.Questions
-            .AsNoTracking()
-            .Include(q => q.Topic!)
-                .ThenInclude(t => t.Module)
-            .Include(q => q.CreatedBy)
-            .Include(q => q.AnswerOptions)
-            .AsQueryable();
-
-        if (onlyOwnedByUser && !string.IsNullOrWhiteSpace(currentUserId))
-        {
-            query = query.Where(q => q.CreatedById == currentUserId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(filter.SearchText))
-        {
-            var keyword = filter.SearchText.Trim();
-            query = query.Where(q => q.Content.Contains(keyword));
-        }
-
-        if (filter.ModuleId.HasValue)
-        {
-            query = query.Where(q => q.Topic != null && q.Topic.ModuleId == filter.ModuleId.Value);
-        }
-
-        if (filter.TopicId.HasValue)
-        {
-            query = query.Where(q => q.TopicId == filter.TopicId.Value);
-        }
-
-        if (filter.Difficulty.HasValue)
-        {
-            query = query.Where(q => q.Difficulty == filter.Difficulty.Value);
-        }
-
-        if (filter.QuestionType.HasValue)
-        {
-            query = query.Where(q => q.QuestionType == filter.QuestionType.Value);
-        }
-
-        if (filter.IsPublished.HasValue)
-        {
-            query = query.Where(q => q.IsPublished == filter.IsPublished.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(filter.CreatedById))
-        {
-            query = query.Where(q => q.CreatedById == filter.CreatedById);
-        }
+        var query = Filter(dbContext, filter, onlyOwnedByUser ? currentUserId : null);
 
         query = filter.SortBy?.ToLowerInvariant() switch
         {
@@ -108,6 +61,61 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
             Page = page,
             PageSize = pageSize
         };
+    }
+
+    /// <summary>Questions matching the filters of the list page (also used by the Excel export).</summary>
+    internal static IQueryable<Question> Filter(ApplicationDbContext dbContext, QuestionFilterVm filter, string? ownerId)
+    {
+        var query = dbContext.Questions
+            .AsNoTracking()
+            .Include(q => q.Topic!)
+                .ThenInclude(t => t.Module)
+            .Include(q => q.CreatedBy)
+            .Include(q => q.AnswerOptions)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(ownerId))
+        {
+            query = query.Where(q => q.CreatedById == ownerId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.SearchText))
+        {
+            var keyword = filter.SearchText.Trim();
+            query = query.Where(q => q.Content.Contains(keyword));
+        }
+
+        if (filter.ModuleId.HasValue)
+        {
+            query = query.Where(q => q.Topic != null && q.Topic.ModuleId == filter.ModuleId.Value);
+        }
+
+        if (filter.TopicId.HasValue)
+        {
+            query = query.Where(q => q.TopicId == filter.TopicId.Value);
+        }
+
+        if (filter.Difficulty.HasValue)
+        {
+            query = query.Where(q => q.Difficulty == filter.Difficulty.Value);
+        }
+
+        if (filter.QuestionType.HasValue)
+        {
+            query = query.Where(q => q.QuestionType == filter.QuestionType.Value);
+        }
+
+        if (filter.IsPublished.HasValue)
+        {
+            query = query.Where(q => q.IsPublished == filter.IsPublished.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.CreatedById))
+        {
+            query = query.Where(q => q.CreatedById == filter.CreatedById);
+        }
+
+        return query;
     }
 
     public async Task<QuestionFormVm?> GetForEditAsync(
@@ -347,7 +355,7 @@ public class QuestionBankService(ApplicationDbContext dbContext) : IQuestionBank
             .ToList();
     }
 
-    private static string? ValidateOptions(
+    internal static string? ValidateOptions(
         QuestionType questionType,
         List<AnswerOptionInputVm> validOptions,
         bool isPublished)

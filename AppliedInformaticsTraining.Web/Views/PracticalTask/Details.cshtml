@@ -4,6 +4,10 @@
     ViewData["Title"] = Model.Title;
     var submission = ViewBag.Submission as PracticalSubmission;
     var access = ViewBag.Access as AppliedInformaticsTraining.Web.ViewModels.PracticeSets.ExerciseAccess;
+    var timer = ViewBag.Timer as PracticalTimer ?? PracticalTimer.None;
+    var graded = submission?.Status == SubmissionStatus.Graded;
+    var mustStart = timer.HasLimit && !timer.Started && access is { CanSubmit: true } && !graded;
+    var checks = ViewBag.AutoChecks as IReadOnlyList<AutoCheckResult> ?? [];
     var nav = new NavButtonsModel(Url.Action("Index"), "Danh sách bài");
 }
 
@@ -17,6 +21,7 @@
         <h2>@Model.Title</h2>
         <ul class="chips">
             <li>Điểm tối đa: @Model.MaxScore</li>
+            @if (timer.HasLimit) { <li>Thời gian làm bài: @timer.Minutes phút</li> }
             @if (access?.DueAt is { } dueAt) { <li class="is-due">Hạn nộp: @dueAt.ToString("dd/MM/yyyy HH:mm")</li> }
         </ul>
     </div>
@@ -39,9 +44,16 @@
                             <div class="fw-semibold">File đề bài</div>
                             <small class="text-muted">@Model.StarterFileName</small>
                         </div>
-                        <a href="@Url.Action("Starter", new { id = Model.Id })" download="@Model.StarterFileName" class="btn btn-outline-primary btn-sm">
-                            Tải file đề
-                        </a>
+                        @if (mustStart)
+                        {
+                            <small class="text-muted">Mở khi bạn bắt đầu làm bài</small>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Starter", new { id = Model.Id })" download="@Model.StarterFileName" class="btn btn-outline-primary btn-sm">
+                                Tải file đề
+                            </a>
+                        }
                     </div>
                 }
             </div>
@@ -89,13 +101,40 @@
                 {
                     <div class="alert alert-secondary small mb-0">@access.SubmitBlockedReason</div>
                 }
-                else if (submission == null || submission.Status != SubmissionStatus.Graded)
+                else if (mustStart)
                 {
+                    <p class="small mb-2">Bạn có <strong>@timer.Minutes phút</strong> tính từ lúc bấm nút. Đồng hồ vẫn chạy khi bạn đóng trang.</p>
+                    <form asp-action="Start" asp-route-id="@Model.Id" method="post"><button class="btn btn-primary w-100">Bắt đầu làm bài</button></form>
+                }
+                else if (!graded && timer.Expired)
+                {
+                    <div class="alert alert-secondary small mb-0">Đã hết @timer.Minutes phút làm bài. Nếu cần làm lại, hãy liên hệ giảng viên.</div>
+                }
+                else if (!graded)
+                {
+                    @if (timer.HasLimit)
+                    {
+                        <div class="exam-timer mb-3" role="timer"><div class="small text-muted">Thời gian còn lại</div><div class="timer-value" data-practical-timer="@timer.RemainingSeconds">--:--</div></div>
+                    }
                     <p class="small mb-2">Bạn có thể <strong>tải tệp bài làm</strong> (@Model.OfficeApp: tệp @string.Join(", ", AppliedInformaticsTraining.Web.Helpers.FileUploadHelper.SubmissionExtensionsFor(Model.OfficeApp))) và/hoặc <strong>làm bài trực tiếp</strong> trên trang (gõ chữ, định dạng, chèn ảnh chụp màn hình).</p>
                     <a href="#submit-panel" class="btn btn-primary w-100">@(submission == null ? "Nộp bài thực hành ↓" : "Sửa và nộp lại ↓")</a>
                 }
             </div>
         </div>
+
+        @if (checks.Count > 0 && !graded)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">Máy tự kiểm tra bài đã nộp: đạt @checks.Count(c => c.Passed)/@checks.Count</div>
+                <ul class="list-group list-group-flush small">
+                    @foreach (var c in checks)
+                    {
+                        <li class="list-group-item"><div class="fw-semibold">@c.Criterion</div><span class="sheet-check-line @(c.Passed ? "ok" : "fail")">@(c.Passed ? "✔ Đạt" : "✘ " + c.Message)</span></li>
+                    }
+                </ul>
+                <div class="card-body py-2 small text-muted">Điểm chính thức do giảng viên chấm.</div>
+            </div>
+        }
 
         @if (submission != null && submission.Status == SubmissionStatus.Graded)
         {
@@ -159,7 +198,7 @@
         </div>
     </div>
 </div>
-@{ var canSubmit = access is { CanSubmit: true } && (submission == null || submission.Status != SubmissionStatus.Graded); }
+@{ var canSubmit = access is { CanSubmit: true } && !graded && !mustStart && !timer.Expired; }
 @if (canSubmit)
 {
     <div class="card shadow-sm mt-4" id="submit-panel">
@@ -233,7 +272,9 @@ else if (submission?.SheetContent != null)
 }
 </div>
 
+@section Styles { <link rel="stylesheet" href="~/css/exam.css" asp-append-version="true" /> }
 @section Scripts {
+    @if (timer.HasLimit) { <script src="~/js/practical-timer.js" asp-append-version="true"></script> }
     <partial name="_OnlineAnswerAssets" />
     @if (Model.OfficeApp == OfficeApp.Excel) { <partial name="_OnlineSheetAssets" /> }
 }

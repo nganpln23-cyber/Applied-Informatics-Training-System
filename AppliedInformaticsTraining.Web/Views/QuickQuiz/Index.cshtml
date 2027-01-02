@@ -23,7 +23,7 @@
         <div class="tile-art"><img src="@StudyArt.Url("quiz")" alt="" loading="lazy" /></div>
         <div class="tile-body">
             <span class="eyebrow">@module</span>
-            <h4>@t.Name</h4>
+            <h3>@t.Name</h3>
             <p class="tile-meta">@t.QuizQuestions câu trong ngân hàng · điểm tốt nhất của bạn: <strong>@(t.QuizBestScore?.ToString() ?? "chưa có")</strong></p>
             <div class="tile-actions">
                 <form asp-action="Start" method="post" class="flex-grow-1"><input type="hidden" name="topicId" value="@t.TopicId" />

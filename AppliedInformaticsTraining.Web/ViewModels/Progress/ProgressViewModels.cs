@@ -77,11 +77,25 @@ public class ModuleMasteryGroup
 {
     public string ModuleName { get; set; } = string.Empty;
     public List<TopicProgressRow> Topics { get; set; } = [];
-    public int CompletedTopics => Topics.Count(t => t.IsCompleted);
+    /// <summary>Counted over the whole module, not only the topics on this page.</summary>
+    public int CompletedTopics { get; set; }
+    public int TotalTopics { get; set; }
+}
+
+public class TopicFilter
+{
+    public string? Search { get; set; }
+    public int? ModuleId { get; set; }
+    public TopicStatus? Status { get; set; }
+    public int Page { get; set; } = 1;
 }
 
 public class TopicMasteryViewModel
 {
+    public TopicFilter Filter { get; set; } = new();
+    public PaginatedList<TopicProgressRow> Items { get; set; } = null!;
+    public List<(int ModuleId, string Name)> ModuleOptions { get; set; } = [];
+
     public List<ModuleMasteryGroup> Modules { get; set; } = [];
     public double CompletionAccuracy { get; set; }
     public int MinAnswersForCompletion { get; set; }
@@ -90,6 +104,8 @@ public class TopicMasteryViewModel
 
 public class ActivityFilter
 {
+    /// <summary>Keyword in the question, the topic or the module.</summary>
+    public string? Search { get; set; }
     public LearningActivitySource? Source { get; set; }
     public int? TopicId { get; set; }
     public bool? Correct { get; set; }

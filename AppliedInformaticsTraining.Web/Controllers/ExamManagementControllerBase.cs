@@ -177,6 +177,10 @@ public abstract class ExamManagementControllerBase(IExamManagementService servic
         return model is null ? NotFound() : View(ViewRoot + "Attempts.cshtml", model);
     }
 
+    public async Task<IActionResult> ExportAttempts(int id, [FromQuery] AttemptListFilter filter, CancellationToken ct) =>
+        await service.ExportAttemptsAsync(id, filter, UserId, IsAdmin, ct) is { } file
+            ? File(file.Content, ExcelTables.ContentType, file.FileName) : NotFound();
+
     public async Task<IActionResult> Attempt(int id, CancellationToken ct)
     {
         var model = await service.GetAttemptReviewAsync(id, UserId, IsAdmin, ct);

@@ -4,11 +4,20 @@
 @{
     ViewData["Title"] = "Ngân hàng câu hỏi của tôi";
     var filter = ViewData["Filter"] as QuestionFilterVm ?? new QuestionFilterVm();
+    Dictionary<string, string> ExportRoute() => new (string Key, string? Value)[]
+    {
+        ("SearchText", filter.SearchText), ("ModuleId", filter.ModuleId?.ToString()), ("TopicId", filter.TopicId?.ToString()),
+        ("Difficulty", filter.Difficulty?.ToString()), ("QuestionType", filter.QuestionType?.ToString()), ("IsPublished", filter.IsPublished?.ToString())
+    }.Where(x => !string.IsNullOrEmpty(x.Value)).ToDictionary(x => x.Key, x => x.Value!);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
     <h2 class="mb-0">Ngân hàng câu hỏi của tôi</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Tạo câu hỏi</a>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-controller="QuestionImport" asp-action="Export" asp-all-route-data="@ExportRoute()" class="btn btn-outline-primary">Xuất Excel</a>
+        <a asp-controller="QuestionImport" asp-action="Index" class="btn btn-outline-primary">Nhập từ Excel</a>
+        <a asp-action="Create" class="btn btn-primary">+ Tạo câu hỏi</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMsg)
@@ -31,22 +40,22 @@
         <input type="text" name="SearchText" value="@filter.SearchText" class="form-control" placeholder="Tìm theo nội dung câu hỏi..." />
     </div>
     <div class="col-md-2">
-        <select name="ModuleId" asp-items="@(ViewBag.Modules as SelectList)" class="form-select">
+        <select name="ModuleId" aria-label="Môn học" asp-items="@(ViewBag.Modules as SelectList)" class="form-select">
             <option value="">Tất cả môn học</option>
         </select>
     </div>
     <div class="col-md-2">
-        <select name="TopicId" asp-items="@(ViewBag.Topics as SelectList)" class="form-select">
+        <select name="TopicId" aria-label="Chủ đề" asp-items="@(ViewBag.Topics as SelectList)" class="form-select">
             <option value="">Tất cả chủ đề</option>
         </select>
     </div>
     <div class="col-md-2">
-        <select name="Difficulty" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()" class="form-select">
+        <select name="Difficulty" aria-label="Độ khó" asp-items="Html.GetEnumSelectList<QuestionDifficulty>()" class="form-select">
             <option value="">Mọi độ khó</option>
         </select>
     </div>
     <div class="col-md-1">
-        <select name="IsPublished" class="form-select">
+        <select name="IsPublished" aria-label="Trạng thái" class="form-select">
             <option value="">Trạng thái</option>
             <option value="true" selected="@(filter.IsPublished == true)">Đã xuất bản</option>
             <option value="false" selected="@(filter.IsPublished == false)">Bản nháp</option>

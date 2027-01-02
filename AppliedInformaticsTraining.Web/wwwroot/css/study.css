@@ -132,7 +132,7 @@ a.tile:hover, article.tile:not(.is-empty):hover { transform: translateY(-4px); b
 .tile-flag { position: absolute; top: 11px; left: 11px; display: flex; flex-wrap: wrap; gap: 5px; }
 .tile-flag .badge-inactive { background: #fff; color: #51647d; }
 .tile-body { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 15px 9px 7px; }
-.tile-body h4 { font-size: 18px; line-height: 1.35; margin: 0; }
+.tile-body :is(h3, h4) { font-size: 18px; line-height: 1.35; margin: 0; }
 .tile-body .study-bar { margin-top: 6px; }
 .tile-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; padding-top: 14px; }
 .study .tile-actions .btn { border-radius: 13px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -147,7 +147,7 @@ a.tile:hover, article.tile:not(.is-empty):hover { transform: translateY(-4px); b
 .study .exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 22px; }
 .study .tile-exam { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; margin: 0; max-width: 860px; }
 .tile-exam .tile-art, .exam-intro .tile-art { display: grid; place-items: center; }
-.tile-exam .tile-body h4 { font-size: 21px; font-weight: 800; }
+.tile-exam .tile-body :is(h3, h4) { font-size: 21px; font-weight: 800; }
 .fact-boxes { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 9px; }
 .fact-boxes li { background: #f1f6fd; border-radius: 15px; padding: 10px 13px; font-size: 13px; line-height: 1.4; color: #51647d; }
 .fact-boxes strong { display: block; font-size: 22px; font-weight: 800; color: var(--st-navy); font-variant-numeric: tabular-nums; }

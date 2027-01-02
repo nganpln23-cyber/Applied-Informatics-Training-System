@@ -1,0 +1,21 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Questions
+@model QuestionFormVm
+@{
+    ViewData["Title"] = "Tạo câu hỏi";
+}
+
+<h2>Tạo câu hỏi</h2>
+<hr />
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="~/Areas/Instructor/Views/Questions/_QuestionForm.cshtml" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Lưu câu hỏi</button>
+        <a asp-action="Index" class="btn btn-secondary">Huỷ</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

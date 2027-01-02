@@ -5,6 +5,7 @@
     var f = Model.Filter;
     var pager = new PagerModel(Model.Items, new Dictionary<string, string?>
     {
+        ["Search"] = f.Search,
         ["Source"] = f.Source?.ToString(),
         ["TopicId"] = f.TopicId?.ToString(),
         ["Correct"] = f.Correct?.ToString(),
@@ -20,6 +21,10 @@
 </div>
 
 <form method="get" class="panel filter-bar row g-2 align-items-end">
+    <div class="col-md-12">
+        <label class="form-label small" for="Search">Từ khoá</label>
+        <input class="form-control" id="Search" name="Search" value="@f.Search" placeholder="Nội dung câu hỏi, chủ đề hoặc môn học…" />
+    </div>
     <div class="col-md-2">
         <label class="form-label small" for="Source">Loại</label>
         <select class="form-select" id="Source" name="Source" asp-items="Html.GetEnumSelectList<LearningActivitySource>()">

@@ -32,6 +32,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PracticalExercise> PracticalExercises => Set<PracticalExercise>();
     public DbSet<GradingChecklist> GradingChecklists => Set<GradingChecklist>();
     public DbSet<PracticalSubmission> PracticalSubmissions => Set<PracticalSubmission>();
+    public DbSet<PracticalStart> PracticalStarts => Set<PracticalStart>();
     public DbSet<SubmissionChecklistScore> SubmissionChecklistScores => Set<SubmissionChecklistScore>();
 
     // Classes: subject -> classes, one instructor, enrolled learners, timetable, lock / soft delete.
@@ -62,6 +63,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     // Exams done in Word, Excel or PowerPoint (the exams themselves are in OfficeExams)
     public DbSet<OfficeExamAttempt> OfficeExamAttempts => Set<OfficeExamAttempt>();
     public DbSet<OfficeExamFile> OfficeExamFiles => Set<OfficeExamFile>();
+
+    // Study plan from a target exam date (A06)
+    public DbSet<StudyPlan> StudyPlans => Set<StudyPlan>();
+    public DbSet<StudyPlanItem> StudyPlanItems => Set<StudyPlanItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -86,6 +86,16 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             for (var i = 0; i < model.Checklists.Count; i++)
             {
                 var c = model.Checklists[i];
+                c.CheckRule = Blank(c.CheckRule);
+                if (c.CheckRule != null)
+                {
+                    // A rule looks at the whole file: no cell or formula.
+                    c.CheckCell = c.ExpectedFormula = null;
+                    c.ExpectedValue = Blank(c.ExpectedValue);
+                    var error = OfficeExams.OfficeRules.Validate(c.CheckRule, c.ExpectedValue, model.OfficeApp);
+                    if (error != null) ModelState.AddModelError(string.Empty, $"Tiêu chí {i + 1}: {error}");
+                    continue;
+                }
                 c.CheckCell = Blank(c.CheckCell)?.Replace("$", "").ToUpperInvariant();
                 c.ExpectedFormula = Blank(c.ExpectedFormula);
                 c.ExpectedValue = Blank(c.ExpectedValue);
@@ -195,6 +205,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 Description = model.Description.Trim(),
                 TopicId = model.TopicId,
                 MaxScore = model.MaxScore,
+                TimeLimitMinutes = model.TimeLimitMinutes,
                 OfficeApp = model.OfficeApp,
                 SolutionNote = string.IsNullOrWhiteSpace(model.SolutionNote) ? null : model.SolutionNote.Trim(),
                 SheetTemplate = model.SheetTemplate,
@@ -208,6 +219,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 {
                     Criterion = c.Criterion.Trim(),
                     Points = c.Points,
+                    CheckRule = c.CheckRule,
                     CheckCell = c.CheckCell,
                     ExpectedFormula = c.ExpectedFormula,
                     ExpectedValue = c.ExpectedValue,
@@ -239,6 +251,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 Description = exercise.Description,
                 TopicId = exercise.TopicId,
                 MaxScore = exercise.MaxScore,
+                TimeLimitMinutes = exercise.TimeLimitMinutes,
                 OfficeApp = exercise.OfficeApp,
                 SolutionNote = exercise.SolutionNote,
                 SheetTemplate = exercise.SheetTemplate,
@@ -251,6 +264,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                     Id = c.Id,
                     Criterion = c.Criterion,
                     Points = c.Points,
+                    CheckRule = c.CheckRule,
                     CheckCell = c.CheckCell,
                     ExpectedFormula = c.ExpectedFormula,
                     ExpectedValue = c.ExpectedValue
@@ -322,6 +336,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
             exercise.Description = model.Description.Trim();
             exercise.TopicId = model.TopicId;
             exercise.MaxScore = model.MaxScore;
+            exercise.TimeLimitMinutes = model.TimeLimitMinutes;
             exercise.OfficeApp = model.OfficeApp;
             exercise.SolutionNote = string.IsNullOrWhiteSpace(model.SolutionNote) ? null : model.SolutionNote.Trim();
             exercise.SheetTemplate = model.SheetTemplate;
@@ -336,6 +351,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 {
                     existing.Criterion = input.Criterion.Trim();
                     existing.Points = input.Points;
+                    existing.CheckRule = input.CheckRule;
                     existing.CheckCell = input.CheckCell;
                     existing.ExpectedFormula = input.ExpectedFormula;
                     existing.ExpectedValue = input.ExpectedValue;
@@ -348,6 +364,7 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                         PracticalExerciseId = exercise.Id,
                         Criterion = input.Criterion.Trim(),
                         Points = input.Points,
+                        CheckRule = input.CheckRule,
                         CheckCell = input.CheckCell,
                         ExpectedFormula = input.ExpectedFormula,
                         ExpectedValue = input.ExpectedValue,
@@ -399,7 +416,29 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
                 .FirstOrDefaultAsync(e => e.Id == id);
 
             if (exercise == null) return NotFound();
+            // Started an exercise with a time limit but has nothing submitted (may have run out of time).
+            var submitted = exercise.Submissions.Select(s => s.LearnerId).ToList();
+            ViewBag.NotSubmitted = await _context.PracticalStarts.AsNoTracking().Include(s => s.Learner)
+                .Where(s => s.PracticalExerciseId == id && !submitted.Contains(s.LearnerId)).OrderBy(s => s.StartedAt).ToListAsync();
             return View(exercise);
+        }
+
+        // POST: /Instructor/PracticalExercises/ResetTime/5  (gives a learner the full time again)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetTime(int id, string learnerId)
+        {
+            var exercise = await Mine().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            if (exercise == null) return NotFound();
+            var start = await _context.PracticalStarts.FirstOrDefaultAsync(s => s.PracticalExerciseId == id && s.LearnerId == learnerId);
+            if (start != null)
+            {
+                _context.PracticalStarts.Remove(start);
+                await _context.SaveChangesAsync();
+                await _audit.LogAsync("Practical time reset", $"Exercise #{id}", exercise.Title);
+            }
+            TempData["Success"] = "Học viên có thể bắt đầu làm lại bài này.";
+            return RedirectToAction(nameof(Submissions), new { id });
         }
 
         // GET: /Instructor/PracticalExercises/SubmissionFile/10
@@ -415,47 +454,21 @@ namespace AppliedInformaticsTraining.Web.Areas.Instructor.Controllers
         }
 
         /// <summary>
-        /// Automatic check of an Excel answer (online sheet first, else an uploaded .xlsx) with ClosedXML.
+        /// Automatic check of the answer (Excel cells and formulas, rules on the Word / Excel / PowerPoint file).
         /// On a first grading, criteria that pass get full points and failing ones 0 as a suggestion the grader can change.
         /// </summary>
         private void ApplyAutoCheck(PracticalSubmission submission, GradeSubmissionViewModel model, bool prefill)
         {
             model.HasSheet = submission.SheetContent != null;
             model.SheetContent = submission.SheetContent;
-            var checklists = submission.PracticalExercise.Checklists;
-            if (!checklists.Any(c => c.CheckCell != null)) return;
-
-            ClosedXML.Excel.XLWorkbook? wb = null;
-            try
+            (model.AutoChecks, model.AutoCheckError) = PracticalAutoChecker.Check(submission.PracticalExercise, submission, PrivateRoot);
+            if (!prefill) return;
+            var byId = model.AutoChecks.ToDictionary(r => r.ChecklistId);
+            foreach (var score in model.ChecklistScores)
             {
-                if (submission.SheetContent != null) wb = ExcelChecker.FromSheet(submission.SheetContent);
-                else if (submission.FilePath?.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    var path = FileUploadHelper.ResolvePath(submission.FilePath, PrivateRoot);
-                    if (path != null && System.IO.File.Exists(path)) wb = ExcelChecker.FromFile(path);
-                    if (wb == null) model.AutoCheckError = "Không đọc được tệp .xlsx của học viên để tự kiểm tra.";
-                }
-                else
-                {
-                    model.AutoCheckError = "Bài nộp không có bảng tính hay tệp .xlsx nên không tự kiểm tra được.";
-                }
-                if (wb == null) return;
-
-                model.AutoChecks = ExcelChecker.Check(wb, checklists);
-                if (!prefill) return;
-                var byId = model.AutoChecks.ToDictionary(r => r.ChecklistId);
-                foreach (var score in model.ChecklistScores)
-                {
-                    if (byId.TryGetValue(score.ChecklistId, out var r))
-                    {
-                        score.AwardedPoints = r.Passed ? score.MaxPoints : 0;
-                        score.Note ??= r.Passed ? "Tự kiểm tra: đạt" : "Tự kiểm tra: " + r.Message;
-                    }
-                }
-            }
-            finally
-            {
-                wb?.Dispose();
+                if (!byId.TryGetValue(score.ChecklistId, out var r)) continue;
+                score.AwardedPoints = r.Passed ? score.MaxPoints : 0;
+                score.Note ??= r.Passed ? "Tự kiểm tra: đạt" : "Tự kiểm tra: " + r.Message;
             }
         }
 

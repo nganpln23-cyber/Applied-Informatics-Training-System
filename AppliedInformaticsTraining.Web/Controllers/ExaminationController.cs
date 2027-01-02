@@ -58,14 +58,16 @@ public class ExaminationController(
     public async Task<IActionResult> Save([FromBody] ExamAnswersRequest request, CancellationToken ct)
     {
         if (request is null) return BadRequest(); // malformed JSON body
+        await exams.RecordTimesAsync(request.AttemptId, LearnerId, request.Times, ct);
         var result = await exams.SaveAnswersAsync(request.AttemptId, LearnerId, request.Answers ?? [], ct);
         return Json(new { ok = result.Ok, expired = result.Expired, remainingSeconds = result.RemainingSeconds, message = result.Message });
     }
 
     /// <summary>Manual submit, or the automatic submit sent by the timer. The form carries the latest answers as JSON.</summary>
     [HttpPost]
-    public async Task<IActionResult> Submit(int id, string? answersJson, CancellationToken ct)
+    public async Task<IActionResult> Submit(int id, string? answersJson, string? timesJson, CancellationToken ct)
     {
+        await exams.RecordTimesAsync(id, LearnerId, ExamAnswersRequest.Parse<int>(timesJson), ct);
         var answers = ExamAnswersRequest.Parse(answersJson);
         var result = await exams.SubmitAsync(id, LearnerId, answers, ct);
         if (!result.Succeeded)
@@ -107,6 +109,16 @@ public class ExaminationController(
         return View(model);
     }
 
+    /// <summary>"Phiếu điểm": PDF of the learner's own finished attempt.</summary>
+    public async Task<IActionResult> ResultSlip(int id, CancellationToken ct) =>
+        await exams.GetResultAsync(id, LearnerId, ct) is { } attempt
+            ? File(ExamPdf.ResultSlip(attempt), "application/pdf", $"phieu-diem-{id}.pdf") : NotFound();
+
+    /// <summary>Certificate of completion, only for a passed attempt.</summary>
+    public async Task<IActionResult> Certificate(int id, CancellationToken ct) =>
+        await exams.GetResultAsync(id, LearnerId, ct) is { IsPassed: true } attempt
+            ? File(ExamPdf.Certificate(attempt), "application/pdf", $"chung-nhan-{id}.pdf") : NotFound();
+
     public async Task<IActionResult> History([FromQuery] AttemptListFilter filter, CancellationToken ct) =>
         View(await exams.GetHistoryAsync(LearnerId, filter, ct));
 }
@@ -124,7 +136,12 @@ public class ExamAnswersRequest
     /// <summary>attemptQuestionId -> selected attempt option ids.</summary>
     public Dictionary<int, int[]>? Answers { get; set; }
 
-    public static Dictionary<int, int[]>? Parse(string? json)
+    /// <summary>attemptQuestionId -> seconds on screen so far.</summary>
+    public Dictionary<int, int>? Times { get; set; }
+
+    public static Dictionary<int, int[]>? Parse(string? json) => Parse<int[]>(json);
+
+    public static Dictionary<int, T>? Parse<T>(string? json)
     {
         if (string.IsNullOrWhiteSpace(json) || json.Length > 200_000)
         {
@@ -132,7 +149,7 @@ public class ExamAnswersRequest
         }
         try
         {
-            return System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, int[]>>(json);
+            return System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, T>>(json);
         }
         catch (System.Text.Json.JsonException)
         {

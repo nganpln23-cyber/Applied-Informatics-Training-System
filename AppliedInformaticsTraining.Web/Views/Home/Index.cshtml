@@ -111,7 +111,7 @@
                 </ul>
                 <a class="btn btn-primary" asp-controller="Account" asp-action="@(signedIn ? "Dashboard" : "Login")">@(signedIn ? "Mở trang tổng quan" : "Đăng nhập để bắt đầu")</a>
             </div>
-            <div class="role-visual"><span class="big-icon">@UiIcons.Get("target")</span><h4>Học viên</h4><p>Học, luyện tập, tiến bộ.</p></div>
+            <div class="role-visual"><span class="big-icon">@UiIcons.Get("target")</span><h3>Học viên</h3><p>Học, luyện tập, tiến bộ.</p></div>
         </div>
         <div class="role-panel" data-tab-panel="instructor">
             <div>
@@ -122,7 +122,7 @@
                     <li>@UiIcons.Get("check") Biết học viên đang yếu ở chủ đề nào</li>
                 </ul>
             </div>
-            <div class="role-visual excel"><span class="big-icon">@UiIcons.Get("clipboard")</span><h4>Giảng viên</h4><p>Soạn nội dung, đánh giá, nhận xét.</p></div>
+            <div class="role-visual excel"><span class="big-icon">@UiIcons.Get("clipboard")</span><h3>Giảng viên</h3><p>Soạn nội dung, đánh giá, nhận xét.</p></div>
         </div>
         <div class="role-panel" data-tab-panel="admin">
             <div>
@@ -133,7 +133,7 @@
                     <li>@UiIcons.Get("check") Xem nhật ký hệ thống và mức sử dụng AI</li>
                 </ul>
             </div>
-            <div class="role-visual word"><span class="big-icon">@UiIcons.Get("shield")</span><h4>Quản trị viên</h4><p>Giữ hệ thống ngăn nắp và an toàn.</p></div>
+            <div class="role-visual word"><span class="big-icon">@UiIcons.Get("shield")</span><h3>Quản trị viên</h3><p>Giữ hệ thống ngăn nắp và an toàn.</p></div>
         </div>
     </div>
 </section>

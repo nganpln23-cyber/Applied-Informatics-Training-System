@@ -1,0 +1,16 @@
+@using AppliedInformaticsTraining.Web.ViewModels.Study
+@model IReadOnlyList<ReminderViewModel>
+<div class="dropdown reminder-bell">
+    <button type="button" class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Nhắc nhở: @Model.Count mục">
+        @UiIcons.Get("bell")
+        @if (Model.Count > 0) { <span class="reminder-count" aria-hidden="true">@Model.Count</span> }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end reminder-menu">
+        <div class="reminder-head">Nhắc nhở</div>
+        @if (Model.Count == 0) { <div class="reminder-empty">Không có việc nào cần nhắc.</div> }
+        @foreach (var r in Model)
+        {
+            <a class="reminder-item @(r.IsUrgent ? "is-urgent" : "")" href="@r.Href">@UiIcons.Get(r.Icon)<span>@r.Text</span></a>
+        }
+    </div>
+</div>

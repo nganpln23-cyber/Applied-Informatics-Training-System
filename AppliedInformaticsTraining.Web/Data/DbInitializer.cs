@@ -43,6 +43,7 @@ public static class DbInitializer
             await ClassDemoSeeder.SeedAsync(db, userManager, config, logger); // demo classes, learners, timetable
             await PracticalBankSeeder.SeedAsync(db, userManager, config, logger); // 150 practical exercises + demo practice sets
             await PracticalBankSeeder.SeedExcelAutoChecksAsync(db, logger);       // online spreadsheet + formula checks for E01 / E04
+            await PracticalBankSeeder.SeedStartersAsync(db, FileUploadHelper.PrivateRoot(sp.GetRequiredService<IWebHostEnvironment>()), logger); // starter files, time limits
             await LessonSeeder.SeedAsync(db, userManager, logger);                 // demo theory lessons with illustrations
             await StudyGameSeeder.SeedAsync(db, userManager, logger);              // demo review games (GĐ12)
             await StudyGameSeeder.SeedQuizQuestionsAsync(db, userManager, logger); // enough questions for the quick quiz

@@ -132,7 +132,7 @@
                 }
                 if (contentInput) {
                     contentInput.name = `Options[${idx}].Content`;
-                    contentInput.placeholder = `Option ${idx + 1} text...`;
+                    contentInput.placeholder = `Nội dung đáp án ${idx + 1}...`;
                 }
                 if (correctInput) correctInput.name = `Options[${idx}].IsCorrect`;
             });
@@ -146,16 +146,16 @@
                     <input type="hidden" name="Options[${idx}].OptionId" value="" />
                     <input type="hidden" name="Options[${idx}].DisplayOrder" value="${idx + 1}" />
                     <div class="col-md-8">
-                        <input type="text" name="Options[${idx}].Content" class="form-control" placeholder="Option ${idx + 1} text..." />
+                        <input type="text" name="Options[${idx}].Content" class="form-control" placeholder="Nội dung đáp án ${idx + 1}..." />
                     </div>
                     <div class="col-md-2">
                         <div class="form-check">
                             <input type="checkbox" name="Options[${idx}].IsCorrect" value="true" class="form-check-input" />
-                            <label class="form-check-label">Correct</label>
+                            <label class="form-check-label">Đúng</label>
                         </div>
                     </div>
                     <div class="col-md-2 text-end">
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-option-btn">Remove</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-option-btn">Xoá</button>
                     </div>`;
             container.appendChild(div);
         });
@@ -165,7 +165,7 @@
             if (!btn) return;
             const rows = container.querySelectorAll(".option-row");
             if (rows.length <= 2) {
-                alert("At least 2 option rows are required.");
+                alert("Câu hỏi cần ít nhất 2 đáp án.");
                 return;
             }
             btn.closest(".option-row")?.remove();
@@ -186,7 +186,7 @@
                     imageFileInput.value = "";
                     imageFileInput.disabled = true;
                 }
-                removeImageBtn.textContent = "Undo Remove";
+                removeImageBtn.textContent = "Giữ lại hình";
                 removeImageBtn.classList.remove("btn-outline-danger");
                 removeImageBtn.classList.add("btn-outline-secondary");
                 removeImageNotice?.classList.remove("d-none");
@@ -194,7 +194,7 @@
                 if (imageFileInput) {
                     imageFileInput.disabled = false;
                 }
-                removeImageBtn.textContent = "Remove Image";
+                removeImageBtn.textContent = "Xoá hình";
                 removeImageBtn.classList.remove("btn-outline-secondary");
                 removeImageBtn.classList.add("btn-outline-danger");
                 removeImageNotice?.classList.add("d-none");
@@ -205,7 +205,7 @@
             if (imageFileInput.files && imageFileInput.files.length > 0 && removeImageInput) {
                 removeImageInput.value = "false";
                 if (removeImageBtn) {
-                    removeImageBtn.textContent = "Remove Image";
+                    removeImageBtn.textContent = "Xoá hình";
                     removeImageBtn.classList.remove("btn-outline-secondary");
                     removeImageBtn.classList.add("btn-outline-danger");
                 }

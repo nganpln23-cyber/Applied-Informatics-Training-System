@@ -61,12 +61,47 @@ namespace AppliedInformaticsTraining.Web.Controllers
                 .FirstOrDefaultAsync(s => s.PracticalExerciseId == id && s.LearnerId == userId);
 
             ViewBag.Submission = submission;
+            ViewBag.Timer = await GetTimerAsync(exercise);
+            if (submission != null) ViewBag.AutoChecks = PracticalAutoChecker.Check(exercise, submission, FileUploadHelper.PrivateRoot(_env)).Results;
             if (exercise.OfficeApp == OfficeApp.Excel)
             {
                 ViewBag.SheetStart = submission?.SheetContent ?? exercise.SheetTemplate ?? TemplateFromStarter(exercise);
                 ViewBag.HasAutoCheck = exercise.Checklists.Any(c => c.CheckCell != null);
             }
             return View(exercise);
+        }
+
+        /// <summary>Extra time for the upload itself when the countdown reaches zero.</summary>
+        private static readonly TimeSpan UploadGrace = TimeSpan.FromMinutes(1);
+
+        /// <summary>Time limit of an exercise for the current learner. The start is stored on the server, so reloading does not reset it.</summary>
+        private async Task<PracticalTimer> GetTimerAsync(PracticalExercise exercise)
+        {
+            if (exercise.TimeLimitMinutes is not { } minutes) return PracticalTimer.None;
+            var userId = UserId;
+            var startedAt = await _context.PracticalStarts.AsNoTracking()
+                .Where(s => s.PracticalExerciseId == exercise.Id && s.LearnerId == userId).Select(s => (DateTime?)s.StartedAt).FirstOrDefaultAsync();
+            if (startedAt is null) return new PracticalTimer(minutes, false, 0, false);
+            var left = startedAt.Value.AddMinutes(minutes) - _clock.GetUtcNow().UtcDateTime;
+            return new PracticalTimer(minutes, true, (int)Math.Max(0, Math.Ceiling(left.TotalSeconds)), left + UploadGrace < TimeSpan.Zero);
+        }
+
+        // POST: /PracticalTask/Start/5  (starts the countdown of an exercise with a time limit)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Start(int id)
+        {
+            var exercise = await Available().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            var access = await _access.GetExerciseAccessAsync(id, UserId);
+            if (exercise == null || !access.CanView) return NotFound();
+            if (!access.CanSubmit) TempData["Error"] = access.SubmitBlockedReason;
+            else if (await GetTimerAsync(exercise) is { HasLimit: true, Started: false })
+            {
+                _context.PracticalStarts.Add(new PracticalStart { PracticalExerciseId = id, LearnerId = UserId, StartedAt = _clock.GetUtcNow().UtcDateTime });
+                try { await _context.SaveChangesAsync(); }
+                catch (DbUpdateException) { /* pressed twice: the unique index kept the first start */ }
+            }
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // POST: /PracticalTask/Submit
@@ -83,6 +118,13 @@ namespace AppliedInformaticsTraining.Web.Controllers
             if (!access.CanSubmit)
             {
                 TempData["Error"] = access.SubmitBlockedReason;
+                return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
+            }
+
+            var timer = await GetTimerAsync(exercise);
+            if (timer.HasLimit && (!timer.Started || timer.Expired))
+            {
+                TempData["Error"] = timer.Started ? $"Đã hết {timer.Minutes} phút làm bài nên không thể nộp." : "Hãy bấm \"Bắt đầu làm bài\" trước khi nộp.";
                 return RedirectToAction(nameof(Details), new { id = practicalExerciseId });
             }
 
@@ -238,6 +280,12 @@ namespace AppliedInformaticsTraining.Web.Controllers
             if (!access.CanView) return NotFound();
 
             var exercise = await Available().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            // With a time limit the file opens when the countdown starts (and stays open for review once submitting is closed).
+            if (exercise != null && access.CanSubmit && await GetTimerAsync(exercise) is { HasLimit: true, Started: false })
+            {
+                TempData["Error"] = "Hãy bấm \"Bắt đầu làm bài\" để tải file đề.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
             return exercise?.StarterFilePath == null
                 ? NotFound()
                 : SendPrivateFile(exercise.StarterFilePath, exercise.StarterFileName ?? "de-bai");

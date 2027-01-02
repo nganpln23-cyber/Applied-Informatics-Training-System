@@ -39,6 +39,9 @@ public class AttemptQuestion
     /// <summary>Null until graded.</summary>
     public bool? IsCorrect { get; set; }
 
+    /// <summary>Seconds the question was open on the learner's screen (A05), reported by exam.js and capped by the server.</summary>
+    public int TimeSpentSeconds { get; set; }
+
     public DateTime? AnsweredAt { get; set; }
 
     public ICollection<AttemptQuestionOption> Options { get; set; } = new List<AttemptQuestionOption>();

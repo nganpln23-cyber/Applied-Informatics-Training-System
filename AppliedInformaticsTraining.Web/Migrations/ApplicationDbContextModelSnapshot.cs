@@ -255,6 +255,9 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Property<int>("QuestionType")
                         .HasColumnType("int");
 
+                    b.Property<int>("TimeSpentSeconds")
+                        .HasColumnType("int");
+
                     b.Property<int>("TopicId")
                         .HasColumnType("int");
 
@@ -906,6 +909,10 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<string>("CheckRule")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("Criterion")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -1331,6 +1338,9 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("TimeLimitMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1350,7 +1360,37 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.ToTable("PracticalExercises", t =>
                         {
                             t.HasCheckConstraint("CK_PracticalExercises_MaxScore", "[MaxScore] > 0");
+
+                            t.HasCheckConstraint("CK_PracticalExercises_TimeLimit", "[TimeLimitMinutes] IS NULL OR [TimeLimitMinutes] BETWEEN 1 AND 600");
                         });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalStart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("LearnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("PracticalExerciseId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId");
+
+                    b.HasIndex("PracticalExerciseId", "LearnerId")
+                        .IsUnique();
+
+                    b.ToTable("PracticalStarts");
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalSubmission", b =>
@@ -1802,6 +1842,73 @@ namespace AppliedInformaticsTraining.Web.Migrations
                         {
                             t.HasCheckConstraint("CK_StudyGamePlays_Score", "[Correct] >= 0 AND [Correct] <= [Total]");
                         });
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyPlan", b =>
+                {
+                    b.Property<int>("StudyPlanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudyPlanId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Goal")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("LearnerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateOnly>("TargetDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("StudyPlanId");
+
+                    b.HasIndex("LearnerId")
+                        .IsUnique();
+
+                    b.ToTable("StudyPlans");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyPlanItem", b =>
+                {
+                    b.Property<int>("StudyPlanItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudyPlanItemId"));
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DoneAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionTarget")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudyPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TopicId")
+                        .HasColumnType("int");
+
+                    b.HasKey("StudyPlanItemId");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("StudyPlanId", "Day");
+
+                    b.ToTable("StudyPlanItems");
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.SubmissionChecklistScore", b =>
@@ -2423,6 +2530,25 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalStart", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.PracticalExercise", "PracticalExercise")
+                        .WithMany()
+                        .HasForeignKey("PracticalExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Learner");
+
+                    b.Navigation("PracticalExercise");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.PracticalSubmission", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
@@ -2597,6 +2723,35 @@ namespace AppliedInformaticsTraining.Web.Migrations
                     b.Navigation("Learner");
                 });
 
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyPlan", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.ApplicationUser", "Learner")
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Learner");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyPlanItem", b =>
+                {
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.StudyPlan", "StudyPlan")
+                        .WithMany("Items")
+                        .HasForeignKey("StudyPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppliedInformaticsTraining.Web.Models.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("StudyPlan");
+
+                    b.Navigation("Topic");
+                });
+
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.SubmissionChecklistScore", b =>
                 {
                     b.HasOne("AppliedInformaticsTraining.Web.Models.GradingChecklist", "GradingChecklist")
@@ -2750,6 +2905,11 @@ namespace AppliedInformaticsTraining.Web.Migrations
                 });
 
             modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyGame", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("AppliedInformaticsTraining.Web.Models.StudyPlan", b =>
                 {
                     b.Navigation("Items");
                 });

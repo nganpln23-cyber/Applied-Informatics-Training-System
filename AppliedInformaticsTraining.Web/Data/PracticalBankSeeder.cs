@@ -6,7 +6,7 @@ namespace AppliedInformaticsTraining.Web.Data;
 
 /// <summary>
 /// Practical bank seed (B3): 50 Word + 50 Excel + 50 PowerPoint exercises, as text instructions with a grading
-/// checklist and a reference solution note (no starter files). Also two demo practice sets assigned to the demo classes.
+/// checklist, a reference solution note, a starter file (Data/PracticalStarters) and a time limit. Also two demo practice sets assigned to the demo classes.
 /// Runs with the demo data and only once (marker: an exercise titled "W01. ...").
 /// Line format: topic index (inside the module) | title | steps separated by ';' | solution hint.
 /// Every step becomes one grading criterion; the points add up to 10.
@@ -202,6 +202,71 @@ public static class PracticalBankSeeder
         logger.LogInformation("Seeded {Count} practical bank exercises.", all.Count);
 
         await SeedDemoSetsAsync(db, userManager, all);
+    }
+
+    private const string StarterFolder = "/uploads/starters/bank/";
+
+    /// <summary>File checks of bank exercises: code, criterion number, rule, parameter.</summary>
+    private static readonly (string Code, int Item, string Rule, string? Param)[] FileChecks =
+    [
+        ("W01", 1, "WordFont", "Times New Roman; 13"), ("W01", 2, "WordAlign", "đều"), ("W01", 3, "WordLineSpacing", "1.5"),
+        ("W03", 1, "WordColumns", "2"), ("W13", 3, "WordLandscape", null),
+        ("W14", 1, "WordMargins", "trên=2; dưới=2"), ("W14", 2, "WordMargins", "trái=3; phải=1.5"),
+        ("W20", 1, "WordHeadings", "4"), ("W20", 2, "WordToc", null), ("W25", 1, "WordFootnotes", "3"),
+        ("P04", 1, "PptSlideNumber", "4"), ("P11", 1, "PptTables", "1"), ("P12", 1, "PptCharts", "1"),
+        ("P21", 1, "PptSections", "3"), ("P22", 1, "PptNotes", "5"), ("P28", 1, "PptTransitions", null)
+    ];
+
+    /// <summary>
+    /// Starter files, time limits and file checks of the 150 bank exercises, for new databases and for those seeded before
+    /// these existed. The files are embedded in the application and written to App_Data again when they are missing there
+    /// (for example after the database was restored on another computer).
+    /// </summary>
+    public static async Task SeedStartersAsync(ApplicationDbContext db, string privateRoot, ILogger logger)
+    {
+        var assembly = typeof(PracticalBankSeeder).Assembly;
+        const string prefix = "PracticalStarter/";
+        var files = assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal))
+            .ToDictionary(n => Path.GetFileNameWithoutExtension(n[prefix.Length..]), n => n[prefix.Length..]);
+        var titles = new[] { (Word, "W"), (Excel, "E"), (PowerPoint, "P") }
+            .SelectMany(x => x.Item1.Select((line, i) => (Code: $"{x.Item2}{i + 1:00}", Line: line)))
+            .ToDictionary(x => $"{x.Code}. {x.Line.Split('|')[1]}", x => x.Code);
+
+        // An exercise renamed or given another file by an instructor is left alone.
+        var pending = (await db.PracticalExercises.Include(e => e.Checklists).Where(e => e.StarterFilePath == null).ToListAsync())
+            .Where(e => titles.ContainsKey(e.Title)).ToList();
+        foreach (var e in pending)
+        {
+            var code = titles[e.Title];
+            var file = files[code];
+            e.StarterFilePath = StarterFolder + file;
+            e.StarterFileName = $"{code}_de-bai{Path.GetExtension(file)}";
+            e.TimeLimitMinutes ??= e.Checklists.Count >= 4 ? 30 : 20;
+            foreach (var check in FileChecks.Where(c => c.Code == code))
+            {
+                if (e.Checklists.FirstOrDefault(c => c.OrderIndex == check.Item) is not { CheckRule: null, CheckCell: null } item) continue;
+                item.CheckRule = check.Rule;
+                item.ExpectedValue = check.Param;
+            }
+        }
+        if (pending.Count > 0)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation("Added starter files and time limits to {Count} bank exercises.", pending.Count);
+        }
+
+        var used = await db.PracticalExercises.Where(e => e.StarterFilePath != null && e.StarterFilePath.StartsWith(StarterFolder))
+            .Select(e => e.StarterFilePath!).ToListAsync();
+        foreach (var path in used)
+        {
+            var target = Helpers.FileUploadHelper.ResolvePath(path, privateRoot);
+            if (target is null || File.Exists(target)) continue;
+            await using var source = assembly.GetManifestResourceStream(prefix + Path.GetFileName(path));
+            if (source is null) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            await using var output = File.Create(target);
+            await source.CopyToAsync(output);
+        }
     }
 
     private static List<Topic> FindTopics(List<Module> modules, params string[] keys) =>
