@@ -135,7 +135,8 @@ public class M15_ProgressTests(AppFixture app) : TestBase(app)
         {
             var r = await hv.GetAsync(url);
             await AssertOkAsync(r);
-            var html = await r.Content.ReadAsStringAsync();
+            // The antiforgery token is random base64 text and can contain "NaN" by chance: compare the page without it.
+            var html = AppClient.WithoutToken(await r.Content.ReadAsStringAsync());
             Assert.DoesNotContain("NaN", html);
             Assert.DoesNotContain("∞", html);
             Assert.DoesNotContain("Infinity", html);

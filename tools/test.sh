@@ -28,12 +28,21 @@ total=$(printf '%s\n' "$results" | grep -c 'UnitTestResult')
 failed=$(printf '%s\n' "$results" | grep 'outcome="Failed"' | sed -E 's/.*testName="([^"]*)".*/\1/' | sort -u)
 known=$(sed -E 's/#.*//; s/[[:space:]]//g' docs/known-failures.txt | grep .)
 
+# In lý do lỗi (tối đa 6 dòng) để đọc được ngay trong log của GitHub Actions.
+reason() {
+    awk -v t="testName=\"$1\"" '
+        index($0, "<UnitTestResult ") { on = index($0, t) > 0 }
+        on && /<Message>/ { show = 1 }
+        show && n < 6 { line = $0; gsub(/<\/?Message>/, "", line); sub(/^ */, "", line); print "      " substr(line, 1, 300); n++ }
+        /<\/Message>/ { show = 0 }' "$trx"
+}
+
 echo "Tổng $total | Pass $(count Passed) | Fail $(count Failed) | Bỏ qua $(count NotExecuted)"
 new=0
 while IFS= read -r t; do
     [ -z "$t" ] && continue
     name=${t%%(*}; name=${name##*.}
-    if printf '%s\n' "$known" | grep -qx "$name"; then echo "  đã biết: $name"; else echo "  LỖI MỚI: $t"; new=$((new + 1)); fi
+    if printf '%s\n' "$known" | grep -qx "$name"; then echo "  đã biết: $name"; else echo "  LỖI MỚI: $t"; reason "$t"; new=$((new + 1)); fi
 done <<< "$failed"
 
 if [ "$total" -eq 0 ]; then echo "Không có test nào khớp bộ lọc."; exit 2; fi

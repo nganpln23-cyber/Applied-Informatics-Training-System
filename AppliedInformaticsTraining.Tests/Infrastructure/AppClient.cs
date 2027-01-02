@@ -91,6 +91,10 @@ public partial class AppClient
         UserName = null;
     }
 
+    /// <summary>The page with its random antiforgery tokens removed, for checks that look for a short text in the whole page.</summary>
+    public static string WithoutToken(string html) =>
+        TokenRegex().Replace(html, m => m.Value.Replace(m.Groups[1].Value, ""));
+
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenRegex();
 }
