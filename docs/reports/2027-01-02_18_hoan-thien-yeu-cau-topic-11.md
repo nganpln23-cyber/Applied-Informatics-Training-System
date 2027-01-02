@@ -37,7 +37,16 @@ Thư viện mới: PDFsharp 6.2.4 (giấy phép MIT). Phông nhúng: Be Vietnam 
 - 297 test: 290 đạt, 4 bỏ qua, 3 lỗi đã biết từ trước (TC-SEC-007, TC-PB-016, TC-EXCFG-005).
 - Lighthouse chạy trên bản web cục bộ, 10 trang, điện thoại và máy tính: hiệu năng 97-100, khả năng tiếp cận 96-100, thực hành tốt 100, SEO 100.
 
+## Hồ sơ nộp bài
+
+Các file này nằm trong thư mục tài liệu của nhóm, không đưa vào repo.
+
+- Báo cáo v6: 58 trang, thêm ý nghĩa đề tài, kiến trúc và cấu trúc thư mục, hướng dẫn cài đặt, đoạn code, phần dùng AI, sơ đồ cho các bảng mới.
+- Slide PowerPoint: 17 slide kèm ghi chú người nói.
+- File .sql xuất lại từ SQL Server (49 bảng, 2.555 dòng), đã chạy thử cả hai cách. Bản zip v3 đã build thử.
+- `docs/REQUIREMENTS.md`: cập nhật trạng thái D01-D03, R02, R04, R05, R07-R09.
+
 ## Còn lại
 
 - Thử tự kiểm với file lưu từ Microsoft Office thật.
-- Báo cáo, slide, file .sql và bản zip nộp bài.
+- Cả nhóm đọc lại mục 3.7 (dùng AI) của báo cáo và tập thuyết trình.

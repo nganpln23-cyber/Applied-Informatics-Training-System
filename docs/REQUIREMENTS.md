@@ -93,13 +93,13 @@ the mastery of each learner per topic.
 
 ### 2.2. Nộp bài và thuyết trình
 
-Đối chiếu với các file đang có trong dự án (báo cáo v5 ngày 20/12/2026). Nhóm có thể có bản khác ở nơi khác.
+Đối chiếu với các file đang có trong dự án (báo cáo v6 và slide ngày 02/01/2027). Nhóm có thể có bản khác ở nơi khác.
 
 | Mã | Yêu cầu | Trạng thái | Test | Ghi chú |
 |---|---|---|---|---|
-| D01 | Project report (Word/PDF format), scientifically structured, clearly presented, logically organized, supported by explanations and references | Một phần | Kiểm tra tay | Xem mục 2.3 |
-| D02 | Project presentation (PowerPoint) | Chưa | Kiểm tra tay | Chưa thấy file slide trong dự án |
-| D03 | Complete project source code | Một phần | Kiểm tra tay | Bản zip v2 (21/12) cũ hơn code hiện tại, cần đóng gói lại |
+| D01 | Project report (Word/PDF format), scientifically structured, clearly presented, logically organized, supported by explanations and references | Đạt | Kiểm tra tay | Báo cáo bản v6 (02/01/2027), nằm trong thư mục tài liệu của nhóm, không nằm trong repo |
+| D02 | Project presentation (PowerPoint) | Đạt | Kiểm tra tay | 17 slide, có ghi chú người nói; nằm cùng chỗ với báo cáo |
+| D03 | Complete project source code | Đạt | Kiểm tra tay | Bản zip v3 (02/01/2027) đóng gói từ commit f325676; sửa code thì đóng gói lại |
 | D04 | The web application must run stably and be demonstrated live (demo) during the presentation session | Đạt | TC-E2E-001..002 | |
 | D05 | The system must ensure technical correctness and professional implementation, including proper use of web programming concepts, database design, and user interface | Đạt | TC-SEC-001..006, TC-SEC-008..011 | TC-SEC-007 đang Fail: mật khẩu demo nằm trong repo |
 | D06 | All group members must participate in the presentation and answer questions related to the project | Chưa | Kiểm tra tay | Buổi thuyết trình; vắng không lý do chính đáng thì điểm thuyết trình bằng 0 |
@@ -109,14 +109,14 @@ the mastery of each learner per topic.
 | Mã | Yêu cầu | Trạng thái | Test | Ghi chú |
 |---|---|---|---|---|
 | R01 | Cover Page; Acknowledgement (optional); Table of Contents (auto-generated); List of Figures & Tables | Đạt | Kiểm tra tay | |
-| R02 | Chapter 1 Introduction: Background and Problem Statement; Objectives; Scope and Limitations; Project Significance | Một phần | Kiểm tra tay | Chưa có mục riêng "Project Significance" |
+| R02 | Chapter 1 Introduction: Background and Problem Statement; Objectives; Scope and Limitations; Project Significance | Đạt | Kiểm tra tay | Có mục "Project Significance" |
 | R03 | Chapter 2 Literature Review & Requirements: Technologies; Requirement analysis (functional & non-functional) | Đạt | Kiểm tra tay | |
-| R04 | Chapter 3 System Design: Database design (ERD + description of tables and relationships); UI/UX design (wireframes/mockups); Use-case diagram; System architecture (MVC / Layered Architecture, folder structure) | Một phần | Kiểm tra tay | Chưa mô tả cấu trúc thư mục (folder structure) của dự án |
-| R05 | Chapter 4 Implementation & Results: Development environment & tools; Step-by-step installation guide (very detailed); Key code snippets + explanation; Screenshots of main features (desktop and mobile); Conclusion & Future Work (Achievements, Limitations, Suggestions) | Một phần | Kiểm tra tay | Thiếu **hướng dẫn cài đặt từng bước** và **đoạn code**. Không có ảnh chụp màn hình vì giảng viên dặn bỏ (20/12/2026). |
+| R04 | Chapter 3 System Design: Database design (ERD + description of tables and relationships); UI/UX design (wireframes/mockups); Use-case diagram; System architecture (MVC / Layered Architecture, folder structure) | Đạt | Kiểm tra tay | Mục 2.1 mô tả kiến trúc và cấu trúc thư mục |
+| R05 | Chapter 4 Implementation & Results: Development environment & tools; Step-by-step installation guide (very detailed); Key code snippets + explanation; Screenshots of main features (desktop and mobile); Conclusion & Future Work (Achievements, Limitations, Suggestions) | Một phần | Kiểm tra tay | Có hướng dẫn cài đặt từng bước và 3 đoạn code kèm giải thích. Không có ảnh chụp màn hình vì giảng viên dặn bỏ (20/12/2026). |
 | R06 | References (APA or school format) | Đạt | Kiểm tra tay | |
-| R07 | Appendix: GitHub link; Database dump (.sql) and sample configuration file (appsettings.Example.json, without secrets) | Một phần | Kiểm tra tay | Có link GitHub. Báo cáo chưa nhắc tới dump .sql (bản 21/12 thiếu 2 bảng thi trên file Office), repo có `AppliedInformaticsTraining.Web/appsettings.Example.json`. |
-| R08 | Formatting: Times New Roman 12–13, 1.5 line spacing, standard margins. Total pages: 40–60 | Một phần | Kiểm tra tay | Bản v5 dài **79 trang** |
-| R09 | Detailed task division table; clear explanation & citation of AI/tools used (tiêu chí Written Report) | Một phần | Kiểm tra tay | Có bảng phân công. Chưa có mục nêu rõ đã dùng công cụ AI nào, vào việc gì. |
+| R07 | Appendix: GitHub link; Database dump (.sql) and sample configuration file (appsettings.Example.json, without secrets) | Đạt | Kiểm tra tay | Phụ lục A-D: video, GitHub, file .sql (49 bảng), appsettings.Example.json |
+| R08 | Formatting: Times New Roman 12–13, 1.5 line spacing, standard margins. Total pages: 40–60 | Đạt | Kiểm tra tay | Bản v6 dài 58 trang, chữ 12, giãn dòng 1.5; bảng và code giãn dòng đơn |
+| R09 | Detailed task division table; clear explanation & citation of AI/tools used (tiêu chí Written Report) | Đạt | Kiểm tra tay | Mục 3.7 nêu việc dùng Claude Code; nhóm cần đọc lại cho đúng thực tế |
 
 ### 2.4. Evaluation criteria (thang điểm)
 
